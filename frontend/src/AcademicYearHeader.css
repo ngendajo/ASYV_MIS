@@ -1,0 +1,6 @@
+.asyv-year-person { display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:170px; }
+.asyv-person-name { font-size:.9rem; font-weight:700; color:#24523c; line-height:1.2; }
+.asyv-year-picker { display:flex; align-items:center; gap:8px; font-size:.77rem; color:#50685c; }
+.asyv-year-picker select { border:1px solid #c9ded1; background:#fff; color:#174d35; border-radius:9px; padding:6px 9px; max-width:215px; font:inherit; }
+.asyv-year-picker select:focus-visible { outline:2px solid #f59d46; outline-offset:2px; }
+@media (max-width:950px) { .asyv-year-person {min-width:0;align-items:flex-start;} .asyv-year-picker {flex-wrap:wrap;} .asyv-year-picker select{max-width:170px;} }

@@ -1,0 +1,13 @@
+.fa-search{display:flex;flex-direction:column;gap:7px;margin:14px 0;font-size:13px;color:#456451;max-width:450px}.fa-search input{padding:11px;border:1px solid #ccdcd0;border-radius:10px}
+.fa-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:16px 0}
+.fa-student{border:1px solid #dae6de;border-radius:13px;background:white;overflow:hidden}
+.fa-student-active{border-color:#bf5d44;background:#fffaf7}
+.fa-student-choice{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:transparent;color:#214a38;text-align:left;border:0;cursor:pointer}
+.fa-student-choice>span:nth-child(2){display:flex;flex:1;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.fa-student-choice strong{font-size:14px}.fa-student-choice small{color:#6f8277;font-size:12px;margin-top:4px}
+.fa-check{display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;border:1px solid #9fbfa9;font-size:16px}
+.fa-student-active .fa-check{color:#fff;background:#b5513d;border-color:#b5513d}
+.fa-state{font-size:12px;color:#52705b;white-space:nowrap}.fa-student-active .fa-state{color:#a6422b;font-weight:700}
+.fa-reason{display:flex;flex-direction:column;gap:6px;margin:0 15px 15px;font-size:13px;font-weight:600;color:#52392d}
+.fa-reason textarea{width:100%;box-sizing:border-box;resize:vertical;padding:10px;border:1px solid #d9bba8;border-radius:9px;font:inherit;background:#fff;color:#382b22}
+.fa-removal{margin:0 14px 12px;color:#b24731;font-size:12px}

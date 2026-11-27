@@ -1,0 +1,149 @@
+.perf-root{--perf-bg:#faf7f2;--perf-card:#fff;--perf-ink:#2b2118;--perf-muted:#7a6a5a;--perf-green:#4f7f52;--perf-orange:#d98a4e;--perf-red:#c0483a;--perf-amber:#d9a13b;--perf-border:#e8dfd2;color:var(--perf-ink);background:var(--perf-bg);padding:22px 24px 38px;border-radius:18px;max-width:1440px;margin:auto;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.perf-root *, .perf-root *:before,.perf-root *:after{box-sizing:border-box}
+.perf-header{display:flex;gap:20px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}.perf-header h2{font:700 clamp(22px,3vw,28px) Georgia,serif;margin:3px 0}.perf-header p{color:var(--perf-muted);margin:0}.perf-eyebrow{font-size:11px;letter-spacing:.13em;color:#86664c;text-transform:uppercase;font-weight:800}.perf-head-right{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.perf-head-right label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--perf-muted)}
+.perf-root input,.perf-root select,.perf-root textarea{padding:9px 11px;border-radius:8px;border:1px solid var(--perf-border);background:var(--perf-card);color:var(--perf-ink);font:inherit;width:100%;min-width:0}.perf-root button{font:inherit;cursor:pointer}.perf-alt{background:var(--perf-card);border:1px solid var(--perf-border);padding:10px 13px;border-radius:8px;color:var(--perf-ink)}.perf-primary{background:var(--perf-green);border:0;border-radius:8px;padding:10px 16px;color:#fff;font-weight:700;margin-top:12px}.perf-primary:disabled{opacity:.5;cursor:wait}
+.perf-page-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.perf-page-tabs button{background:#fff;border:1px solid var(--perf-border);border-radius:8px;padding:9px 13px;color:#654f3f}.perf-page-tabs button.perf-tab-selected{background:var(--perf-green);color:#fff;border-color:var(--perf-green)}
+.perf-card{background:var(--perf-card);border:1px solid var(--perf-border);border-radius:13px;padding:17px;min-width:0}.perf-card h3{font-size:16px;margin:0 0 12px}.perf-card h4{margin:14px 0 8px}.perf-grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:18px}.perf-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}.perf-kpi{border-left:5px solid var(--perf-border)}.perf-kpi.perf-on_target{border-left-color:var(--perf-green)}.perf-kpi.perf-near_target{border-left-color:var(--perf-amber)}.perf-kpi.perf-below_target{border-left-color:var(--perf-red)}.perf-label{text-transform:uppercase;letter-spacing:.04em;font-size:12px;color:var(--perf-muted);min-height:34px}.perf-value{font:700 30px Georgia,serif;margin:4px 0 9px}.perf-muted{color:var(--perf-muted);font-size:12px}.perf-pill{display:inline-block;border-radius:100px;font-size:11px;font-weight:750;background:#8a7d70;color:#fff;padding:3px 9px;margin:0 0 7px}.perf-pill-on_target{background:var(--perf-green)}.perf-pill-near_target{background:var(--perf-amber);color:#2b2118}.perf-pill-below_target{background:var(--perf-red)}
+.perf-alert{border:2px solid var(--perf-red);background:#fff;border-radius:12px;padding:16px;margin:16px 0}.perf-alert h3{color:var(--perf-red);margin:0 0 8px}.perf-alert p{font-size:13px;margin:5px 0}.perf-flex{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}.perf-flex h3{margin:0}.perf-flex select{width:auto;max-width:100%}.perf-trend{width:100%;display:block;min-height:200px}.perf-achievement{display:grid;grid-template-columns:minmax(105px,1fr) minmax(60px,1.2fr) 60px;gap:9px;align-items:center;margin:12px 0;font-size:12px}.perf-achievement strong{font-size:12px;text-align:right}.perf-bar{height:9px;background:#f0ebe4;border-radius:5px;overflow:hidden}.perf-bar i{display:block;height:100%;background:var(--perf-green);border-radius:4px}.perf-bar i.near_target{background:var(--perf-amber)}.perf-bar i.below_target{background:var(--perf-red)}.perf-bar i.no_data{background:#9f968e}.perf-department-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.perf-dept-tile{background:#faf7f2;border-left:4px solid var(--perf-orange);padding:13px;border-radius:8px;display:flex;flex-direction:column;gap:5px}.perf-dept-tile span{color:var(--perf-muted);font-size:12px}
+.perf-scroll{overflow-x:auto;max-height:460px;overflow-y:auto;margin:12px 0}.perf-table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}.perf-table th,.perf-table td{border-bottom:1px solid var(--perf-border);padding:9px 8px;vertical-align:top;text-align:left;max-width:300px;overflow-wrap:anywhere}.perf-table th{font-size:11px;text-transform:uppercase;color:var(--perf-muted);position:sticky;top:0;background:var(--perf-card)}.perf-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.perf-fields label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:#665443}.perf-fields .perf-wide{grid-column:1/-1}.perf-fields textarea{resize:vertical}.perf-form{margin:12px 0}.perf-success,.perf-error{padding:10px 12px;border-radius:8px;font-size:13px}.perf-success{background:#e9f5ec;color:#255d37}.perf-error{background:#fff0ee;color:#ab302b}.perf-empty{padding:38px 10px;text-align:center;color:var(--perf-muted)}.perf-footer{margin-top:20px;color:var(--perf-muted);font-size:12px}
+@media(max-width:900px){.perf-grid-2{grid-template-columns:1fr}}@media(max-width:580px){.perf-root{padding:14px 11px}.perf-fields{grid-template-columns:1fr}.perf-fields .perf-wide{grid-column:auto}.perf-achievement{grid-template-columns:1fr 1fr 54px}}
+
+.perf-period-label{background:#fff;padding:12px 15px;border:1px solid var(--perf-border);border-radius:10px;margin:0 0 15px}.perf-head-right label{min-width:140px}.perf-head-right{align-items:end}
+
+
+/* ASYV_POPULATION_CARDS_RESPONSIVE_FIX_V1: Responsive admissions cards */
+.perf-population-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:14px;
+  margin-bottom:20px;
+  width:100%;
+  min-width:0;
+}
+.perf-population-grid .perf-card{
+  min-width:0;
+  width:100%;
+  overflow:hidden;
+}
+.perf-population-grid .perf-value{
+  font-size:clamp(25px,2.1vw,34px);
+  line-height:1.15;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.perf-population-grid .perf-label,
+.perf-population-grid .perf-muted{overflow-wrap:anywhere;}
+.perf-population-error{grid-column:1/-1;}
+@media (max-width:900px){
+  .perf-header{align-items:flex-start;}
+  .perf-head-right{width:100%;max-width:100%;}
+  .perf-head-right label{flex:1 1 145px;min-width:0;}
+  .perf-grid-4{grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));}
+  .perf-department-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));}
+}
+@media (max-width:600px){
+  .perf-root{padding:14px 11px;min-width:0;width:100%;max-width:100%;}
+  .perf-header,.perf-head-right{gap:10px;}
+  .perf-header h2{font-size:clamp(22px,5.4vw,28px);}
+  .perf-head-right label{flex:1 1 100%;}
+  .perf-page-tabs button{flex:1 1 auto;min-width:0;}
+  .perf-population-grid{gap:11px;}
+  .perf-population-grid .perf-value{font-size:29px;}
+  .perf-grid-2{grid-template-columns:minmax(0,1fr);}
+}
+
+/* ASYV_MOBILE_RESPONSIVE_V1 */
+@media (max-width: 580px) {
+  .perf-root { width: 100%; max-width: 100%; min-width: 0; padding: 14px 10px 24px; overflow-wrap: anywhere; }
+  .perf-header { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .perf-header > div:first-child { min-width: 0; }
+  .perf-header h2 { font-size: clamp(22px, 6vw, 29px); line-height: 1.15; }
+  .perf-header p { font-size: 13px; }
+  .perf-head-right { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; align-items: stretch; width: 100%; min-width: 0; }
+  .perf-head-right > button, .perf-head-right > label { min-width: 0; width: 100%; }
+  .perf-head-right > button { text-align: left; }
+  .perf-head-right > label { display: flex; flex-direction: column; gap: 4px; }
+  .perf-head-right select { width: 100%; max-width: 100%; min-width: 0; }
+  .perf-page-tabs { display: flex; flex-wrap: wrap; gap: 7px; width: 100%; min-width: 0; }
+  .perf-page-tabs button { max-width: 100%; white-space: normal; padding: 9px 11px; }
+  .perf-grid-4, .perf-grid-2, .perf-department-grid { grid-template-columns: minmax(0, 1fr); }
+  .perf-card { max-width: 100%; min-width: 0; }
+  .perf-label, .perf-value { overflow-wrap: anywhere; }
+  .perf-value { font-size: clamp(24px, 8vw, 32px); }
+  .perf-period-label { overflow-wrap: anywhere; }
+  .perf-scroll { max-width: 100%; overflow-x: auto; }
+  .perf-alert { min-width: 0; }
+}
+@media (min-width: 581px) and (max-width: 760px) {
+  .perf-root { min-width: 0; max-width: 100%; padding: 16px; }
+  .perf-header { align-items: stretch; }
+  .perf-head-right { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .perf-head-right > label { min-width: 0; }
+  .perf-head-right > label:last-child { grid-column: 1 / -1; }
+  .perf-head-right select { width: 100%; }
+  .perf-grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+/* ASYV_SUPERVISOR_KPI_COMPACT_V1
+   Use fixed responsive columns so a single KPI does not stretch across the page.
+   Other dashboard data, card actions, and access permissions are untouched. */
+@media (min-width: 1200px) {
+  .perf-root .perf-grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .perf-root .perf-grid-4 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (min-width: 581px) and (max-width: 899px) {
+  .perf-root .perf-grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 580px) {
+  .perf-root .perf-grid-4 { grid-template-columns: minmax(0,1fr); }
+}
+.perf-root .perf-grid-4 > .perf-card { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+
+/* ASYV_ALL_DASHBOARDS_V2 — consistent responsive dashboard design */
+.perf-root {
+  width: 100%; max-width: 1560px; min-width: 0;
+  margin-inline: auto; padding: clamp(12px,2vw,28px);
+}
+.perf-root .perf-header { align-items: center; gap: 16px 24px; }
+.perf-root .perf-header > div:first-child { min-width: 0; flex: 1 1 290px; }
+.perf-root .perf-head-right { flex: 1 1 520px; min-width: 0; justify-content: flex-end; }
+.perf-root .perf-head-right > label { flex: 1 1 145px; min-width: 0; max-width: 225px; }
+.perf-root .perf-head-right > button { align-self: flex-end; }
+.perf-root .perf-head-right select { width: 100%; min-width: 0; }
+.perf-root .perf-grid-4 {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  align-items: stretch; gap: 14px;
+}
+.perf-root .perf-grid-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.perf-root .perf-card { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.perf-root .perf-kpi { min-height: 128px; padding: 18px 20px; }
+.perf-root .perf-label { min-height: 0; line-height: 1.4; }
+.perf-root .perf-value { font-size: clamp(26px,2.4vw,38px); line-height: 1.15; overflow-wrap: anywhere; }
+.perf-root .perf-page-tabs { gap: 8px; }
+.perf-root .perf-page-tabs button { white-space: normal; }
+.perf-root .perf-period-label { overflow-wrap: anywhere; }
+.perf-root .perf-table { width: 100%; }
+@media (max-width:1100px) {
+  .perf-root .perf-grid-4 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .perf-root .perf-head-right { justify-content: flex-start; }
+}
+@media (max-width:800px) {
+  .perf-root .perf-grid-4,.perf-root .perf-grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .perf-root .perf-header { align-items: stretch; }
+  .perf-root .perf-head-right { flex-basis: 100%; }
+}
+@media (max-width:580px) {
+  .perf-root { padding: 12px 10px 22px; }
+  .perf-root .perf-grid-4,.perf-root .perf-grid-2,.perf-root .perf-department-grid {grid-template-columns:minmax(0,1fr);}
+  .perf-root .perf-head-right { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; }
+  .perf-root .perf-head-right > label { max-width:none; width:100%; }
+  .perf-root .perf-head-right > label:last-child { grid-column:1/-1; }
+  .perf-root .perf-head-right > button { width:100%; grid-column:1/-1; }
+  .perf-root .perf-kpi {min-height:110px; padding:15px;}
+  .perf-root .perf-value {font-size:30px;}
+  .perf-root .perf-page-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .perf-root .perf-page-tabs button {min-width:0;padding:10px 7px;}
+}
+

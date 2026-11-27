@@ -1,0 +1,7 @@
+.admin-scroll{max-height:65vh;overflow:auto;overscroll-behavior:contain}
+.admin-scroll table{min-width:720px}
+.admin-scroll thead th{position:sticky;top:0;z-index:2;background:#eff5f1}
+.admin-load-status{text-align:center;padding:16px;color:#557567}
+.admin-search{box-sizing:border-box;width:100%;max-width:680px;margin:12px 0;padding:12px 14px;border:1px solid #cbdcd1;border-radius:10px;background:white}
+.admin-search:focus{outline:2px solid #498060}
+.admin-scroll td{white-space:normal;min-width:110px}

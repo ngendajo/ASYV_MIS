@@ -1,0 +1,7 @@
+{
+  "frontend/src/App.jsx": "c76b9573e948499db0ff8308d516262c61f6aecf302e220240e788412ad05cd0",
+  "backend/users/urls.py": "768499cd94124b2877037a320105097c1d121277654ac2dd6279789eb979e80f",
+  "frontend/src/ai_assistant/ai.css": "ec98814899065a24130ab82353ffb6336b2f31abbc7668b4845d2f9ff99e8d21",
+  "frontend/src/ai_assistant/AIChat.jsx": "987d29f5727ace90646e60e634f789527fc69b9842cea310e3f661e67191cd49",
+  "backend/users/ai_demo.py": "f545b9252fd7da4c4d26baf93733dc623fb534a1a326d2ba4778ab50ecc7399b"
+}

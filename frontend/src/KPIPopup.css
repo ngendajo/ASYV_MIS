@@ -1,0 +1,11 @@
+.kpi-popup-overlay{position:fixed;inset:0;z-index:10000;background:rgba(28,20,13,.52);display:flex;justify-content:center;align-items:center;padding:20px}
+.kpi-popup{width:min(1120px,100%);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--ink,#2b2118);border:1px solid var(--line,#e8dfd2);border-radius:12px;padding:22px 24px;box-shadow:0 14px 40px #0003}
+.kpi-popup-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+.kpi-popup-header h2{margin:0;font-size:24px}
+.kpi-popup-header p{margin-top:5px}
+.kpi-popup h3{margin:20px 0 10px}
+.kpi-popup-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi-popup-stats .perf-card{display:flex;flex-direction:column;gap:7px}.kpi-popup-stats strong{font-size:28px}
+.kpi-popup-search{width:100%;padding:10px;margin:0 0 12px;border:1px solid var(--line,#e8dfd2);border-radius:8px}
+.kpi-popup .perf-table{width:100%}.kpi-popup .perf-scroll{overflow-x:auto}
+@media(max-width:600px){.kpi-popup{padding:14px}.kpi-popup-stats{grid-template-columns:1fr}}

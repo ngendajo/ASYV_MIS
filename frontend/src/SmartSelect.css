@@ -1,0 +1,10 @@
+.smart-select{position:relative;width:100%;min-width:0}
+.smart-select>input{box-sizing:border-box;width:100%;padding-right:34px!important}
+.smart-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:4px 9px;cursor:pointer;color:#498060}
+.smart-menu{position:absolute;z-index:2500;top:calc(100% + 3px);left:0;right:0;max-height:240px;overflow:auto;background:#fff;border:1px solid #b8cfc0;border-radius:8px;box-shadow:0 10px 25px #0002}
+.smart-menu button{display:block;box-sizing:border-box;width:100%;padding:10px 12px;border:0;background:#fff;text-align:left;color:#1a3024;cursor:pointer;overflow-wrap:anywhere}
+.smart-menu button:hover,.smart-menu .smart-active{background:#edf5ef}
+.smart-menu .smart-add{color:#267347;font-weight:700;border-top:1px solid #dae7dd}
+.smart-menu button:disabled{opacity:.55;cursor:wait}
+.smart-empty{padding:10px 12px;color:#6a756e;font-size:13px}
+.smart-error{display:block;color:#b42318;margin-top:4px}

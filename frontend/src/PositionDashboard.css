@@ -1,0 +1,55 @@
+.position-dash{max-width:1380px;margin:auto;color:#183e31}
+.position-dash-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 30px;background:#eaf3ed;border:1px solid #d9e7dd;border-radius:18px;margin-bottom:22px}
+.position-dash-hero small{color:#4b8067;font-weight:800;letter-spacing:.12em}
+.position-dash-hero h1{margin:8px 0 8px;font-size:clamp(25px,3vw,35px)}
+.position-dash-hero p{margin:0;color:#5a7567}
+.position-dash-refresh,.position-dash-empty button{border:1px solid #b5d0be;border-radius:10px;background:#fff;color:#2c6749;padding:10px 14px;display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+.position-dash-warning{padding:13px 18px;background:#fff0ed;color:#9b2a20;border-radius:10px}
+.position-dash-switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 20px;font-weight:650}
+.position-dash-switch select{padding:10px;border:1px solid #bfd3c5;border-radius:9px;background:white;max-width:100%}
+.position-dash-intro{display:flex;align-items:center;gap:14px;padding:18px 0 12px}
+.position-dash-intro h2{margin:0 0 5px;font-size:23px}
+.position-dash-intro p{margin:0;color:#6b8073}
+.position-dash-roleicon{background:#d9ede0;color:#357453;border-radius:12px;padding:14px}
+.position-dash h3{font-size:17px;margin:22px 0 14px}
+.position-dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.position-dash-card{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid #dfe9e3;background:#fff;color:#244e39;border-radius:16px;padding:20px;min-height:190px;box-shadow:0 3px 18px #1d51350b}
+button.position-dash-card{cursor:pointer}
+button.position-dash-card:hover{border-color:#72a686;background:#f9fcfa}
+.position-dash-card strong{font-size:17px}
+.position-dash-card>span{font-size:13px;color:#677f70;line-height:1.5}
+.position-dash-card .position-dash-action{color:#347d56;font-weight:750;margin-top:auto;display:flex;gap:6px;align-items:center}
+.position-dash-planned{background:#f9fbf9;border-style:dashed}
+.position-dash-planned small{margin-top:auto;color:#7a8f83}
+.position-dash-empty{background:#fff;border:1px solid #e0e7e2;border-radius:14px;padding:25px;display:flex;align-items:flex-start;flex-direction:column;gap:12px}
+.position-dash-privacy{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.55;color:#61776b;margin-top:23px}
+@media(max-width:650px){.position-dash-hero{padding:20px;align-items:flex-start;flex-direction:column}.position-dash-grid{grid-template-columns:1fr}}
+/* Shared daily family/class attendance workspace */
+.pd-attendance{background:#fff;border:1px solid #dce8df;border-radius:16px;padding:24px;max-width:1200px;margin:0 auto}
+.pd-attendance-head,.pd-attendance-count,.pd-attendance-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.pd-attendance-head h2{margin:0 0 6px;color:#24503b}.pd-attendance-head p{margin:0;color:#668273}
+.pd-attendance button{background:#367d59;border:1px solid #367d59;color:#fff;border-radius:9px;padding:10px 14px;cursor:pointer}
+.pd-attendance button:disabled{opacity:.5;cursor:not-allowed}
+.pd-attendance-head button{background:#fff;color:#24503b;border-color:#bfd5c6}
+.pd-attendance-toolbar{display:flex;flex-wrap:wrap;gap:14px;margin:22px 0}
+.pd-attendance-toolbar label{display:flex;flex-direction:column;gap:7px;color:#385d49;font-size:13px;font-weight:700;min-width:220px;flex:1}
+.pd-attendance-toolbar select,.pd-attendance-toolbar input,.pd-attendance-table select{padding:10px;border:1px solid #ceded2;border-radius:8px;max-width:100%;background:#fff;color:#254d39}
+.pd-attendance-count{padding:13px 0;border-bottom:1px solid #dbe8df}
+.pd-table-scroller{max-height:65vh;overflow:auto}
+.pd-attendance-table{border-collapse:collapse;width:100%;min-width:580px}
+.pd-attendance-table th,.pd-attendance-table td{padding:11px 12px;text-align:left;border-bottom:1px solid #e4ede6}
+.pd-attendance-table th{position:sticky;top:0;background:#eff6f0;z-index:1}
+.pd-attendance-footer{padding:20px 0 0}.pd-attendance-footer p{color:#627e6d;font-size:12px;margin:0;max-width:550px}
+.pd-msg{padding:12px 14px;border-radius:10px}.pd-error{background:#fff1ef;color:#9a332a}.pd-success{background:#edf8f0;color:#266a45}
+.pd-summary-wrap{margin:20px 0}.pd-summary-wrap h3{margin:0 0 12px}.pd-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pd-summary-grid div{padding:15px;border:1px solid #dfebe1;border-radius:11px;background:#fff;display:flex;flex-direction:column;gap:5px}.pd-summary-grid strong{font-size:24px;color:#265a3f}.pd-summary-grid span{font-size:12px;color:#647d6e}
+.pd-summary-filter{display:flex;align-items:center;gap:10px;margin:16px 0}.pd-summary-filter input{padding:9px;border-radius:8px;border:1px solid #cadccc}
+.pd-summary-list{overflow:auto}.pd-summary-list table{width:100%;border-collapse:collapse;min-width:480px}.pd-summary-list td,.pd-summary-list th{padding:10px;border-bottom:1px solid #e5eee7;text-align:left}
+
+/* ASYV_ALL_DASHBOARDS_V2 — consistent position landing page */
+.position-dash {width:100%;max-width:1560px;min-width:0;margin-inline:auto;}
+.position-dash .position-dash-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.position-dash .position-dash-card {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+@media(max-width:900px){.position-dash .position-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:580px){.position-dash .position-dash-grid{grid-template-columns:minmax(0,1fr);}}
+

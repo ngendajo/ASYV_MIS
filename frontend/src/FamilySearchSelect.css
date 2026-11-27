@@ -1,0 +1,8 @@
+.family-chooser { position: relative; min-width: 0; }
+.family-chooser > input { width: 100%; box-sizing: border-box; }
+.family-results { position:absolute; z-index:1200; top:100%; left:0; right:0; background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 10px 22px rgba(0,0,0,.16); max-height:250px; overflow-y:auto; }
+.family-option { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; padding:10px 12px; border:0; background:transparent; text-align:left; color:#1f2937; cursor:pointer; }
+.family-option:hover,.family-option.active {background:#eef5ef;}
+.family-option small { color:#667085; flex-shrink:0; }
+.family-no-results,.family-hint { display:block; padding:10px 12px; color:#667085; }
+.family-current { display:block; margin-top:4px; color:#64748b; }
