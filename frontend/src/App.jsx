@@ -1,3 +1,5 @@
+import HRWorkspace from './HRWorkspace';
+import BatchTable from './BatchTable';
 import AIChat from "./ai_assistant/AIChat";
 import PositionDashboard from './PositionDashboard';
 import ProgramPerformance from './ProgramPerformance';
@@ -226,20 +228,39 @@ function PersonPreview({person,category,onClose,onEdit,onAssignStaff,canEdit=tru
 function DirectoryTable({category,users,loading,count,onEdit,onView,sentinel,tableScroll,canEdit=true}){
  const columns=category==='students'?studentColumns:category==='alumni'?alumniColumns:category==='staff'?staffColumns:category==='guardians'?guardianColumns:commonColumns;
  return <div className="table-wrap" ref={tableScroll} role="region" aria-label="People directory table" tabIndex={0}>
-  <table><thead><tr>{columns.map(([key,label])=><th key={key}>{label}</th>)}<th>Actions</th></tr></thead>
-   <tbody>{users.map(u=><tr key={u.id}>{columns.map(([key,,render])=><td key={key}>{key==='names'?<button className="person-name-link" onClick={()=>onView(u)}>{u.names||'Not recorded'}</button>:render(u)}</td>)}<td><button className="iconbutton" title={`View ${u.names}`} aria-label={`View ${u.names}`} onClick={()=>onView(u)}><Eye size={17}/></button>{canEdit&&<button className="iconbutton" title={`Edit ${u.names}`} onClick={()=>onEdit(u)}><Edit2 size={17}/></button>}</td></tr>)}
-   {!users.length&&!loading&&<tr><td colSpan={columns.length+1} className="empty">No matching people found.</td></tr>}</tbody></table>
+  <table><thead><tr><th>No.</th>{columns.map(([key,label])=><th key={key}>{label}</th>)}<th>Actions</th></tr></thead>
+   <tbody>{users.map((u,i)=><tr key={u.id}><td>{i+1}</td>{columns.map(([key,,render])=><td key={key}>{key==='names'?<button className="person-name-link" onClick={()=>onView(u)}>{u.names||'Not recorded'}</button>:render(u)}</td>)}<td><button className="iconbutton" title={`View ${u.names}`} aria-label={`View ${u.names}`} onClick={()=>onView(u)}><Eye size={17}/></button>{canEdit&&<button className="iconbutton" title={`Edit ${u.names}`} onClick={()=>onEdit(u)}><Edit2 size={17}/></button>}</td></tr>)}
+   {!users.length&&!loading&&<tr><td colSpan={columns.length+2} className="empty">No matching people found.</td></tr>}</tbody></table>
   <div ref={sentinel} className="load-more" role="status">{loading?'Loading records…':users.length<count?`Loaded ${users.length} of ${count}`:`Showing ${users.length} of ${count}`}</div>
  </div>;
 }
 
 export default function App(){
- const [session,setSession]=useState(null),[me,setMe]=useState(null),[category,setCategory]=useState('students'),[query,setQuery]=useState(''),[typed,setTyped]=useState(''),[users,setUsers]=useState([]),[page,setPage]=useState(1),[count,setCount]=useState(0),[loading,setLoading]=useState(false),[error,setError]=useState(''),[editor,setEditor]=useState(undefined),[assignStaff,setAssignStaff]=useState(false),[bulk,setBulk]=useState(false),[refs,setRefs]=useState(dummyRefs),[reload,setReload]=useState(0),[menu,setMenu]=useState(false),[section,setSection]=useState('home'),[preview,setPreview]=useState(null);
+ const [hrAccess,setHrAccess]=useState(false);
+ const [hrSingleWorkspaceToken,setHrSingleWorkspaceToken]=useState(null);
+ const hrReturn=useRef('home');
+ const [session,setSession]=useState(null),[me,setMe]=useState(null),[category,setCategory]=useState('students'),[query,setQuery]=useState(''),[typed,setTyped]=useState(''),[users,setUsers]=useState([]),[count,setCount]=useState(0),[loading,setLoading]=useState(false),[error,setError]=useState(''),[editor,setEditor]=useState(undefined),[assignStaff,setAssignStaff]=useState(false),[bulk,setBulk]=useState(false),[refs,setRefs]=useState(dummyRefs),[reload,setReload]=useState(0),[menu,setMenu]=useState(false),[section,setSection]=useState('home'),[preview,setPreview]=useState(null);
  const [academicYears,setAcademicYears]=useState([]);
   const [selectedAcademicYear,setSelectedAcademicYear]=useState('');
   const [academicYearError,setAcademicYearError]=useState('');
   const token=session?.token;const admin=!!me?.is_administrator;const directoryViewer=!!(me?.can_view_directory||admin);const sentinel=useRef(null);const tableScroll=useRef(null);const [mustChange,setMustChange]=useState(false);const [ownPassword,setOwnPassword]=useState(false);
-  // Academic year is a UI filter, not a change to the institution's official active year.
+  useEffect(()=>{let live=true;setHrAccess(false);if(token&&!mustChange)api('hr/me/',{token}).then(()=>{if(live)setHrAccess(true)}).catch(()=>{});return()=>{live=false}},[token,mustChange]);
+  // ASYV_HR_SINGLE_WORKSPACE_V1: use server-authorized dashboard roles.
+ useEffect(()=>{
+   let live=true;
+   setHrSingleWorkspaceToken(null);
+   if(!token||mustChange||!hrAccess||directoryViewer)return;
+   api('registry/my-position-dashboards/',{token}).then(data=>{
+     if(!live)return;
+     const roles=data?.roles;
+     if(data?.default_role==='human_resources'&&Array.isArray(roles)&&roles.length===1&&roles[0].key==='human_resources'){
+       setHrSingleWorkspaceToken(token);
+       setSection(previous=>previous==='human-resources'?'home':previous);
+     }
+   }).catch(()=>{});
+   return()=>{live=false};
+ },[token,mustChange,hrAccess,directoryViewer]);
+ // Academic year is a UI filter, not a change to the institution's official active year.
   useEffect(()=>{
     if(!token){setAcademicYears([]);setSelectedAcademicYear('');return;}
     let cancelled=false;
@@ -256,10 +277,38 @@ export default function App(){
   },[token]);
  useEffect(()=>{if(!token)return;api('auth/me/',{token}).then(info=>{setMe(info);setMustChange(!!info.must_change_password)}).catch(()=>{setSession(null);setMe(null)})},[token]);
  useEffect(()=>{const t=setTimeout(()=>setQuery(typed),300);return()=>clearTimeout(t)},[typed]);
- useEffect(()=>{setUsers([]);setPage(1);setCount(0)},[category,query,reload,section]);
+
  useEffect(()=>{if(!token||!admin||mustChange)return;api('registry/references/',{token}).then(setRefs).catch(e=>setError(e.message))},[token,admin,reload,mustChange]);
- useEffect(()=>{if(!token||!directoryViewer||mustChange||!['people','accounts'].includes(section))return;let ignore=false;setLoading(true);const params=new URLSearchParams({category,page:String(page),search:query});api(`registry/directory/?${params}`,{token}).then(res=>{if(!ignore){setUsers(prev=>page===1?res.results:[...prev,...res.results.filter(r=>!prev.some(p=>p.id===r.id))]);setCount(res.count)}}).catch(e=>{if(!ignore)setError(e.message)}).finally(()=>{if(!ignore)setLoading(false)});return()=>{ignore=true}},[token,directoryViewer,mustChange,category,query,page,reload,section]);
- useEffect(()=>{if(!sentinel.current)return;const ob=new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&!loading&&users.length<count)setPage(v=>v+1)},{root:tableScroll.current,rootMargin:'180px'});ob.observe(sentinel.current);return()=>ob.disconnect()},[loading,users.length,count]);
+ // ASYV directory: a single cursor per category/search, with stale-request protection.
+ const directoryLoad=useRef(null);
+ useEffect(()=>{
+   let cancelled=false, pending=false, nextPage=1;
+   setUsers([]);setCount(0);setLoading(false);setError('');
+   if(!token||!directoryViewer||mustChange||section!=='people') {directoryLoad.current=null;return;}
+   async function load(){
+     if(cancelled||pending||nextPage===null)return;
+     pending=true;const requested=nextPage;setLoading(true);
+     try{
+       const params=new URLSearchParams({category,page:String(requested),search:query});
+       const res=await api(`registry/directory/?${params}`,{token});
+       if(cancelled)return;
+       if(!Array.isArray(res.results))throw new Error('Unexpected directory response.');
+       setUsers(prev=>requested===1?res.results:[...prev,...res.results.filter(r=>!prev.some(p=>p.id===r.id))]);
+       setCount(Number(res.count)||0);
+       // DRF supplies next as a URL or null; never fetch beyond the final page.
+       const n=typeof res.next==='number'?res.next:res.next?Number(new URL(res.next,window.location.origin).searchParams.get('page')):null;
+       nextPage=res.results.length&&Number.isInteger(n)&&n>requested?n:null;
+     }catch(e){if(!cancelled){nextPage=null;setError(e.message||'Unable to load directory. Use Refresh to retry.');}}
+     finally{pending=false;if(!cancelled)setLoading(false);}
+   }
+   directoryLoad.current=load;load();
+   return()=>{cancelled=true;if(directoryLoad.current===load)directoryLoad.current=null;};
+ },[token,directoryViewer,mustChange,category,query,reload,section]);
+ useEffect(()=>{
+   if(section!=='people'||loading||error||users.length>=count||!sentinel.current)return;
+   const ob=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))directoryLoad.current?.();},{root:tableScroll.current,rootMargin:'180px'});
+   ob.observe(sentinel.current);return()=>ob.disconnect();
+ },[section,loading,error,users.length,count,category,query,reload]);
  function signed(data){setSection(data.is_administrator?'program-performance':'home');setSession(data);setMe({user:data.user,is_administrator:data.is_administrator,can_view_directory:data.can_view_directory,can_manage_people:data.can_manage_people});setMustChange(!!data.must_change_password)}
  async function logout(){setSection('home');try{await api('auth/logout/',{token,method:'POST'})}catch{}setSession(null);setMe(null)}
  function refresh(){setReload(v=>v+1)}
@@ -273,19 +322,25 @@ export default function App(){
   ['ACADEMIC MANAGEMENT', [['academic-management','Classes, Curriculum & Progress',BookOpen]]],
   ['ALUMNI ADMINISTRATION', [['alumni-catalog','Alumni Catalog',GraduationCap]]]
  ];
- const titleBySection={'program-performance':'Programs Performance & Impact','home':'Home','accounts':'User Accounts','academic-structure':'Academic Structure','leap-admin':'LEAP Programs','departments':'Departments & Positions','academic-management':'Academic Management','alumni-catalog':'Alumni Catalog','lfhs-reports':'LFHS Reports'};
+ const titleBySection={'human-resources':'Human Resources','program-performance':'Programs Performance & Impact','home':'Home','accounts':'User Accounts','academic-structure':'Academic Structure','leap-admin':'LEAP Programs','departments':'Departments & Positions','academic-management':'Academic Management','alumni-catalog':'Alumni Catalog','lfhs-reports':'LFHS Reports'};
  const isPeople=section==='people';
  const selectSection=(next)=>{setSection(next);setMenu(false);setError('');if(next==='accounts'){setCategory('all');setTyped('');}else if(next==='people'){setCategory('students');setTyped('');}};
  const directoryHeader=section==='accounts'?'USER ACCOUNTS':'PEOPLE DIRECTORY';
  return <div className="shell">
  {token&&<AIChat key={token} token={token}/>} 
  <div className="main"><header className="topbar"><div className="top-ident"><Logo size={38}/><div><strong>ASYV Management Information System</strong><span>{section==='people'?'People Management':titleBySection[section]||'User Management'}</span></div></div><div className="top-account"><div className="asyv-year-person"><span className="asyv-person-name">{me?.user?.names||me?.user?.email||'User'}</span><label className="asyv-year-picker"><span>Academic year</span><select aria-label="Academic year" value={selectedAcademicYear} onChange={e=>setSelectedAcademicYear(e.target.value)} disabled={!academicYears.length}><option value="">{academicYearError?'Academic years unavailable':academicYears.length?'Select academic year':'Loading academic years…'}</option>{academicYears.map(y=><option key={y.id} value={String(y.id)}>{y.name}{y.is_current?' (Current)':''}</option>)}</select></label></div><button className="button outline small" onClick={()=>setOwnPassword(true)}>Change password</button><button className="iconbutton" onClick={logout} title="Sign out"><LogOut size={18}/></button></div></header>
- {section!=='home'&&<div className="asyv-back-home-area">
+ {/* ASYV_HR_DASHBOARD_NAV_V2 */}
+ {hrAccess&&!(hrSingleWorkspaceToken===token&&section==='home')&&['home','program-performance','lfhs-reports','human-resources'].includes(section)&&<nav className="asyv-hr-dashboard-nav" aria-label="Dashboard workspaces" style={{display:'flex',flexWrap:'wrap',gap:8,padding:'10px 16px',alignItems:'center'}}>
+ <button type="button" className={'button '+(section==='human-resources'?'outline':'primary')} onClick={()=>selectSection(section==='human-resources'?hrReturn.current:section==='program-performance'?'program-performance':'home')}> <BookOpen size={17}/> Dashboard</button>
+ <button type="button" className={'button '+(section==='human-resources'?'primary':'outline')} aria-current={section==='human-resources'?'page':undefined} onClick={()=>{if(section!=='human-resources'){hrReturn.current=section;selectSection('human-resources')}}}><Users size={17}/> Human Resources</button>
+ </nav>}
+ {section!=='home'&&section!=='human-resources'&&<div className="asyv-back-home-area">
   <button type="button" className="asyv-back-home" onClick={()=>selectSection('home')} aria-label="Back to Home">← Back to Home</button>
  </div>}
  {section==='people'&&<nav className="asyv-people-boxes" aria-label="People directory categories">{CAT.map(([key,text,Icon])=><button type="button" key={key} className={'asyv-people-tab '+(category===key?'selected':'')} aria-current={category===key?'page':undefined} onClick={()=>{setCategory(key);setTyped('')}}><Icon size={17} aria-hidden="true"/><span>{text}</span></button>)}</nav>}
+ 
  <div className="content">
-   {section==='program-performance'&&directoryViewer?<ProgramPerformance token={token} department="overview" onBack={()=>selectSection('home')}/>:section==='home'?<PositionDashboard token={token} userName={me?.user?.names} isAdmin={!!admin} academicYearId={selectedAcademicYear} onNavigate={selectSection}/>:section==='lfhs-reports'?<LFHSReportsHub accessToken={token} apiBase="/api/lfhs-reports/" academicYearId={selectedAcademicYear} />:isPeople?<>
+   {section==='human-resources'?<HRWorkspace token={token}/>:section==='program-performance'&&directoryViewer?<ProgramPerformance token={token} department="overview" onBack={()=>selectSection('home')}/>:section==='home'?<PositionDashboard hrAccess={hrAccess} token={token} userName={me?.user?.names} isAdmin={!!admin} academicYearId={selectedAcademicYear} onNavigate={selectSection}/>:section==='lfhs-reports'?<LFHSReportsHub accessToken={token} apiBase="/api/lfhs-reports/" academicYearId={selectedAcademicYear} />:isPeople?<>
  <div className="page-head"><div><p className="section-overline">{directoryHeader}</p><h1>{section==='accounts'?'User Accounts':active[1]}</h1><p className="muted">{section==='accounts'?'Browse existing user accounts and open profiles. Account roles and login permissions remain enforced by the backend.':'One person can belong to several institutional categories and departments.'}</p></div>{admin&&<div className="page-actions"><button className="button outline" onClick={()=>setBulk(true)}><Upload size={17}/>Bulk Excel</button><button className="button primary" onClick={()=>setEditor(null)}><Plus size={18}/>Register person</button></div>}</div>
  {error&&<div className="err" onClick={()=>setError('')}>{error} ×</div>}
  {directoryViewer?<section className="panel"><div className="toolbar"><div className="searchbox"><Search size={19}/><input placeholder={category==='guardians'?'Search guardians or their students by name or registration number…':'Search by name, registration, family, class, program or department…'} value={typed} onChange={e=>setTyped(e.target.value)}/></div><button className="iconbutton" title="Refresh" onClick={refresh}><RefreshCw size={19}/></button></div><p className="resultline">{count} matching people · 30 loaded per request · Scroll for more</p><DirectoryTable category={category} users={users} count={count} loading={loading} sentinel={sentinel} tableScroll={tableScroll} onEdit={setEditor} onView={setPreview} canEdit={admin}/></section>:<section className="panel profile-note"><ShieldCheck/>Directory management is available to authorized administrators.</section>}

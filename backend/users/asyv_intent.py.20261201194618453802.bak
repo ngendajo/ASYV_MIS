@@ -1,0 +1,79 @@
+"""ASYV's own lightweight supervised intent classifier; Python standard library only.
+Training examples are authored phrases, not personal or database records.
+Prediction is a suggestion, never authorization or an executable query.
+"""
+from collections import Counter
+from functools import lru_cache
+import math
+import re
+
+from pathlib import Path
+import json
+
+_DATA = json.loads(Path(__file__).with_name('asyv_training_5000.json').read_text(encoding='utf-8'))
+TRAIN = {}
+for row in _DATA:
+    TRAIN.setdefault(row['intent'], []).append(row['question'])
+if len(_DATA) != 5000 or len(TRAIN) != 11 or len({r['question'].casefold().strip('?. ') for r in _DATA}) != 5000:
+    raise ValueError('Invalid ASYV training dataset')
+
+# Independent examples are deliberately separate from the training set. Small smoke test, not a benchmark.
+TEST = [
+ ('how is classroom attendance across grades','attendance'),('breakdown of enrolled boys and girls','gender'),
+ ('syllabus coverage progress','curriculum'),('completion of departmental action plans','department'),
+ ('monthly number of medical clinic visits','clinic'),('enrichment program registration numbers','leap'),
+ ('employment of former students','alumni'),('residential family attendance rates','family'),
+ ('hygiene inspection events in public health','public_health'),('career resource centre report categories','crc'),
+ ('attendance at LEAP sessions','leap_attendance'),('weather forecast tomorrow',None),('write a poem about the moon',None),
+]
+TEST += [('Could the dashboard help me review pupil attendance in academic classes?', 'attendance'), ('Could the dashboard help me review recorded school class presence?', 'attendance'), ('Could the dashboard help me review academic classroom attendance rates?', 'attendance'), ('Could the dashboard help me review student class attendance breakdown?', 'attendance'), ('Could the dashboard help me review classroom attendance figures?', 'attendance'), ('Could the dashboard help me review school boys and girls population?', 'gender'), ('Could the dashboard help me review gender balance among enrolled pupils?', 'gender'), ('Could the dashboard help me review student headcount by gender?', 'gender'), ('Could the dashboard help me review current pupils male female breakdown?', 'gender'), ('Could the dashboard help me review gender categories of enrolled learners?', 'gender'), ('Could the dashboard help me review syllabus coverage rates?', 'curriculum'), ('Could the dashboard help me review curriculum topic progress by grade?', 'curriculum'), ('Could the dashboard help me review academic topic completion rates?', 'curriculum'), ('Could the dashboard help me review planned syllabus coverage?', 'curriculum'), ('Could the dashboard help me review teaching curriculum completion?', 'curriculum'), ('Could the dashboard help me review department action plan performance?', 'department'), ('Could the dashboard help me review departmental action completion percentages?', 'department'), ('Could the dashboard help me review management tasks by department?', 'department'), ('Could the dashboard help me review progress on recorded department actions?', 'department'), ('Could the dashboard help me review departmental management action completion?', 'department'), ('Could the dashboard help me review clinic consultations over recorded months?', 'clinic'), ('Could the dashboard help me review monthly counts of clinic visits?', 'clinic'), ('Could the dashboard help me review school clinic visit trends?', 'clinic'), ('Could the dashboard help me review clinic medical visit statistics?', 'clinic'), ('Could the dashboard help me review recorded clinic activity by month?', 'clinic'), ('Could the dashboard help me review LEAP membership by type?', 'leap'), ('Could the dashboard help me review registered students in LEAP programs?', 'leap'), ('Could the dashboard help me review enrichment program registration counts?', 'leap'), ('Could the dashboard help me review club and LEAP enrollment?', 'leap'), ('Could the dashboard help me review LEAP participant registrations?', 'leap'), ('Could the dashboard help me review graduate job statistics?', 'alumni'), ('Could the dashboard help me review recorded employment types of alumni?', 'alumni'), ('Could the dashboard help me review current alumni work categories?', 'alumni'), ('Could the dashboard help me review employment breakdown for graduates?', 'alumni'), ('Could the dashboard help me review former student job categories?', 'alumni'), ('Could the dashboard help me review village family attendance rates?', 'family'), ('Could the dashboard help me review residential family presence records?', 'family'), ('Could the dashboard help me review family attendance figures across cohorts?', 'family'), ('Could the dashboard help me review student family presence by grade?', 'family'), ('Could the dashboard help me review recorded residential family attendance?', 'family'), ('Could the dashboard help me review hygiene and life skills recorded activities?', 'public_health'), ('Could the dashboard help me review public health session statistics?', 'public_health'), ('Could the dashboard help me review recorded public health inspections?', 'public_health'), ('Could the dashboard help me review public health activities by type?', 'public_health'), ('Could the dashboard help me review public health event totals?', 'public_health'), ('Could the dashboard help me review CRC recorded activity categories?', 'crc'), ('Could the dashboard help me review career centre report item statistics?', 'crc'), ('Could the dashboard help me review career resource centre reporting breakdown?', 'crc'), ('Could the dashboard help me review career guidance reporting categories?', 'crc'), ('Could the dashboard help me review CRC activity report counts?', 'crc'), ('Could the dashboard help me review LEAP session attendance statistics?', 'leap_attendance'), ('Could the dashboard help me review recorded enrichment session presence?', 'leap_attendance'), ('Could the dashboard help me review club session attendance percentages?', 'leap_attendance'), ('Could the dashboard help me review LEAP recorded presence rates?', 'leap_attendance'), ('Could the dashboard help me review enrichment activity session attendance?', 'leap_attendance')]
+STOP=set('a an the of for to in on by and or is are do does did how what which show give me please can you our i we at with as statistics compare report reports number counts count data'.split())
+STOP.update("summarize figures overview display need breakdown could explain provide help understand say summary chart would like view tell present available statistical information want review dashboard recorded please analyze".split())
+def features(text):
+    words=[w for w in re.findall(r'[a-z0-9]+',text.casefold()) if w not in STOP]
+    return words + [a+'_'+b for a,b in zip(words,words[1:])]
+
+class IntentModel:
+    def __init__(self, examples):
+        self.counts={k:Counter(t for phrase in phrases for t in features(phrase)) for k,phrases in examples.items()}
+        self.docs={k:len(v) for k,v in examples.items()}
+        self.vocab=set().union(*(set(c) for c in self.counts.values()))
+        self.totals={k:sum(c.values()) for k,c in self.counts.items()}
+    def rank(self,text):
+        raw=features(text)
+        known=[t for t in raw if t in self.vocab]
+        if not known: return []
+        # Abstain when most meaningful words are unfamiliar.
+        unigrams=[t for t in raw if '_' not in t]
+        if not unigrams or sum(t in self.vocab for t in unigrams)/len(unigrams)<0.4: return []
+        scores=[]
+        for k,c in self.counts.items():
+            score=math.log(self.docs[k]/sum(self.docs.values()))+sum(math.log((c[t]+1)/(self.totals[k]+len(self.vocab))) for t in known)
+            scores.append((k,score))
+        top=max(s for _,s in scores)
+        norm=sum(math.exp(s-top) for _,s in scores)
+        return sorted(((k,math.exp(s-top)/norm) for k,s in scores),key=lambda x:x[1],reverse=True)
+
+@lru_cache(maxsize=1)
+def train():
+    return IntentModel(TRAIN)
+
+def suggest(text, allowed):
+    ranked=train().rank(text)
+    # Never replace an unauthorized best match with a different authorized report.
+    if not ranked or ranked[0][0] not in allowed or ranked[0][1]<0.18: return []
+    return [k for k,p in ranked[:2] if k in allowed and p>=0.12]
+
+def smoke_test():
+    model=train(); correct=0
+    for text,expected in TEST:
+        suggestions=suggest(text,set(TRAIN))
+        actual=suggestions[0] if suggestions else None
+        correct+=actual==expected
+        print(('PASS' if actual==expected else 'REVIEW'),repr(text),'->',actual,'expected:',expected)
+    assert not suggest('monthly clinic visits',{'gender'}), 'Unauthorized suggestion'
+    print(f'{correct}/{len(TEST)} smoke-test cases matched; {sum(map(len,TRAIN.values()))} training phrases; {len(TRAIN)} intents; {len(model.vocab)} features.')
+    return correct
+
+if __name__=='__main__':
+    smoke_test()

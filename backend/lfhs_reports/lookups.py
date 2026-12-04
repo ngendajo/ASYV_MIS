@@ -94,6 +94,38 @@ def lookup(request, kind):
                 model={'books':Book,'authors':Author,'categories':Category,'borrowers':get_user_model()}[kind]
                 obj=model.objects.filter(pk=selected).first() if selected.isdigit() else None
                 if obj: results.insert(0,{'id':obj.pk,'name':str(obj)})
+    # ASYV_HOMEROOM_CLASS_LOOKUP_V1
+    elif kind == 'classes':
+        from academics.models import AcademicClass
+        from registry.models import AcademicYear
+        from django.utils import timezone
+        selected = request.query_params.get('selected', '').strip()
+        year_id = request.query_params.get('academic_year', '').strip()
+        if year_id:
+            if not year_id.isdigit():
+                return Response({'detail': 'Invalid academic year.'}, status=400)
+            year = AcademicYear.objects.filter(pk=year_id).first()
+            if year is None:
+                return Response({'detail': 'Academic year not found.'}, status=400)
+        else:
+            today = timezone.localdate()
+            year = AcademicYear.objects.filter(start_date__lte=today, end_date__gte=today).order_by('-is_active', '-start_date').first()
+            if year is None:
+                year = AcademicYear.objects.filter(is_active=True).order_by('-start_date').first()
+        qs = AcademicClass.objects.filter(is_active=True, academic_year=year) if year else AcademicClass.objects.none()
+        qs = qs.select_related('academic_year', 'level_combination__level', 'level_combination__combination')
+        # Search the displayed class name, including spaces or underscores.
+        normalize = lambda value: ' '.join(str(value).replace('_', ' ').split()).casefold()
+        words = normalize(term).split()
+        classes = sorted(qs, key=lambda c: (normalize(c.name), c.pk))
+        matches = [c for c in classes if all(w in normalize(c.name) for w in words)]
+        count = len(matches)
+        results = [{'id': c.pk, 'name': c.name} for c in matches[offset:offset+30]]
+        # Keep the selected historical class visible when editing an appointment.
+        if selected.isdigit() and not any(str(x['id']) == selected for x in results):
+            c = AcademicClass.objects.select_related('academic_year', 'level_combination__level', 'level_combination__combination').filter(pk=selected).first()
+            if c:
+                results.insert(0, {'id': c.pk, 'name': f'{c.name} · {c.academic_year}'})
     elif kind == 'departments':
         qs = LFHSSubDepartment.objects.filter(is_active=True)
         if not management(request.user):

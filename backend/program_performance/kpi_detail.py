@@ -88,7 +88,7 @@ def kpi_detail(request):
                  .filter(report__week_start__lte=end,
                          report__week_end__gte=start,
                          is_deleted=False,
-                         section__in=['ALUMNI', 'PARTNERSHIP'])
+                         section__in=['ALUMNI', 'PARTNERSHIP', 'CRC_SUCCESS', 'CRC_CHALLENGE', 'CRC_RECOMMENDATION'])
                  .exclude(description__isnull=True)
                  .exclude(description__regex=r'^\s*$')
                  .select_related('report', 'report__created_by')
@@ -99,7 +99,7 @@ def kpi_detail(request):
             'week_end': x.report.week_end.isoformat(),
             'reference_date': x.report.reference_date.isoformat(),
             'section': x.section,
-            'section_label': 'Alumni activities' if x.section == 'ALUMNI' else 'Partnership updates',
+            'section_label': x.get_section_display(),
             'description': x.description,
             'prepared_by': x.report.created_by.names if x.report.created_by_id else '',
         } for x in items]
@@ -107,7 +107,10 @@ def kpi_detail(request):
             'supported': True, 'detail_type': 'crc_activities',
             'indicator': indicator, 'department': 'crc',
             'start': start.isoformat(), 'end': end.isoformat(),
-            'total_activities': len(rows),
+            'total_activities': sum(x['section'] in ('ALUMNI','PARTNERSHIP','CRC_SUCCESS') for x in rows),
+            'success_activities': sum(x['section']=='CRC_SUCCESS' for x in rows),
+            'challenges': sum(x['section']=='CRC_CHALLENGE' for x in rows),
+            'recommendations': sum(x['section']=='CRC_RECOMMENDATION' for x in rows),
             'alumni_activities': sum(x['section']=='ALUMNI' for x in rows),
             'partnership_activities': sum(x['section']=='PARTNERSHIP' for x in rows),
             'records': rows,
@@ -162,7 +165,7 @@ def kpi_detail(request):
     # The CEO and Program Director share program-oversight access.
     # Other roles retain the existing department-scoped permissions.
     can_see_records = bool(user.is_superuser or has_program_oversight(user) or (roles(user) & ROLE_ACCESS.get(department,set())))
-    problems = defaultdict(int)
+    severities = defaultdict(int)
     grades = defaultdict(lambda: {'cases': 0, 'students': set()})
     events_by_student = defaultdict(list)
     items = []
@@ -172,8 +175,11 @@ def kpi_detail(request):
     # must not be used to describe a historical visit.
     for x in qs.iterator():
         case_count += 1
-        problem = (x.title or 'Unspecified').strip()
-        problems[problem] += 1
+        severity = (x.severity or 'pending').strip().lower()
+        severity_label = {'mild':'Mild','moderate':'Moderate','severe':'Severe','critical':'Critical','pending':'Pending clinical review'}.get(severity,'Pending clinical review')
+        if severity == 'mild' and x.severity_source == 'provisional_default':
+            severity_label = 'Mild (provisional)'
+        severities[severity_label] += 1
         family = x.family if x.family_id else (x.student.family if x.student_id else None)
         grade = family.grade.name if family else 'Unassigned'
         grades[grade]['cases'] += 1
@@ -186,7 +192,7 @@ def kpi_detail(request):
             items.append({
                 'id': x.id, 'student_id': x.student_id,
                 'day': x.day.isoformat(), 'type': x.get_kind_display(),
-                'health_problem': problem,
+                'severity': severity_label,
                 'student': x.student.user.names if x.student_id else '',
                 'grade': grade, 'status': x.status,
             })
@@ -239,9 +245,9 @@ def kpi_detail(request):
         'start': start.isoformat(), 'end': end.isoformat(),
         'total_cases': case_count, 'unique_students': len(distinct_students),
         'restricted': not can_see_records,
-        'problem_summary': (
-            sorted([{'problem': problem, 'total': count} for problem, count in problems.items()],
-                   key=lambda row: (-row['total'], row['problem']))
+        'severity_summary': (
+            sorted([{'severity': label, 'total': count} for label, count in severities.items()],
+                   key=lambda row: (-row['total'], row['severity']))
             if can_see_records else []
         ),
         'grade_summary': sorted([

@@ -1,0 +1,13 @@
+/* Scoped to historical analytics; no other dashboard styles changed. */
+.ha-root{--ha-green:#487c59;--ha-border:#dce4dc;min-width:0;color:inherit}
+.ha-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:18px 0}
+.ha-filters label{display:flex;flex:1 1 135px;max-width:260px;flex-direction:column;gap:5px;font-size:.88rem;font-weight:600}
+.ha-filters select{width:100%;min-width:0;box-sizing:border-box}
+.ha-filters button{min-height:42px}
+.ha-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;margin:18px 0}
+.ha-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;cursor:pointer;padding:18px;border:1px solid var(--ha-border);border-radius:14px;background:#fff;color:#273a2e;box-shadow:0 2px 8px #183e2210;font:inherit}
+.ha-kpi span{font-size:.9rem;font-weight:650}.ha-kpi strong{font-size:2rem;line-height:1.15;color:var(--ha-green);font-variant-numeric:tabular-nums}.ha-kpi small{font-size:.75rem;color:#536b5a}.ha-kpi:hover{border-color:var(--ha-green);background:#f8fbf8}
+.ha-root button:focus-visible,.ha-root svg g:focus-visible{outline:2px solid #285e43;outline-offset:3px}
+.ha-views{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}.ha-views button{font:inherit;font-size:.88rem;border:1px solid var(--ha-border);border-radius:9px;background:#fff;padding:10px 15px;cursor:pointer;color:#344b3a}.ha-views button[aria-pressed=true]{background:var(--ha-green);color:white;border-color:var(--ha-green)}
+.ha-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px}.ha-panel{background:white;border:1px solid var(--ha-border);border-radius:14px;min-width:0;padding:18px;box-shadow:0 2px 8px #183e220b;color:#26382b}.ha-panel h3{margin:0 0 12px;font-size:1.02rem}.ha-chart-scroll{overflow-x:auto}.ha-chart-scroll svg{width:100%;height:auto;display:block;max-height:320px}.ha-axis{fill:#617064;font-size:10px}.ha-value{fill:#284b35;font-size:11px;font-weight:650}.ha-note,.ha-empty{font-size:.85rem;color:#657467}.ha-outcome{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.ha-outcome div{display:flex;flex-direction:column;gap:8px;padding:12px;background:#f2f6f2;border-radius:8px}.ha-outcome strong{font-size:1.7rem;color:var(--ha-green)}
+@media(max-width:600px){.ha-filters label{max-width:none;flex-basis:42%}.ha-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ha-kpi{padding:12px}.ha-kpi strong{font-size:1.55rem}.ha-panel{padding:12px}.ha-views button{flex:1 1 auto}.ha-root .perf-table{min-width:780px}}

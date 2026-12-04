@@ -125,6 +125,11 @@ class WeeklyTeacherReport(models.Model):
         if self.week_start and (self.week_start.weekday()!=0 or self.week_end != self.week_start+timedelta(days=4)): raise ValidationError('Teacher report must run Monday to Friday.')
 
 class TeacherReportItem(models.Model):
+    # ASYV_MULTICLASS_ASSESSMENTS_V1
+    assessment_class_subjects = models.ManyToManyField('academics.ClassSubject', blank=True, related_name='multi_class_assessments')
+    # ASYV_REPORT_SUBSUBJECT_V1
+    class_sub_subject = models.ForeignKey('academics.ClassSubSubject', on_delete=models.PROTECT, null=True, blank=True, related_name='teacher_report_items')
+    homeroom_class = models.ForeignKey('academics.AcademicClass', on_delete=models.PROTECT, null=True, blank=True, related_name='homeroom_report_items')
     TYPES = [('homeroom','Homeroom'),('assessment','Assessment'),('notebook','Notebook'),('incident','Incident / mentorship'),('reflection','Reflection'),('project','Project')]
     report = models.ForeignKey(WeeklyTeacherReport,on_delete=models.CASCADE,related_name='items')
     kind = models.CharField(max_length=20,choices=TYPES)
@@ -217,6 +222,12 @@ class ProjectList(models.Model):
     description = models.TextField(blank=True, default='')
     term = models.CharField(max_length=50, blank=True, default='')
     created_at = models.DateTimeField(default=timezone.now)
+    # ASYV_WEEKLY_PROJECT_V1
+    assigned_on = models.DateField(null=True, blank=True)
+    due_on = models.DateField(null=True, blank=True)
+    expected_count = models.PositiveIntegerField(null=True, blank=True)
+    count_unit = models.CharField(max_length=10, choices=[('students','Students'),('groups','Groups')], default='students')
+    registered_by = models.ForeignKey(U, on_delete=models.PROTECT, null=True, blank=True, related_name='registered_lfhs_projects')
     legacy_project_id = models.BigIntegerField(unique=True, null=True, blank=True, editable=False)
     legacy_combination_subject_id = models.BigIntegerField(null=True, blank=True, editable=False)
     legacy_level = models.CharField(max_length=30, blank=True, default='')
@@ -246,7 +257,13 @@ class ProjectReport(models.Model):
     status = models.CharField(max_length=50)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(default=timezone.now)
+    weekly_report = models.ForeignKey(WeeklyTeacherReport, on_delete=models.PROTECT, null=True, blank=True, related_name='project_updates')
+    expected_count = models.PositiveIntegerField(null=True, blank=True)
+    completed_count = models.PositiveIntegerField(null=True, blank=True)
+    challenges = models.TextField(blank=True, default='')
+    next_steps = models.TextField(blank=True, default='')
     legacy_report_id = models.BigIntegerField(unique=True, null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ['-created_at', '-id']
+        constraints = [models.UniqueConstraint(fields=['project_list','weekly_report'], name='ops_project_weekly_teacher_unique')]

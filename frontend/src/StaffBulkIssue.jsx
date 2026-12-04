@@ -1,3 +1,4 @@
+import BatchTable from './BatchTable';
 import React, { useState } from 'react';
 import './StaffBulkIssue.css';
 
@@ -47,7 +48,7 @@ export default function StaffBulkIssue({api, borrower, onClose, onIssued}) {
   return <div className="sbi-overlay" onMouseDown={e=>{if(e.target===e.currentTarget && !busy)onClose()}}>
     <section className="sbi-modal" role="dialog" aria-modal="true" aria-label="Issue multiple books to staff">
       <header className="sbi-header"><div><h2>Issue books to staff</h2><p>{borrower.borrower.name} · {borrower.borrower.email}</p></div><button type="button" className="sbi-close" onClick={onClose} disabled={busy}>Close</button></header>
-      {result ? <div className="sbi-confirm"><h3>{result.message}</h3><p>Due date: {result.due_date}</p><div className="sbi-scroll"><table><thead><tr><th>Book</th><th>ISBN</th><th>Library number</th></tr></thead><tbody>{result.loans.map(x=><tr key={x.id}><td>{x.book_name}</td><td>{x.isbn}</td><td>{x.library_number}</td></tr>)}</tbody></table></div><button onClick={onClose}>Done</button></div>
+      {result ? <div className="sbi-confirm"><h3>{result.message}</h3><p>Due date: {result.due_date}</p><div className="sbi-scroll"><BatchTable><thead><tr><th>Book</th><th>ISBN</th><th>Library number</th></tr></thead><tbody>{result.loans.map(x=><tr key={x.id}><td>{x.book_name}</td><td>{x.isbn}</td><td>{x.library_number}</td></tr>)}</tbody></BatchTable></div><button onClick={onClose}>Done</button></div>
       : <form onSubmit={submit}>
         <label className="sbi-field">Student helpers (optional; registration numbers separated by commas)<input value={helpers} onChange={e=>setHelpers(e.target.value)} placeholder="2023..., 2023..." disabled={busy}/></label>
         <div className="sbi-row-title"><h3>Book types (ISBN) and quantities</h3><button type="button" onClick={()=>setRows(prev=>prev.length<30?[...prev,blank()]:prev)} disabled={busy||rows.length>=30}>+ Add book type</button></div>

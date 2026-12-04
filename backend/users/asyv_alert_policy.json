@@ -1,0 +1,8 @@
+{
+  "teacher_reporting_min_percent": 100,
+  "curriculum_min_percent": null,
+  "school_attendance_min_percent": null,
+  "family_attendance_min_percent": null,
+  "leap_attendance_min_percent": null,
+  "overdue_loans_max": 0
+}

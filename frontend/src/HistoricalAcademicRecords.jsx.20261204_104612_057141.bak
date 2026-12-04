@@ -1,0 +1,15 @@
+import React,{useEffect,useState,useRef} from 'react';
+import {api} from './api';
+export default function HistoricalAcademicRecords({token,studentId,userId}){
+ const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pdf,setPdf]=useState(null),[open,setOpen]=useState(false);
+ const active=useRef(null);
+ const path=studentId?`academics/historical-records/${studentId}/`:`academics/historical-records/user/${userId}/`;
+ useEffect(()=>{let live=true;setData(null);setError('');setPdf(null);setOpen(false);if(active.current){URL.revokeObjectURL(active.current);active.current=null;}if(studentId||userId)api(path,{token}).then(d=>{if(live)setData(d)}).catch(e=>{if(live)setError(e.status===403?'Academic records access is restricted.':e.message)});return()=>{live=false}},[path,token]);
+ useEffect(()=>()=>{if(active.current)URL.revokeObjectURL(active.current)},[]);
+ async function documentFor(id,download){setBusy(true);setError('');try{
+ const suffix=id?`${id}/pdf/`:'transcript/pdf/';const res=await fetch(`/api/academics/historical-records/${data.student_id}/${suffix}`,{headers:{Authorization:`Token ${token}`},cache:'no-store'});
+ if(!res.ok){const x=await res.json().catch(()=>({}));throw Error(x.detail||`PDF request failed (${res.status})`)}
+ const url=URL.createObjectURL(await res.blob());if(download){const a=document.createElement('a');a.href=url;a.download=`academic-${data.student_id}-${id||'transcript'}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}else{if(active.current)URL.revokeObjectURL(active.current);active.current=url;setPdf(url)}
+ }catch(e){setError(e.message)}finally{setBusy(false)}}
+ return <section className="perf-card" style={{margin:'12px 0'}}><button type="button" className="perf-alt" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Academic records {open?'▴':'▾'}</button>{open&&<div><h4>Historical report cards</h4>{error&&<p role="alert">{error}</p>}{!data&&!error&&<p>Loading academic records…</p>}{data&&!data.reports.length&&<p>No historical academic results recorded.</p>}{data?.reports.map(r=><div key={r.id} style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',padding:'8px 0'}}><strong style={{flex:1}}>{r.year} · {r.class_name}</strong><button className="perf-alt" disabled={busy} onClick={()=>documentFor(r.id,false)}>View / print</button><button className="perf-alt" disabled={busy} onClick={()=>documentFor(r.id,true)}>Download PDF</button></div>)}{!!data?.reports.length&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="perf-alt" disabled={busy} onClick={()=>documentFor(null,false)}>View full transcript</button><button className="perf-alt" disabled={busy} onClick={()=>documentFor(null,true)}>Download transcript</button></div>}{pdf&&<div style={{marginTop:12}}><p>Use the PDF viewer toolbar to print. <a href={pdf} target="_blank" rel="noreferrer">Open PDF in new tab</a></p><iframe title="Academic PDF preview" src={pdf} style={{width:'100%',height:'65vh',border:'1px solid #aaa'}}/></div>}</div>}</section>
+}

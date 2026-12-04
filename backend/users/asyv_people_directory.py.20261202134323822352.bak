@@ -1,0 +1,52 @@
+"""Bounded reporting only. Called inside the existing executive-authorized read-only staff transaction."""
+
+def entry(people, identity, name):
+    return people.setdefault(identity, {'name':name or 'Unnamed person','categories':set(),'classes':set(),'families':set(),'cohorts':set(),'appointments':set()})
+
+def records_for(people):
+    return [dict(name=p['name'], **{k:'; '.join(sorted(p[k])) or '—' for k in ('categories','classes','families','cohorts','appointments')}) for _,p in sorted(people.items(),key=lambda pair:(pair[1]['name'].casefold(),pair[0]))]
+
+def report_people(scope, query, staff, today, person_matches):
+    from django.utils import timezone
+    from registry.models import StudentProfile
+    from academics.models import ClassEnrollment
+    from .asyv_structured import structured
+    if scope not in ('all','staff','student','alumni'):
+        raise ValueError('Invalid people search scope')
+    people={}; limit=100
+    def narrowed(q, field):
+        for word in query.split(): q=q.filter(**{field+'__icontains':word})
+        return q
+    def too_many():
+        return {'mode':'live','message':'More than 100 distinct people match. Enter a fuller registered name to narrow the search.'}
+    if scope in ('all','staff'):
+        for a in narrowed(staff,'user__names').select_related('user','position','department').order_by('user_id','pk').iterator(chunk_size=200):
+            if not person_matches(query,a.user.names): continue
+            p=entry(people,a.user_id,a.user.names)
+            p['categories'].add('Staff'); p['appointments'].add(f'{a.position.name} / {a.department.name}')
+            if len(people)>limit: return too_many()
+    if scope in ('all','student','alumni'):
+        statuses={'student':['ongoing'],'alumni':['graduated'],'all':['ongoing','graduated']}[scope]
+        profiles=narrowed(StudentProfile.objects.filter(status__in=statuses).exclude(user__life_status__iexact='died'),'user__names').select_related('user','family__grade').order_by('pk')
+        students={}
+        for s in profiles.iterator(chunk_size=200):
+            if not person_matches(query,s.user.names): continue
+            p=entry(people,s.user_id,s.user.names)
+            p['categories'].add('Current student' if s.status=='ongoing' else 'Alumni')
+            p['families'].add(s.family.name); p['cohorts'].add(s.family.grade.name)
+            if s.status=='ongoing': students[s.pk]=s.user_id
+            if len(people)>limit: return too_many()
+        if students:
+            placements=ClassEnrollment.objects.filter(student_id__in=students,status='active',enrolled_on__lte=today,academic_class__is_active=True,academic_class__academic_year__start_date__lte=today,academic_class__academic_year__end_date__gte=today).values_list('student_id','academic_class__name').distinct()
+            for sid,name in placements: people[students[sid]]['classes'].add(name)
+            for uid in students.values():
+                if not people[uid]['classes']: people[uid]['classes'].add('No current class recorded')
+    records=records_for(people)
+    if not records: return {'mode':'live','message':'No matching registered people in the requested categories. Try another registered name.'}
+    counts={k:sum(k in p['categories'] for p in people.values()) for k in ('Staff','Current student','Alumni')}
+    title='Registered people matching '+query.title()
+    summary=f'{len(people)} distinct registered people match. '
+    summary+='; '.join(f'{k}: {v}' for k,v in counts.items() if scope=='all' or (scope,k) in [('staff','Staff'),('student','Current student'),('alumni','Alumni')])+'.'
+    note='Exact name-token matching, not fuzzy identity matching. Staff use existing employment eligibility; students are ongoing and alumni graduated, excluding deceased users. Categories can overlap for one person. Class is current only; cohort is the registered family cohort. No internal IDs or contact details displayed.'
+    rows=[{'label':r['name'],'value':' | '.join(r[k] for k in ('categories','classes','families','cohorts','appointments') if r[k]!='—')} for r in records]
+    return dict(mode='live',title=title,rows=rows,unit='Category / distinguishing details',message=summary,source='Registry profiles, staff appointments and academic class enrollments',period=f'Current snapshot: {today}',as_of=timezone.now().isoformat(),output='table',structured_table=structured([('name','Full name'),('categories','Category'),('classes','Current class'),('families','Family'),('cohorts','Cohort'),('appointments','Position / department')],records),narrative=dict(summary=summary,findings=[summary],recommendations=['Use a fuller registered name if several people match.'] if len(people)>1 else [],limitations=note))

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import AcademicYear,Term,Grade,Family,StudentProfile,Level,Combination,StudentAcademicRecord,EPProgram,StudentEPEnrollment
+from .models import AcademicYear,Term,Grade,Family,StudentProfile,Level,Combination,EPProgram,StudentEPEnrollment
 
 class TermInline(admin.TabularInline):
     model=Term
@@ -21,10 +21,6 @@ class StudentProfileAdmin(admin.ModelAdmin):
     list_display=('user','family','status','admission_date')
     search_fields=('user__names','user__reg_number')
     list_filter=('status','family__grade')
-@admin.register(StudentAcademicRecord)
-class StudentAcademicRecordAdmin(admin.ModelAdmin):
-    list_display=('student','academic_year','level','combination')
-    list_filter=('academic_year','level')
 @admin.register(StudentEPEnrollment)
 class StudentEPEnrollmentAdmin(admin.ModelAdmin):
     list_display=('student','program','status','priority_order')

@@ -6,6 +6,7 @@ from . import views as v
 from .bulk_members import add_department_members_bulk
 from .lookups import lookup
 from . import library_workflow as library
+from .library_dashboard import library_dashboard
 from .academic_years import academic_year_choices
 
 router = DefaultRouter()
@@ -37,7 +38,22 @@ for route, view, base in [
     router.register(route, view, basename=base)
 
 
+from .teaching_workspace import teaching_workspace
+from .project_reporting_overview import project_reporting_overview
+# ASYV_PROJECT_REPORTS_DASHBOARD_V1
+from .academic_performance import academic_performance
+from .academic_trends import academic_trends
+from .academic_excel_export import academic_excel_export
+from .academic_pdf_export import academic_pdf_export
 urlpatterns = [
+    path("academic-performance/", academic_performance),
+    path("academic-performance/trends/", academic_trends),
+    path("academic-performance/export-excel/", academic_excel_export),
+    path("academic-performance/export-pdf/", academic_pdf_export),
+    path("project-reporting-overview/", project_reporting_overview),
+    path("teaching-workspace/", teaching_workspace),
+    path("library/dashboard/", library_dashboard),
+    path("library/circulation-search/", library.circulation_search),
     path("library/borrower-check/", library.borrower_check),
     path("library/isbn/", library.find_isbn),
     path("library/issue/", library.issue_checked),

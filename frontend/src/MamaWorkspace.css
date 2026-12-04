@@ -1,0 +1,24 @@
+/* ASYV_MAMA_RESPONSIVE_V1 */
+.mama-workspace {container-type:inline-size; min-width:0; max-width:100%; color:#173d32;}
+.mama-workspace .mama-heading {margin:0 0 8px;font-size:clamp(1.3rem,3vw,2rem);}
+.mama-family-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:18px 0;}
+.mama-family-card {text-align:left;display:grid;gap:10px;padding:18px;border:1px solid #c9ded2;border-radius:16px;background:#fff;color:#173d32;cursor:pointer;min-width:0;box-shadow:0 3px 12px #173d3209;}
+.mama-family-card[aria-pressed=true] {background:#e7f3eb;border:2px solid #347b59;box-shadow:0 0 0 2px #347b5920;}
+.mama-family-card strong {font-size:1.1rem;overflow-wrap:anywhere;}
+.mama-family-card small {color:#4c6a5b;}
+.mama-family-card .mama-tag {justify-self:start;background:#e6eee9;color:#28533e;padding:4px 9px;border-radius:20px;font-size:.75rem;font-weight:700;}
+.mama-family-card .mama-tag.current {background:#347b59;color:white;}
+.mama-workspace input:not([type=checkbox]),.mama-workspace select {max-width:100%;padding:9px 12px;border:1px solid #c7d8ce;border-radius:9px;background:white;color:#173d32;}
+.mama-workspace input[placeholder] {width:min(100%,420px);box-sizing:border-box;}
+.mama-workspace table {width:100%;border-collapse:collapse;font-size:.88rem;}
+.mama-workspace th,.mama-workspace td {padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;}
+.mama-workspace th {background:#edf5ef;white-space:normal;}
+.mama-workspace td {border-bottom:1px solid #e5ece7;}
+.mama-workspace .mama-contact {display:grid;gap:3px;min-width:130px;font-size:.84rem;}
+.mama-contact a {color:#236345;overflow-wrap:anywhere;}
+.mama-workspace details {border:1px solid #dce8df;border-radius:10px;padding:12px;margin:10px 0;}
+.mama-workspace summary {cursor:pointer;font-weight:700;padding:6px;}
+.mama-workspace .mama-outcomes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0;}
+.mama-outcomes article {border:1px solid #dce8df;border-radius:12px;padding:14px;overflow-wrap:anywhere;}
+.mama-workspace button:focus-visible,.mama-family-card:focus-visible {outline:3px solid #247d54;outline-offset:3px;}
+@container (max-width:600px) {.mama-workspace .mama-member-table {min-width:650px;} .mama-workspace .button {white-space:normal;} }

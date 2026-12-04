@@ -1,0 +1,99 @@
+from django.db.models import Q, Count, Sum
+from django.utils import timezone
+from .models import LFHSDepartmentMember, LFHSDepartmentLeader, LFHSSubDepartment
+from django.utils.dateparse import parse_date
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
+from registry.position_dashboards import has_program_oversight, has_dashboard_role
+from registry.models import AcademicYear
+from .models import WeeklyTeacherReport, TeacherReportItem, WeeklyHoDReport, ProjectList, ProjectReport
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def academic_performance(request):
+    u = request.user
+    if not u.is_active or str(getattr(u, 'life_status', '')).lower() == 'died' or not (u.is_superuser or has_program_oversight(u) or has_dashboard_role(u, 'school_leadership')):
+        raise PermissionDenied()
+    p = request.query_params
+    year = p.get('year', '')
+    if not year.isdigit() or not AcademicYear.objects.filter(pk=int(year)).exists():
+        raise ValidationError('Select a valid academic year.')
+    mode = p.get('mode', 'teacher')
+    if mode not in ('teacher', 'hod', 'project'):
+        raise ValidationError('Unknown report area.')
+    try:
+        start = parse_date(p['start']) if p.get('start') else None
+        end = parse_date(p['end']) if p.get('end') else None
+    except (ValueError, TypeError):
+        raise ValidationError('Invalid date range.')
+    if (p.get('start') and start is None) or (p.get('end') and end is None) or (start and end and start > end):
+        raise ValidationError('Invalid date range.')
+    teachers = WeeklyTeacherReport.objects.filter(academic_year_id=year)
+    hods = WeeklyHoDReport.objects.filter(academic_year_id=year)
+    projects = ProjectList.objects.filter(academic_year_id=year)
+    progress = ProjectReport.objects.filter(project_list__academic_year_id=year)
+    if start:
+        teachers = teachers.filter(week_end__gte=start)
+        hods = hods.filter(week_end__gte=start)
+        progress = progress.filter(created_at__date__gte=start)
+    if end:
+        teachers = teachers.filter(week_start__lte=end)
+        hods = hods.filter(week_start__lte=end)
+        progress = progress.filter(created_at__date__lte=end)
+    items = TeacherReportItem.objects.filter(report__in=teachers)
+    stats = {'teacher': teachers.count(), 'hod': hods.count(), 'project': progress.count(), 'projects': projects.count(), 'teacher_items': items.count(), 'reporting_teachers': teachers.values('teacher_id').distinct().count()}
+    breakdown = {r['kind']: {'records': r['records'], 'quantity': r['quantity'] or 0} for r in items.values('kind').annotate(records=Count('pk'), quantity=Sum('count'))}
+    project_status = list(progress.values('status').annotate(records=Count('pk')).order_by('status'))
+    ay = AcademicYear.objects.get(pk=year)
+    lo = max(start or ay.start_date, ay.start_date)
+    hi = min(end or timezone.localdate(), ay.end_date, timezone.localdate())
+    memberships = list(LFHSDepartmentMember.objects.filter(start_date__lte=hi).filter(Q(end_date__isnull=True)|Q(end_date__gte=lo)).select_related('department','teacher')) if lo <= hi else []
+    leaders = list(LFHSDepartmentLeader.objects.filter(role='hod',start_date__lte=hi).filter(Q(end_date__isnull=True)|Q(end_date__gte=lo)).select_related('teacher')) if lo <= hi else []
+    reporting = set(teachers.filter(Q(items__isnull=False)|~Q(other_notes='')).values_list('teacher_id',flat=True).distinct())
+    eligible = {m.teacher_id for m in memberships}
+    departments = []
+    for dep in LFHSSubDepartment.objects.filter(Q(is_active=True)|Q(pk__in={m.department_id for m in memberships})).order_by('name'):
+        staff = {m.teacher_id:m.teacher.names for m in memberships if m.department_id==dep.pk}
+        covered = set(staff)&reporting
+        departments.append(dict(id=dep.pk,name=dep.name,description=dep.description,eligible=len(staff),reporting=len(covered),percentage=round(100*len(covered)/len(staff),1) if staff else None,hods=sorted({l.teacher.names for l in leaders if l.department_id==dep.pk}),teachers=[dict(name=name,reported=tid in covered) for tid,name in sorted(staff.items(),key=lambda v:v[1].lower())]))
+    coverage = dict(eligible=len(eligible),reporting=len(eligible&reporting),percentage=round(100*len(eligible&reporting)/len(eligible),1) if eligible else None)
+    search = p.get('search', '').strip()[:200]
+    pager = PageNumberPagination(); pager.page_size = 30
+    if mode == 'teacher':
+        qs = teachers
+        if search:
+            qs = qs.filter(Q(teacher__names__icontains=search)|Q(other_notes__icontains=search)|Q(items__title__icontains=search)|Q(items__description__icontains=search)|Q(items__class_subject__subject__name__icontains=search)).distinct()
+        qs = qs.select_related('teacher').prefetch_related('items__class_subject__academic_class', 'items__class_subject__subject', 'items__class_sub_subject__sub_subject', 'items__homeroom_class', 'items__assessment_class_subjects__academic_class', 'items__assessment_class_subjects__subject').order_by('-week_start','-pk')
+        page = pager.paginate_queryset(qs, request)
+        rows = []
+        for r in page:
+            details = []
+            for i in r.items.all():
+                links = []
+                for cs in ([i.class_subject] if i.class_subject_id else []) + list(i.assessment_class_subjects.all()):
+                    label = f'{cs.academic_class.name} — {cs.subject.name}'
+                    if label not in links: links.append(label)
+                if i.homeroom_class_id: links.append(i.homeroom_class.name)
+                details.append(dict(id=i.pk, kind_key=i.kind, priority=i.priority, resolved=i.is_resolved, kind=i.get_kind_display(), title=i.title, description=i.description, count=i.count, classes=links, sub_subject=i.class_sub_subject.sub_subject.name if i.class_sub_subject_id else ''))
+            deps = [m.department.name for m in memberships if m.teacher_id==r.teacher_id and m.start_date<=r.week_end and (m.end_date is None or m.end_date>=r.week_start)]
+            dep_ids = {m.department_id for m in memberships if m.teacher_id==r.teacher_id and m.department.name in deps}
+            heads = sorted({l.teacher.names for l in leaders if l.department_id in dep_ids and l.start_date<=r.week_end and (l.end_date is None or l.end_date>=r.week_start)})
+            rows.append(dict(id=r.pk, departments=sorted(set(deps)), heads=heads, name=r.teacher.names, period=f'{r.week_start} – {r.week_end}', notes=r.other_notes, items=details))
+    elif mode == 'hod':
+        qs = hods
+        if search: qs = qs.filter(Q(department__name__icontains=search)|Q(submitted_by__names__icontains=search)|Q(collaboration_teamwork__icontains=search)|Q(hod_notes_reflections__icontains=search))
+        page = pager.paginate_queryset(qs.select_related('department','submitted_by').order_by('-week_start','-pk'), request)
+        rows = [dict(id=r.pk, name=r.department.name, period=f'{r.week_start} – {r.week_end}', submitted_by=r.submitted_by.names, created_at=r.created_at, teamwork=r.collaboration_teamwork, notes=r.hod_notes_reflections) for r in page]
+    else:
+        qs = progress
+        if search: qs = qs.filter(Q(project_list__title__icontains=search)|Q(description__icontains=search)|Q(status__icontains=search)|Q(project_list__legacy_subject__icontains=search)|Q(project_list__legacy_combination__icontains=search)|Q(project_list__class_subject__subject__name__icontains=search))
+        page = pager.paginate_queryset(qs.select_related('project_list__class_subject__academic_class','project_list__class_subject__subject','project_list__class_sub_subject__sub_subject').order_by('-created_at','-pk'), request)
+        rows = []
+        for r in page:
+            obj = r.project_list; cs = obj.class_subject
+            rows.append(dict(id=r.pk, name=obj.title, period=r.created_at.date().isoformat(), term=obj.term, class_name=cs.academic_class.name if cs else ' '.join([obj.legacy_level,obj.legacy_combination]).strip(), subject=cs.subject.name if cs else obj.legacy_subject, sub_subject=obj.class_sub_subject.sub_subject.name if obj.class_sub_subject_id else '', mapped=bool(cs), status=r.status, notes=r.description))
+    return Response(dict(stats=stats, coverage=coverage, departments=departments, breakdown=breakdown, project_status=project_status, count=pager.page.paginator.count, next=bool(pager.get_next_link()), results=rows))

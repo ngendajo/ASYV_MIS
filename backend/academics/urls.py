@@ -35,3 +35,15 @@ urlpatterns += [
     path('sub-subjects/coverage/', sub.sub_coverage),
     path('sub-subjects/parent-coverage/', sub.parent_coverage),
 ]
+
+# ASYV_HISTORICAL_REPORTS_V1
+from . import historical_reports as historical
+urlpatterns += [
+    path('historical-records/<int:student_id>/', historical.academic_records),
+    path('historical-records/user/<int:user_id>/', historical.academic_records),
+    path('historical-records/<int:student_id>/<int:enrollment_id>/pdf/', historical.academic_pdf),
+    path('historical-records/<int:student_id>/transcript/pdf/', historical.academic_pdf),
+]
+
+from .historical_analytics import analytics as historical_analytics
+urlpatterns += [path('historical-analytics/', historical_analytics)]

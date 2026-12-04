@@ -23,8 +23,17 @@ def role_names(user):
     return roles
 
 def management(user): return bool(role_names(user) & MANAGEMENT)
-def crc_staff(user): return management(user) or bool(role_names(user)&CRC_NAMES)
-def librarian(user): return management(user) or bool(role_names(user)&LIB_NAMES)
+def crc_staff(user):
+    from registry.position_dashboards import active_dashboard_roles, has_program_oversight
+    if not user or not user.is_authenticated or not user.is_active or getattr(user, 'life_status', '') == 'died':
+        return False
+    return has_program_oversight(user) or any(r['key'] in ('crc_lead', 'school_leadership') for r in active_dashboard_roles(user))
+def librarian(user):
+    from registry.position_dashboards import active_dashboard_roles, has_program_oversight, canonical
+    if not user or not user.is_authenticated or not user.is_active or canonical(getattr(user,'life_status',''))=='died':
+        return False
+    return has_program_oversight(user) or any(r['key'] in {'lfhs_librarian','school_leadership'} for r in active_dashboard_roles(user)) or user.groups.filter(name__in=['School Administrators','System Administrators']).exists()
+
 def hod_departments(user): return LFHSDepartmentLeader.objects.filter(teacher=user,end_date__isnull=True).values_list('department_id',flat=True)
 def is_hod(user): return management(user) or LFHSDepartmentLeader.objects.filter(teacher=user,end_date__isnull=True).exists()
 def teacher(user):

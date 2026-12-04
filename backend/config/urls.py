@@ -18,3 +18,7 @@ if settings.DEBUG:
 
 # ASYV Programs Performance & Impact (weekly reports grouped in academic terms)
 urlpatterns += [path('api/program-performance/', include('program_performance.urls'))]
+
+urlpatterns += [path('api/residential-care/', include('residential_care.urls'))]
+
+urlpatterns += [path('api/hr/', include('human_resources.urls'))]

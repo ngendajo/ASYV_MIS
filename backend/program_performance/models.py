@@ -17,6 +17,21 @@ class DepartmentTarget(models.Model):
 
 class OperationalEvent(models.Model):
     """Dated operational events; clinic details are restricted at API level."""
+    # Severity is independent of new/existing case origin.
+    severity = models.CharField(max_length=12, choices=[
+        ('pending', 'Pending clinical review'), ('mild', 'Mild'),
+        ('moderate', 'Moderate'), ('severe', 'Severe'), ('critical', 'Critical'),
+    ], default='pending', db_index=True)
+    severity_source = models.CharField(max_length=24, choices=[
+        ('', 'Not assessed'), ('historical_note', 'Explicit historical note'),
+        ('staff_entered', 'Entered by authorized staff'),
+        ('provisional_default', 'Provisional Mild — not clinically assessed'),
+    ], blank=True, default='')
+    severity_assessed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+        related_name='clinic_severity_assessments')
+    severity_assessed_at = models.DateTimeField(null=True, blank=True)
+
     KIND = [
         ('clinic_visit', 'Clinic visit'),
         ('hospital_referral', 'Hospital referral'),
@@ -68,3 +83,21 @@ class DepartmentAction(models.Model):
     reflection = models.TextField(blank=True)
     recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class CRCAlumniEvent(models.Model):
+    """Photo-backed CRC alumni event showcase entries for dashboard cards."""
+    title = models.CharField(max_length=180)
+    event_date = models.DateField(db_index=True)
+    location = models.CharField(max_length=220, blank=True)
+    description = models.TextField(blank=True)
+    photo = models.ImageField(upload_to='crc_alumni_events/', null=True, blank=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='crc_alumni_events_recorded')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-event_date', '-id']
+
+    def __str__(self):
+        return f'{self.title} ({self.event_date})'

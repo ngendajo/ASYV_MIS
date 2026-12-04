@@ -27,7 +27,7 @@ def placement_rows(profile):
             'academic_year_id': academic_class.academic_year_id,
             'academic_year': academic_class.academic_year.name,
             'level': academic_class.level_combination.level.name,
-            'combination': academic_class.level_combination.combination.name,
+            'combination': (academic_class.level_combination.combination.name if academic_class.level_combination.combination_id else ''),
             'grade': academic_class.grade.name if academic_class.grade_id else None,
             'enrolled_on': enrollment.enrolled_on,
             'exited_on': enrollment.exited_on,

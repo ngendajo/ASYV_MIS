@@ -15,6 +15,7 @@ def canonical(text):
     return re.sub(r'[^a-z0-9]+', ' ', (text or '').casefold()).strip()
 
 ROLE_NAMES = {
+    'lfhs_librarian': {'lfhs librarian', 'librarian', 'school librarian', 'library officer', 'library staff'},
     'school_leadership': {
         'school administrator', 'school admin', 'school administration officer',
         'school principal', 'principal', 'head of school', 'headteacher', 'head teacher',
@@ -30,9 +31,10 @@ ROLE_NAMES = {
     'health_nurse': {'health nurse', 'school nurse', 'nurse'},
     'public_health_officer': {'public health officer', 'school public health officer'},
     'leap_coordinator': {'leap coordinator', 'ep coordinator', 'enrichment programs coordinator', 'enrichment programme coordinator', 'head of leap'},
-    'crc_lead': {'crc lead', 'career resources center lead', 'career resources centre lead', 'career officer', 'college counselor', 'college counsellor', 'crc staff'},
+    'crc_lead': {'crc lead', 'crc officer', 'careers officer', 'career resources center lead', 'career resources centre lead', 'career officer', 'college counselor', 'college counsellor', 'crc staff'},
 }
 ROLE_LABELS = {
+    'lfhs_librarian': 'LFHS Librarian',
     'school_leadership': 'School Leadership',
     'student_support': 'Student Life & Psychosocial',
     'health_living_director': 'Health and Living Director',
@@ -66,6 +68,32 @@ def active_dashboard_roles(user):
                               'position': item.position.name, 'department': item.department.name,
                               'is_primary': item.is_primary})
                 break
+    # ASYV_MAMA_ROLE_V1
+    from .models import eligible_family_mama
+    for item in assignments:
+        if eligible_family_mama(item):
+            roles.append({'key':'family_mother','label':'Family Mother','position':item.position.name,'department':item.department.name,'is_primary':item.is_primary})
+            break
+    # ASYV_TEACHING_ROLES_V1
+    from django.db.models import Q
+    from academics.models import TeachingAssignment, SubSubjectAssignment
+    from lfhs_reports.models import LFHSDepartmentLeader, LFHSDepartmentMember
+    def current(q):
+        return q.filter(start_date__lte=today).filter(Q(end_date__isnull=True)|Q(end_date__gte=today))
+    hod = current(LFHSDepartmentLeader.objects.filter(teacher=user)).exists()
+    teaches = hod or current(TeachingAssignment.objects.filter(teacher=user)).exists() or current(SubSubjectAssignment.objects.filter(teacher=user)).exists() or current(LFHSDepartmentMember.objects.filter(teacher=user)).exists()
+    for key, label, allowed in [('lfhs_teacher','Teacher',teaches),('lfhs_hod','Head of Department',hod)]:
+        if allowed and not any(r['key']==key for r in roles):
+            roles.append({'key':key,'label':label,'position':label,'department':'LFHS','is_primary':not roles})
+    # ASYV_HR_POSITION_DASHBOARD_V1
+    from human_resources.services import appointments as hr_appointments, is_hr, active_login
+    if active_login(user) and is_hr(user):
+        hr_assignment = next((a for a in hr_appointments().filter(user=user).order_by('-is_primary', 'pk')
+                              if canonical(a.department.name) in {'hr', 'hr department', 'human resources', 'human resource', 'human resources department', 'human resource department'}), None)
+        if hr_assignment is not None:
+            roles.insert(0, {'key': 'human_resources', 'label': 'Human Resources',
+                             'position': hr_assignment.position.name, 'department': hr_assignment.department.name,
+                             'is_primary': hr_assignment.is_primary})
     return roles
 
 

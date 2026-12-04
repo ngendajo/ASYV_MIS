@@ -23,9 +23,9 @@ def _guard(request):
 def _loan_payload(loan):
     return {'id':loan.pk,'book_name':loan.book.book_name,'isbn':loan.book.isbnumber,
             'library_number':loan.library_number,'issuedate':loan.issuedate.isoformat(),
-            'due_date':loan.returndate.isoformat(),
-            'overdue':loan.returndate < timezone.localdate(),
-            'days_overdue':max(0,(timezone.localdate()-loan.returndate).days)}
+            'due_date':(loan.issuedate+timedelta(days=LOAN_DAYS)).isoformat(),
+            'overdue':loan.issuedate < timezone.localdate()-timedelta(days=LOAN_DAYS),
+            'days_overdue':max(0,(timezone.localdate()-(loan.issuedate+timedelta(days=LOAN_DAYS))).days)}
 
 
 def _is_student(user):
@@ -36,19 +36,26 @@ def _is_student(user):
 
 
 def _profile(user):
-    data={'id':user.pk,'name':user.names,'reg_number':user.reg_number,'email':user.email}
+    from django.core.exceptions import ObjectDoesNotExist
+    from academics.models import ClassEnrollment
+    data = {'id': user.pk, 'name': user.names, 'reg_number': user.reg_number,
+            'email': user.email, 'grade': '', 'family': '', 'class_name': ''}
     try:
-        profile=user.student_profile
-        data['grade']=profile.family.grade.name
-        data['family']=profile.family.name
-        from registry.models import StudentAcademicRecord
-        record=(StudentAcademicRecord.objects.filter(student=profile)
-                .select_related('level','combination','academic_year')
-                .order_by('-academic_year__start_date','-pk').first())
-        data['class_name']=' '.join(filter(None,[getattr(record.level,'name','') if record else '',
-                                     getattr(record.combination,'name','') if record and record.combination_id else '']))
-    except Exception:
-        data.update(grade='',family='',class_name='')
+        profile = user.student_profile
+    except ObjectDoesNotExist:
+        return data
+    if profile.family_id:
+        data['family'] = profile.family.name
+        if profile.family.grade_id:
+            data['grade'] = profile.family.grade.name
+    placement = (ClassEnrollment.objects.filter(student_id=profile.pk)
+                 .select_related('academic_class__academic_year',
+                                 'academic_class__level_combination__level',
+                                 'academic_class__level_combination__combination')
+                 .order_by('-academic_class__academic_year__start_date',
+                           '-enrolled_on', '-pk').first())
+    if placement is not None:
+        data['class_name'] = placement.academic_class.name.strip()
     return data
 
 
@@ -58,13 +65,15 @@ def borrower_check(request):
     _guard(request)
     kind=request.query_params.get('kind','student')
     identifier=request.query_params.get('identifier','').strip()
-    if not identifier: raise ValidationError({'identifier':'Enter a registration number or staff email.'})
+    selected_id=request.query_params.get('borrower_id','').strip()
+    if selected_id and not selected_id.isdigit(): raise ValidationError('Invalid borrower ID.')
+    if not identifier and not selected_id: raise ValidationError({'identifier':'Select a borrower.'})
     User=get_user_model()
     if kind=='student':
         # Look up the registration number first. A missing/ineligible profile is
         # different from an unknown registration number; never silently treat
         # alumni, inactive students, or people without a profile as eligible.
-        user = User.objects.filter(reg_number__iexact=identifier).first()
+        user = User.objects.filter(pk=selected_id).first() if selected_id else User.objects.filter(pk=selected_id).first() if selected_id else User.objects.filter(reg_number__iexact=identifier).first()
         if user is None:
             return Response({
                 'detail': (
@@ -102,7 +111,7 @@ def borrower_check(request):
             }, status=403)
     elif kind=='staff':
         from registry.models import StaffAssignment
-        user = User.objects.filter(email__iexact=identifier).first()
+        user = User.objects.filter(pk=selected_id).first() if selected_id else User.objects.filter(pk=selected_id).first() if selected_id else User.objects.filter(email__iexact=identifier).first()
         if user is None:
             return Response({'detail': f'No staff account matches email {identifier}. Check the People/Staff directory.',
                              'code': 'staff_not_found'}, status=404)
@@ -114,7 +123,7 @@ def borrower_check(request):
     else:
         raise ValidationError({'kind': 'Choose student or staff.'})
     loans=list(Issue_Book.objects.filter(borrower=user,actual_return_date__isnull=True).select_related('book').order_by('returndate'))
-    overdue=any(loan.returndate<timezone.localdate() for loan in loans)
+    overdue=any(loan.issuedate<timezone.localdate()-timedelta(days=LOAN_DAYS) for loan in loans)
     reasons=[]
     if kind=='student':
         if len(loans)>=STUDENT_MAX_ACTIVE: reasons.append('Student already has 3 active borrowed books.')
@@ -130,13 +139,17 @@ def borrower_check(request):
 def find_isbn(request):
     _guard(request)
     isbn=request.query_params.get('isbn','').strip()
-    if not isbn: raise ValidationError({'isbn':'Enter an ISBN.'})
-    book=Book.objects.filter(isbnumber__iexact=isbn).first()
+    book_id=request.query_params.get('book_id','').strip()
+    if book_id and not book_id.isdigit(): raise ValidationError('Invalid book ID.')
+    if not isbn and not book_id: raise ValidationError({'isbn':'Select a book.'})
+    book=Book.objects.filter(pk=book_id).first() if book_id else Book.objects.filter(isbnumber__iexact=isbn).first()
     if not book: return Response({'detail':'ISBN not found in catalog.'},status=404)
     copies=list(BookCopy.objects.filter(book=book,is_active=True).order_by('library_number'))
     occupied=set(Issue_Book.objects.filter(book=book,actual_return_date__isnull=True).values_list('library_number',flat=True))
     available=[{'library_number':copy.library_number,'condition':copy.condition} for copy in copies if copy.library_number not in occupied]
     return Response({'id':book.pk,'title':book.book_name,'isbn':book.isbnumber,
+                     'author':book.author.author_name,'category':book.category.category_name,
+                     'author':book.author.author_name,'category':book.category.category_name,
                      'total_copies':len(copies),'borrowed_copies':len(copies)-len(available),
                      'available_count':len(available),'available_copies':available})
 
@@ -160,13 +173,16 @@ def issue_checked(request):
                 from registry.models import StaffAssignment
                 if not (user.is_superuser or StaffAssignment.objects.filter(user=user).exists()):
                     raise ValidationError('This borrower is not registered as staff.')
-            copy=BookCopy.objects.select_for_update().select_related('book').get(library_number=copy_number,is_active=True)
+            copy_query=BookCopy.objects.select_for_update().select_related('book').filter(library_number=copy_number,is_active=True)
+            if request.data.get('book_id'):
+                copy_query=copy_query.filter(book_id=request.data['book_id'])
+            copy=copy_query.get()
             existing=Issue_Book.objects.filter(borrower=user,actual_return_date__isnull=True)
             if Issue_Book.objects.filter(library_number=copy_number,actual_return_date__isnull=True).exists():
                 raise ValidationError('This physical copy has already been issued.')
             if kind=='student':
                 if existing.count()>=STUDENT_MAX_ACTIVE: raise ValidationError('Student has reached the 3-book limit.')
-                if existing.filter(returndate__lt=timezone.localdate()).exists(): raise ValidationError('Return overdue books before borrowing again.')
+                if existing.filter(issuedate__lt=timezone.localdate()-timedelta(days=LOAN_DAYS)).exists(): raise ValidationError('Return overdue books before borrowing again.')
                 if existing.filter(book__isbnumber__iexact=copy.book.isbnumber).exists():
                     raise ValidationError('Student already has an active loan for this ISBN.')
             issue_date=timezone.localdate()
@@ -306,3 +322,47 @@ def staff_bulk_issue(request):
                      'borrower': _profile(staff), 'count': len(issued),
                      'issuedate': issue_date.isoformat(), 'due_date': due_date.isoformat(),
                      'loans': issued}, status=201)
+
+# ASYV_LIBRARY_PICKER_V1
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def circulation_search(request):
+    _guard(request)
+    kind = request.query_params.get('kind', 'student')
+    term = request.query_params.get('search', '').strip()[:200]
+    try:
+        page = max(1, int(request.query_params.get('page', 1)))
+    except ValueError:
+        raise ValidationError('Invalid page.')
+    if not term:
+        return Response({'results': [], 'count': 0})
+    start = (page - 1) * 30
+    if kind == 'book':
+        qs = Book.objects.filter(Q(book_name__icontains=term) | Q(isbnumber__icontains=term)).select_related('author', 'category').order_by('book_name', 'pk')
+        count = qs.count()
+        rows = [{'id': b.pk, 'title': b.book_name, 'isbn': b.isbnumber,
+                 'author': b.author.author_name, 'category': b.category.category_name} for b in qs[start:start+30]]
+    elif kind in ('student', 'staff'):
+        from registry.models import StaffAssignment
+        from academics.models import ClassEnrollment
+        qs = get_user_model().objects.filter(is_active=True).filter(Q(names__icontains=term) | Q(reg_number__icontains=term) | Q(email__icontains=term))
+        if kind == 'student':
+            qs = qs.filter(student_profile__status='ongoing').select_related('student_profile__family__grade')
+        else:
+            qs = qs.filter(Q(staff_assignments__isnull=False) | Q(is_superuser=True)).distinct()
+        qs = qs.order_by('names', 'pk')
+        count = qs.count()
+        rows = []
+        for u in qs[start:start+30]:
+            row = {'id': u.pk, 'name': u.names, 'reg_number': u.reg_number, 'email': u.email}
+            if kind == 'student':
+                p = u.student_profile
+                e = ClassEnrollment.objects.filter(student_id=p.pk).select_related('academic_class__level_combination__level', 'academic_class__level_combination__combination').order_by('-academic_class__academic_year__start_date', '-enrolled_on', '-pk').first()
+                row.update(family=p.family.name if p.family_id else '', grade=p.family.grade.name if p.family_id and p.family.grade_id else '', class_name=e.academic_class.name if e else '')
+            else:
+                assignments = StaffAssignment.objects.filter(user=u).filter(Q(start_date__isnull=True)|Q(start_date__lte=timezone.localdate())).filter(Q(end_date__isnull=True)|Q(end_date__gte=timezone.localdate())).select_related('position','department').order_by('-is_primary','pk')
+                row.update(position=', '.join(dict.fromkeys(a.position.name for a in assignments)), department=', '.join(dict.fromkeys(a.department.name for a in assignments)))
+            rows.append(row)
+    else:
+        raise ValidationError('Invalid search type.')
+    return Response({'results': rows, 'count': count})

@@ -341,7 +341,7 @@ class InitialPasswordChange(APIView):
         try:validate_password(new,request.user)
         except DjangoValidationError as e:return Response({'detail':' '.join(e.messages)},status=400)
         request.user.set_password(new);request.user.must_change_password=False
-        request.user.save(update_fields=['password'])
+        request.user.save(update_fields=['password', 'must_change_password'])
         return Response({'detail':'Password changed.'})
 
 class BulkImport(APIView):

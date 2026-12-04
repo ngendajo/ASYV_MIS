@@ -1,3 +1,4 @@
+import BatchTable from './BatchTable';
 import React, {useEffect,useMemo,useState} from 'react';
 import {api} from './api';
 import './ClassWorkspace.css';
@@ -236,13 +237,13 @@ export default function ClassWorkspace({token, year, setYear, years=[], refs={},
 
           {view==='students' ? <>
             <div className="cw-section-heading"><h4>Class enrollment</h4><button className="cw-primary" onClick={()=>{setPlace({student:'',enrolled_on:new Date().toISOString().slice(0,10)});setModal('place')}}>+ Enroll student</button></div>
-            <div className="cw-table-wrap"><table><thead><tr><th>#</th><th>Student</th><th>Enrolled</th><th>Status</th><th>Exit</th></tr></thead><tbody>{enrollments.map((e,i)=><tr key={e.id}><td>{(detailPage-1)*30+i+1}</td><td>{e.student_name?`${e.student_name} (${e.reg_number})`:'Name unavailable'}</td><td>{e.enrolled_on}</td><td>{e.status}</td><td>{e.exited_on||'—'}</td></tr>)}{!enrollments.length&&<tr><td colSpan="5">No class enrollments are recorded.</td></tr>}</tbody></table></div>
+            <div className="cw-table-wrap"><BatchTable><thead><tr><th>#</th><th>Student</th><th>Enrolled</th><th>Status</th><th>Exit</th></tr></thead><tbody>{enrollments.map((e,i)=><tr key={e.id}><td>{(detailPage-1)*30+i+1}</td><td>{e.student_name?`${e.student_name} (${e.reg_number})`:'Name unavailable'}</td><td>{e.enrolled_on}</td><td>{e.status}</td><td>{e.exited_on||'—'}</td></tr>)}{!enrollments.length&&<tr><td colSpan="5">No class enrollments are recorded.</td></tr>}</tbody></BatchTable></div>
             {enrollments.length<studentCount&&<button className="cw-more" onClick={()=>detail(selected,detailPage+1,'students')}>Load more students</button>}
             <p className="cw-footnote">Transfers and withdrawals remain in Student Placements to preserve enrollment history.</p>
           </> : <>
             <div className="cw-section-heading"><h4>Subjects taught in this class</h4><button className="cw-primary" onClick={()=>{setSubjectData({subject:'',curriculum:'',planned_periods:0});setModal('subject')}}>+ Add subject</button></div>
             <div className="cw-table-wrap">
-              <table>
+              <BatchTable>
                 <thead>
                   <tr><th>#</th><th>Subject / sub-subjects</th><th>Assigned teachers</th><th>Curriculum</th><th>Planned periods</th><th>Actions</th></tr>
                 </thead>
@@ -293,7 +294,7 @@ export default function ClassWorkspace({token, year, setYear, years=[], refs={},
                   })}
                   {!subjects.length&&<tr><td colSpan="6">No subjects assigned to this class.</td></tr>}
                 </tbody>
-              </table>
+              </BatchTable>
             </div>
             {subjects.length<subjectCount&&<button className="cw-more" onClick={()=>detail(selected,detailPage+1,'subjects')}>Load more subjects</button>}
           </>}

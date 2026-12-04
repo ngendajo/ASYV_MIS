@@ -1,0 +1,23 @@
+/* Shared chart hover label across ASYV MIS dashboard charts */
+.asyv-chart-tooltip {
+  position: fixed;
+  z-index: 2147483000;
+  max-width: min(340px, calc(100vw - 16px));
+  pointer-events: none;
+  background: #20392e;
+  color: #fff;
+  border-radius: 9px;
+  padding: 9px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.19);
+  font: 500 13px/1.4 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s ease;
+}
+.asyv-chart-tooltip.is-visible { opacity: 1; visibility: visible; }
+svg.perf-trend .asyv-chart-active-point { stroke: #20392e; stroke-width: 3px; }
+.perf-achievement { cursor: help; }
+@media (prefers-reduced-motion: reduce) {
+  .asyv-chart-tooltip { transition: none; }
+}

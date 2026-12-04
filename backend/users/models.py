@@ -41,6 +41,8 @@ class User(AbstractBaseUser,PermissionsMixin):
     profile_photo=models.ImageField(upload_to='profiles/%Y/%m/',null=True,blank=True)
     reg_number=models.CharField(max_length=50,unique=True,db_index=True)
     names=models.CharField(max_length=200)
+    national_id = models.CharField(max_length=40, unique=True, null=True, blank=True)
+    phone_number = models.CharField(max_length=40, blank=True, default="")
     gender=models.CharField(max_length=20,choices=Gender.choices,blank=True)
     life_status=models.CharField(max_length=10,choices=LifeStatus.choices,default=LifeStatus.ALIVE)
     marital_status=models.CharField(max_length=20,choices=MaritalStatus.choices,blank=True)

@@ -9,9 +9,11 @@ if not DEBUG and SECRET_KEY == 'dev-only-unsafe-secret-change-me':
     raise RuntimeError('Configure DJANGO_SECRET_KEY before production deployment')
 ALLOWED_HOSTS = [x.strip() for x in os.getenv('DJANGO_ALLOWED_HOSTS','127.0.0.1,localhost').split(',') if x.strip()]
 INSTALLED_APPS = [
+    "human_resources",
     'django.contrib.admin','django.contrib.auth','django.contrib.contenttypes',
     'django.contrib.sessions','django.contrib.messages','django.contrib.staticfiles',
-    'rest_framework','rest_framework.authtoken','corsheaders','users','registry','alumni_catalog','academics','lfhs_reports',
+    'rest_framework','rest_framework.authtoken','corsheaders','users','registry',
+    'alumni_catalog','academics','lfhs_reports','residential_care',
 
     'family_attendance',
     'program_performance',

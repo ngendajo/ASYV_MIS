@@ -1,3 +1,4 @@
+import BatchTable from './BatchTable';
 
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api';
@@ -970,7 +971,7 @@ export default function AdminPanel({
         ref={listRef}
       >
 
-        <table>
+        <BatchTable>
           <thead>
             <tr>
               <th>ID</th>
@@ -1041,7 +1042,7 @@ export default function AdminPanel({
             )}
 
           </tbody>
-        </table>
+        </BatchTable>
 
         {/* INFINITE SCROLL OBSERVER */}
 

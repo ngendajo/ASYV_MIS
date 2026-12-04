@@ -24,11 +24,32 @@ class Base(viewsets.ModelViewSet):
         if self.area in ('staffing','teacher','department','school'): raise PermissionDenied('Historical records must not be deleted; close the appointment or amend the report.')
         obj.delete()
 
-class Authors(Base): area='library'; queryset=m.Author.objects.all(); serializer_class=s.AuthorSerializer
-class Categories(Base): area='library'; queryset=m.Category.objects.all(); serializer_class=s.CategorySerializer
-class Books(Base): area='library'; queryset=m.Book.objects.select_related('author','category'); serializer_class=s.BookSerializer
-class Copies(Base): area='library'; queryset=m.BookCopy.objects.select_related('book'); serializer_class=s.CopySerializer
+from rest_framework.pagination import PageNumberPagination
+
+class LibraryThirtyPagination(PageNumberPagination):
+    page_size = 30
+    page_size_query_param = None
+
+class LibrarySearchMixin:
+    pagination_class = LibraryThirtyPagination
+    library_search_fields = ()
+
+    def get_queryset(self):
+        qs = super().get_queryset().order_by('pk')
+        term = self.request.query_params.get('search', '').strip()
+        if term and self.library_search_fields:
+            condition = Q()
+            for name in self.library_search_fields:
+                condition |= Q(**{name + '__icontains': term})
+            qs = qs.filter(condition)
+        return qs
+
+class Authors(LibrarySearchMixin, Base): area='library'; queryset=m.Author.objects.all(); serializer_class=s.AuthorSerializer; library_search_fields=('author_name',)
+class Categories(LibrarySearchMixin, Base): area='library'; queryset=m.Category.objects.all(); serializer_class=s.CategorySerializer; library_search_fields=('category_name',)
+class Books(LibrarySearchMixin, Base): area='library'; queryset=m.Book.objects.select_related('author','category'); serializer_class=s.BookSerializer; library_search_fields=('book_name','isbnumber','author__author_name','category__category_name')
+class Copies(LibrarySearchMixin, Base): area='library'; queryset=m.BookCopy.objects.select_related('book'); serializer_class=s.CopySerializer; library_search_fields=('library_number','condition','book__book_name','book__isbnumber')
 class Issues(Base):
+    pagination_class = LibraryThirtyPagination
     area='library'; queryset=m.Issue_Book.objects.select_related('borrower','book'); serializer_class=s.IssueSerializer
     def get_queryset(self):
         qs=super().get_queryset()
@@ -38,7 +59,7 @@ class Issues(Base):
         status=self.request.query_params.get('status','')
         if status=='active': qs=qs.filter(actual_return_date__isnull=True)
         elif status=='returned': qs=qs.filter(actual_return_date__isnull=False)
-        elif status=='overdue': qs=qs.filter(actual_return_date__isnull=True,returndate__lt=timezone.localdate())
+        elif status=='overdue': qs=qs.filter(actual_return_date__isnull=True,issuedate__lt=timezone.localdate()-timedelta(days=30))
         return qs
     def perform_create(self,serializer):
         # Preserve compatibility, but enforce exactly the same policy as checked issue endpoint.
@@ -55,11 +76,11 @@ class Issues(Base):
             from registry.models import StudentProfile
             if StudentProfile.objects.filter(user=user,status='ongoing').exists():
                 loans=m.Issue_Book.objects.filter(borrower=user,actual_return_date__isnull=True)
-                if loans.count()>=STUDENT_MAX_ACTIVE or loans.filter(returndate__lt=timezone.localdate()).exists():
+                if loans.count()>=STUDENT_MAX_ACTIVE or loans.filter(issuedate__lt=timezone.localdate()-timedelta(days=30)).exists():
                     raise ValidationError('Student has reached the loan limit or has overdue books.')
                 if loans.filter(book__isbnumber__iexact=copy.book.isbnumber).exists():
                     raise ValidationError('Student already has this ISBN on loan.')
-            serializer.save(issued_by=self.request.user)
+            serializer.save(issued_by=self.request.user, issuedate=timezone.localdate(), returndate=timezone.localdate()+timedelta(days=30))
     def perform_update(self,serializer):
         raise PermissionDenied('Loan transactions are immutable. Use Return to complete a loan.')
     def perform_destroy(self,obj):
@@ -87,7 +108,11 @@ class Leaders(Base):
 class Homerooms(Base):
     area='staffing'; serializer_class=s.HomeroomSerializer
     def get_queryset(self):
-        q=m.HomeroomAssignment.objects.select_related('teacher','academic_class')
+        q=m.HomeroomAssignment.objects.select_related('teacher','academic_class__academic_year','academic_class__level_combination__level','academic_class__level_combination__combination')
+        year=self.request.query_params.get('academic_year')
+        if year:
+            if not year.isdecimal(): raise ValidationError('Invalid academic year.')
+            q=q.filter(academic_class__academic_year_id=year)
         if management(self.request.user): return q
         members=m.LFHSDepartmentMember.objects.filter(department_id__in=hod_departments(self.request.user)).values('teacher_id')
         return q.filter(teacher_id__in=members)
@@ -315,6 +340,46 @@ def hod_workload(request):
                 record_ay = getattr(record,'academic_year_id',None) or getattr(cls,'academic_year_id',None)
                 if year_param and record_ay is not None and int(record_ay)!=int(year_param):continue
                 assignments.append({'assignment_id':record.pk,'class_name':_class_label(cls),'class_id':cls.pk if cls else None,'subject_name':_display(subject),'sub_subject_name':_display(sub_subject) if sub_subject else None,'role':str(getattr(record,'role',None) or getattr(record,'assignment_role',None) or 'Teacher'),'academic_year_id':record_ay})
+            # ASYV_HOD_SUBSUBJECT_ASSIGNMENTS_V1
+            # Sub-subject assignments are separate from parent-subject assignments.
+            # Only show actual assignments for this teacher, not all configured sub-subjects.
+            from academics.models import SubSubjectAssignment
+            sub_assignments = SubSubjectAssignment.objects.filter(
+                teacher_id=teacher_id,
+            ).select_related(
+                'class_sub_subject__sub_subject',
+                'class_sub_subject__class_subject__subject',
+                'class_sub_subject__class_subject__academic_class__level_combination__level',
+                'class_sub_subject__class_subject__academic_class__level_combination__combination',
+            )
+            if year_param:
+                sub_assignments = sub_assignments.filter(
+                    class_sub_subject__class_subject__academic_class__academic_year_id=int(year_param),
+                    start_date__lte=ay.end_date,
+                ).filter(Q(end_date__isnull=True) | Q(end_date__gte=ay.start_date))
+            else:
+                today = timezone.localdate()
+                sub_assignments = sub_assignments.filter(start_date__lte=today).filter(
+                    Q(end_date__isnull=True) | Q(end_date__gte=today))
+            for sub_assignment in sub_assignments.order_by('class_sub_subject__class_subject__academic_class_id', 'class_sub_subject__sub_subject__name', 'pk'):
+                css = sub_assignment.class_sub_subject
+                parent = css.class_subject
+                cls = parent.academic_class
+                assignments.append({
+                    'assignment_id': f'sub-{sub_assignment.pk}',
+                    'class_name': _class_label(cls),
+                    'class_id': cls.pk,
+                    'subject_name': _display(parent.subject),
+                    'sub_subject_name': _display(css.sub_subject),
+                    'role': str(sub_assignment.role),
+                    'academic_year_id': cls.academic_year_id,
+                })
+            assignments.sort(key=lambda row: (
+                str(row.get('class_name') or '').casefold(),
+                str(row.get('subject_name') or '').casefold(),
+                str(row.get('sub_subject_name') or '').casefold(),
+                str(row.get('assignment_id') or ''),
+            ))
             reports = m.WeeklyTeacherReport.objects.filter(teacher_id=teacher_id,**report_filter)
             submitted = reports.filter(status='submitted').count()
             teacher_payload.append({'teacher_id':teacher_id,'teacher_name':member.teacher.get_full_name() or str(member.teacher),'assignments':assignments,'assignment_count':len(assignments),'report_count':reports.count(),'submitted_reports':submitted,'draft_reports':reports.count()-submitted})

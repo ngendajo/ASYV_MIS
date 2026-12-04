@@ -27,7 +27,10 @@ def narrative(key, data):
     elif hi==lo: findings.append(f'All {len(rows)} recorded categories have the same value: {fmt(hi)}.')
     else:
         findings.extend([f'Highest recorded value: {labels(hi)} — {fmt(hi)}.',f'Lowest recorded value: {labels(lo)} — {fmt(lo)}.',f'Difference between highest and lowest: {hi-lo:.1f} percentage points.' if unit=='%' else f'Difference between highest and lowest: {fmt(hi-lo)}.'])
-    if unit=='%' and all(isinstance(r.get('denominator'),int) and isinstance(r.get('numerator'),int) for r in rows):
+    if data.get('attendance_total'):
+        total=data['attendance_total']
+        findings.append(f"Overall unique-student attendance: {total['value']}% ({total['numerator']}/{total['denominator']} students).")
+    elif unit=='%' and all(isinstance(r.get('denominator'),int) and isinstance(r.get('numerator'),int) for r in rows):
         den=sum(r['denominator'] for r in rows); num=sum(r['numerator'] for r in rows)
         if den: findings.append(f'Combined recorded rate: {100*num/den:.1f}% ({num:,} of {den:,} records or planned items, as defined in the methodology).')
     if key in {'gender','clinic','public_health','crc'}:

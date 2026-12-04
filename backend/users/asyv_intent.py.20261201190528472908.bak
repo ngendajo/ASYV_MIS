@@ -1,0 +1,80 @@
+"""ASYV's own lightweight supervised intent classifier; Python standard library only.
+Training examples are authored phrases, not personal or database records.
+Prediction is a suggestion, never authorization or an executable query.
+"""
+from collections import Counter
+from functools import lru_cache
+import math
+import re
+
+TRAIN = {
+ 'attendance': ['compare recorded class attendance by academic level','show school attendance by grade','class attendance rates for students','compare attendance across academic levels','pupil classroom attendance statistics','how regularly do students attend class'],
+ 'gender': ['show student population by gender','number of boys and girls enrolled','male female student population','count students by sex','gender breakdown of current students','how many boys and girls are in school'],
+ 'curriculum': ['compare curriculum completion','syllabus coverage by level','progress of teaching planned topics','curriculum topic completion statistics','how much of the curriculum is covered','compare teaching syllabus progress'],
+ 'department': ['compare departmental action completion','status of departmental action plans','department action completion rate','completed management actions by department','how many departmental tasks are completed','progress on departmental actions'],
+ 'clinic': ['show monthly clinic activity','number of clinic visits by month','student visits to the clinic','medical clinic consultations statistics','monthly clinic visit trends','how often do students visit the clinic'],
+ 'leap': ['show LEAP participation by program type','students registered in enrichment programs','LEAP program registrations','compare participation in clubs and enrichment activities','enrollment in LEAP programs','number of students registered for clubs'],
+ 'alumni': ['show alumni employment','employment outcomes of graduates','jobs held by former students','alumni employment categories','working graduates and employment statistics','what is the employment situation of alumni'],
+ 'family': ['compare recorded family attendance by cohort','residential family attendance statistics','family attendance by grade cohort','attendance in student families','compare attendance across residential cohorts','recorded family attendance rates'],
+ 'public_health': ['show public health activity counts','public health events and inspections','hygiene inspections and life skills sessions','public health activity statistics','counts of missed meals and hygiene activities','public health program events'],
+ 'crc': ['show CRC report items by category','career resource center reporting statistics','career guidance activity reports','CRC activities by category','career resource centre weekly report items','career counseling reporting categories'],
+ 'leap_attendance': ['show recorded LEAP attendance by program type','attendance rates in enrichment programs','LEAP session attendance statistics','how regularly do students attend LEAP','club session attendance rates','recorded attendance in enrichment activities'],
+}
+# Independent examples are deliberately separate from the training set. Small smoke test, not a benchmark.
+TEST = [
+ ('how is classroom attendance across grades','attendance'),('breakdown of enrolled boys and girls','gender'),
+ ('syllabus coverage progress','curriculum'),('completion of departmental action plans','department'),
+ ('monthly number of medical clinic visits','clinic'),('enrichment program registration numbers','leap'),
+ ('employment of former students','alumni'),('residential family attendance rates','family'),
+ ('hygiene inspection events in public health','public_health'),('career resource centre report categories','crc'),
+ ('attendance at LEAP sessions','leap_attendance'),('weather forecast tomorrow',None),('write a poem about the moon',None),
+]
+STOP=set('a an the of for to in on by and or is are do does did how what which show give me please can you our i we at with as statistics compare report reports number counts count data'.split())
+def features(text):
+    words=[w for w in re.findall(r'[a-z0-9]+',text.casefold()) if w not in STOP]
+    return words + [a+'_'+b for a,b in zip(words,words[1:])]
+
+class IntentModel:
+    def __init__(self, examples):
+        self.counts={k:Counter(t for phrase in phrases for t in features(phrase)) for k,phrases in examples.items()}
+        self.docs={k:len(v) for k,v in examples.items()}
+        self.vocab=set().union(*(set(c) for c in self.counts.values()))
+        self.totals={k:sum(c.values()) for k,c in self.counts.items()}
+    def rank(self,text):
+        raw=features(text)
+        known=[t for t in raw if t in self.vocab]
+        if not known: return []
+        # Abstain when most meaningful words are unfamiliar.
+        unigrams=[t for t in raw if '_' not in t]
+        if not unigrams or sum(t in self.vocab for t in unigrams)/len(unigrams)<0.4: return []
+        scores=[]
+        for k,c in self.counts.items():
+            score=math.log(self.docs[k]/sum(self.docs.values()))+sum(math.log((c[t]+1)/(self.totals[k]+len(self.vocab))) for t in known)
+            scores.append((k,score))
+        top=max(s for _,s in scores)
+        norm=sum(math.exp(s-top) for _,s in scores)
+        return sorted(((k,math.exp(s-top)/norm) for k,s in scores),key=lambda x:x[1],reverse=True)
+
+@lru_cache(maxsize=1)
+def train():
+    return IntentModel(TRAIN)
+
+def suggest(text, allowed):
+    ranked=train().rank(text)
+    # Never replace an unauthorized best match with a different authorized report.
+    if not ranked or ranked[0][0] not in allowed or ranked[0][1]<0.18: return []
+    return [k for k,p in ranked[:2] if k in allowed and p>=0.12]
+
+def smoke_test():
+    model=train(); correct=0
+    for text,expected in TEST:
+        suggestions=suggest(text,set(TRAIN))
+        actual=suggestions[0] if suggestions else None
+        correct+=actual==expected
+        print(('PASS' if actual==expected else 'REVIEW'),repr(text),'->',actual,'expected:',expected)
+    assert not suggest('monthly clinic visits',{'gender'}), 'Unauthorized suggestion'
+    print(f'{correct}/{len(TEST)} smoke-test cases matched; {sum(map(len,TRAIN.values()))} training phrases; {len(TRAIN)} intents; {len(model.vocab)} features.')
+    return correct
+
+if __name__=='__main__':
+    smoke_test()

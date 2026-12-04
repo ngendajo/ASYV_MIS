@@ -1,0 +1,62 @@
+.crc-dashboard-root{display:grid;gap:18px}
+.crc-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.crc-filters label,.crc-form-grid label{display:grid;gap:6px;font-weight:600;color:#33453a}
+.crc-filters select,.crc-form-grid input,.crc-form-grid textarea,.crc-form-grid select{border:1px solid #d5dfd6;border-radius:10px;padding:10px 12px;background:#fff;font:inherit}
+.crc-filters select[multiple]{min-height:110px}
+.crc-summary-grid,.crc-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.crc-summary-card,.crc-card{background:#fff;border:1px solid #dfe8e0;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(40,65,50,.06)}
+.crc-summary-card h4,.crc-card h3,.crc-card h4{margin:0 0 8px;color:#345e45}
+.crc-summary-value{font-size:2rem;font-weight:800;color:#4d7f66;margin:10px 0}
+.crc-muted{margin:0;color:#66756a}
+.crc-error{margin:0;color:#b43f3f}
+.crc-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.crc-section-head button,.crc-section-actions button,.crc-modal-actions button,.crc-calendar-actions button,.crc-photo-actions button{border:none;border-radius:10px;padding:9px 14px;background:#5e9168;color:#fff;cursor:pointer;font:inherit}
+.crc-section-actions{display:flex;gap:10px;flex-wrap:wrap}
+.crc-section-actions button.active{background:#8b6a3f}
+.crc-trends-card{display:grid;gap:12px}
+.crc-trend-legend{display:flex;gap:16px;flex-wrap:wrap;color:#55655a;font-size:.95rem}
+.crc-trend-legend span{display:flex;align-items:center;gap:7px}.crc-trend-legend i{display:inline-block;width:14px;height:14px;border-radius:3px}
+.crc-trend-chart{display:flex;align-items:flex-end;gap:14px;overflow:auto;padding-bottom:4px}
+.crc-trend-col{min-width:54px;text-align:center;color:#59695e}
+.crc-trend-bar{height:200px;border-radius:8px;overflow:hidden;background:#f2f5f1;display:flex;flex-direction:column-reverse;border:1px solid #e1e7e1}
+.crc-trend-segment{width:100%}
+.crc-trend-year{margin-top:8px;font-weight:700}
+.crc-table-wrap{overflow:auto}
+.crc-table{width:100%;border-collapse:collapse}.crc-table th,.crc-table td{border:1px solid #e0e7e1;padding:9px 10px;text-align:center}.crc-table th:first-child,.crc-table td:first-child{text-align:left;position:sticky;left:0;background:#f7faf7}
+.crc-pie-wrap{display:grid;grid-template-columns:minmax(180px,220px) 1fr;gap:16px;align-items:center}
+.crc-pie-svg{width:100%;max-width:220px;height:auto;justify-self:center}
+.crc-legend{display:grid;gap:8px}
+.crc-legend-item{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.crc-swatch{width:14px;height:14px;border-radius:3px;display:inline-block}
+.crc-scroll-list{max-height:300px;overflow:auto;display:grid;gap:8px}
+.crc-rank-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eef2ee}
+.crc-chip-cloud{display:flex;flex-wrap:wrap;gap:10px}.crc-chip{display:inline-flex;padding:8px 12px;border-radius:10px;background:#4d7f66;color:#fff;font-weight:600}
+.crc-events-section{display:grid;gap:12px}
+.crc-calendar-groups,.crc-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.crc-calendar-list{display:grid;gap:10px}.crc-calendar-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef2ee}
+.crc-calendar-actions,.crc-photo-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.crc-calendar-actions button:last-child,.crc-photo-actions button:last-child{background:#8c8f95}
+.crc-photo-card{background:#fff;border:1px solid #dfe8e0;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(40,65,50,.06)}
+.crc-photo-frame{height:170px;background:#eef3ef;display:flex;align-items:center;justify-content:center}.crc-photo-frame img{width:100%;height:100%;object-fit:cover}.crc-photo-placeholder{color:#5d7062;font-weight:700}
+.crc-photo-body{padding:14px;display:grid;gap:8px}.crc-photo-body h4,.crc-photo-body p{margin:0}
+.crc-modal-backdrop{position:fixed;inset:0;background:rgba(24,32,27,.46);display:flex;align-items:center;justify-content:center;padding:18px;z-index:1000}
+.crc-modal{background:#fff;border-radius:16px;max-width:720px;width:min(100%,720px);padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+.crc-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.crc-modal-head h3{margin:0}.crc-modal-head button{border:none;background:none;font-size:1.8rem;cursor:pointer}
+.crc-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.crc-form-wide{grid-column:1/-1}.crc-inline-check{grid-column:1/-1;display:flex;align-items:center;gap:8px}.crc-modal-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px}
+@media(max-width:800px){.crc-pie-wrap,.crc-form-grid{grid-template-columns:1fr}.crc-section-head{flex-direction:column}.crc-calendar-item{flex-direction:column}}
+
+/* ASYV_CRC_RESPONSIVE_V2 */
+.crc-dashboard-root,.crc-dashboard-root>*{min-width:0;max-width:100%}
+.crc-dashboard-root{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.crc-filters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.crc-filter-group{min-width:0;margin:0;border:1px solid #d5dfd6;border-radius:10px;padding:10px;background:#fff}
+.crc-filter-group legend{font-weight:600;color:#33453a}
+.crc-filter-options{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow:auto}
+.crc-filter-options button{border:1px solid #d5dfd6;border-radius:8px;background:#fff;padding:7px 10px;color:#33453a}
+.crc-filter-options button[aria-pressed=true]{background:#4d7f66;color:#fff;border-color:#4d7f66}
+.crc-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.crc-detail-grid,.crc-calendar-groups,.crc-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.crc-card,.crc-summary-card,.crc-events-section,.crc-pie-wrap,.crc-legend,.crc-trend-chart,.crc-table-wrap{min-width:0;max-width:100%}
+.crc-pie-wrap{grid-template-columns:minmax(0,1fr);gap:8px}
+.crc-trend-chart,.crc-table-wrap{overflow-x:auto}.crc-trend-col{flex:1 0 54px}
+.crc-modal{max-height:90vh;overflow:auto}.crc-summary-value{font-size:clamp(1.6rem,4vw,2rem)}
+@media(max-width:700px){.crc-filters,.crc-summary-grid,.crc-detail-grid,.crc-calendar-groups,.crc-photo-grid{grid-template-columns:minmax(0,1fr)}.crc-card,.crc-summary-card{padding:13px}}

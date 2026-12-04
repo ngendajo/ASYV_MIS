@@ -192,3 +192,12 @@
   .perf-root .perf-subdepartment-panel {padding: 12px;}
   .perf-root .perf-subdepartment-panel .perf-grid-4 {grid-template-columns: minmax(0, 1fr);}
 }
+
+/* ASYV_SHARED_RESPONSIVE_ICON_TABS_V2 */
+.perf-root{min-width:0;max-width:100%}
+.perf-root .perf-page-tabs{display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.perf-root .perf-page-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:0;max-width:100%;white-space:normal;text-align:center}
+.perf-root .perf-page-tabs button svg{flex:0 0 18px}
+.perf-root .perf-page-tabs button span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){.perf-root .perf-page-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.perf-root .perf-page-tabs button{padding:9px 7px;justify-content:flex-start;text-align:left}.perf-root .perf-header>div:first-child{flex:0 1 auto}.perf-root .perf-head-right{flex:0 1 auto}}
+@media(max-width:340px){.perf-root .perf-page-tabs{grid-template-columns:minmax(0,1fr)}}

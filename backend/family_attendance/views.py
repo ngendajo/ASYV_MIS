@@ -14,7 +14,7 @@ from .models import AttendanceEntry
 
 def access(user, mode):
     if mode == 'family':
-        return has_dashboard_role(user, 'student_support')
+        return has_dashboard_role(user, 'student_support', 'student_life_director')
     if mode == 'class':
         return has_dashboard_role(user, 'school_leadership')
     return False

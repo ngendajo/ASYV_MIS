@@ -28,3 +28,15 @@ urlpatterns += [path('my-position-dashboards/', my_position_dashboards)]
 
 from django.urls import include as attendance_include
 urlpatterns += [path('attendance/', attendance_include('family_attendance.urls'))]
+
+# ASYV_MAMA_URLS_V1
+from . import mama_dashboard as _mama
+urlpatterns += [
+    path('mama-dashboard/', _mama.dashboard),
+    path('mama-dashboard/<int:family_id>/members/', _mama.members),
+    path('mama-dashboard/<int:family_id>/students/<int:student_id>/', _mama.student),
+    path('mama-dashboard/<int:family_id>/attendance/', _mama.attendance),
+]
+
+# ASYV_MAMA_REPORTS_V1
+urlpatterns += [path('mama-dashboard/<int:family_id>/attendance-reports/', _mama.attendance_reports)]

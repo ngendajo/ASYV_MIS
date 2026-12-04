@@ -1,0 +1,195 @@
+﻿academic_year,class,subject,subsubject,original_course_code,credits
+2010,EY CLASSA,Biology,,001,2.00
+2010,EY CLASSA,Chemistry,,002,3.00
+2010,EY CLASSA,Physics,,003,2.00
+2010,EY CLASSA,Mathematics,,004,5.00
+2010,EY CLASSA,ICT,,005,3.00
+2010,EY CLASSA,IE,,101,5.00
+2010,EY CLASSA,Geography,,102,2.00
+2010,EY CLASSA,History,,103,2.00
+2010,EY CLASSA,English,,201,6.00
+2010,EY CLASSA,French,,202,2.00
+2010,EY CLASSA,Kinyarwanda,,203,1.00
+2010,EY CLASSB,Biology,,001,2.00
+2010,EY CLASSB,Chemistry,,002,3.00
+2010,EY CLASSB,Physics,,003,2.00
+2010,EY CLASSB,Mathematics,,004,5.00
+2010,EY CLASSB,ICT,,005,3.00
+2010,EY CLASSB,IE,,101,5.00
+2010,EY CLASSB,Geography,,102,2.00
+2010,EY CLASSB,History,,103,2.00
+2010,EY CLASSB,English,,201,6.00
+2010,EY CLASSB,French,,202,2.00
+2010,EY CLASSB,Kinyarwanda,,203,1.00
+2010,EY CLASSC,Biology,,001,2.00
+2010,EY CLASSC,Chemistry,,002,3.00
+2010,EY CLASSC,Physics,,003,2.00
+2010,EY CLASSC,Mathematics,,004,5.00
+2010,EY CLASSC,ICT,,005,3.00
+2010,EY CLASSC,IE,,101,5.00
+2010,EY CLASSC,Geography,,102,2.00
+2010,EY CLASSC,History,,103,2.00
+2010,EY CLASSC,English,,201,6.00
+2010,EY CLASSC,French,,202,2.00
+2010,EY CLASSC,Kinyarwanda,,203,1.00
+2010,EY CLASSD,Biology,,001,2.00
+2010,EY CLASSD,Chemistry,,002,3.00
+2010,EY CLASSD,Physics,,003,2.00
+2010,EY CLASSD,Mathematics,,004,5.00
+2010,EY CLASSD,ICT,,005,3.00
+2010,EY CLASSD,IE,,101,5.00
+2010,EY CLASSD,Geography,,102,2.00
+2010,EY CLASSD,History,,103,2.00
+2010,EY CLASSD,English,,201,6.00
+2010,EY CLASSD,French,,202,2.00
+2010,EY CLASSD,Kinyarwanda,,203,1.00
+2010,EY CLASSE,Biology,,001,2.00
+2010,EY CLASSE,Chemistry,,002,3.00
+2010,EY CLASSE,Physics,,003,2.00
+2010,EY CLASSE,Mathematics,,004,5.00
+2010,EY CLASSE,ICT,,005,3.00
+2010,EY CLASSE,IE,,101,5.00
+2010,EY CLASSE,Geography,,102,2.00
+2010,EY CLASSE,History,,103,2.00
+2010,EY CLASSE,English,,201,6.00
+2010,EY CLASSE,French,,202,2.00
+2010,EY CLASSE,Kinyarwanda,,203,1.00
+2011,S4 EFK,Mathematics,,046,2.00
+2011,S4 EFK,General Paper,,144,3.00
+2011,S4 EFK,Entrepreneurship,,145,4.00
+2011,S4 EFK,English,,244,6.00
+2011,S4 EFK,French,,245,6.00
+2011,S4 EFK,Kinyarwanda,,246,6.00
+2011,S4 EFK,Swahili,,247,2.00
+2011,S4 EFK,ICT,,344,2.00
+2011,S4 HEG,Mathematics,,046,2.00
+2011,S4 HEG,Geography,,142,6.00
+2011,S4 HEG,History,,143,6.00
+2011,S4 HEG,General Paper,,144,3.00
+2011,S4 HEG,Entrepreneurship,,145,4.00
+2011,S4 HEG,Economics,,146,6.00
+2011,S4 HEG,English,,241,3.00
+2011,S4 HEG,French,,242,1.00
+2011,S4 HEG,ICT,,344,2.00
+2011,S4 MCB,Biology,,041,6.00
+2011,S4 MCB,Chemistry,,042,6.00
+2011,S4 MCB,Mathematics,,044,6.00
+2011,S4 MCB,General Paper,,144,3.00
+2011,S4 MCB,Entrepreneurship,,145,4.00
+2011,S4 MCB,English,,241,3.00
+2011,S4 MCB,French,,242,1.00
+2011,S4 MCB,ICT,,344,2.00
+2011,S4 MCE,Mathematics,,044,6.00
+2011,S4 MCE,General Paper,,144,3.00
+2011,S4 MCE,Entrepreneurship,,145,4.00
+2011,S4 MCE,Economics,,146,6.00
+2011,S4 MCE,English,,241,3.00
+2011,S4 MCE,French,,242,1.00
+2011,S4 MCE,Computer Science,Introduction to Computer Science,341,2.00
+2011,S4 MCE,Computer Science,C Programming,342,2.00
+2011,S4 MCE,Computer Science,Algorithms,343,2.00
+2011,S4 MEG,Mathematics,,044,6.00
+2011,S4 MEG,Geography,,142,6.00
+2011,S4 MEG,General Paper,,144,3.00
+2011,S4 MEG,Entrepreneurship,,145,4.00
+2011,S4 MEG,Economics,,146,6.00
+2011,S4 MEG,English,,241,3.00
+2011,S4 MEG,French,,242,1.00
+2011,S4 MEG,ICT,,344,2.00
+2011,S4 MPC,Physics,,043,6.00
+2011,S4 MPC,Mathematics,,044,6.00
+2011,S4 MPC,General Paper,,144,3.00
+2011,S4 MPC,Entrepreneurship,,145,4.00
+2011,S4 MPC,English,,241,3.00
+2011,S4 MPC,French,,242,1.00
+2011,S4 MPC,Computer Science,Introduction to Computer Science,341,2.00
+2011,S4 MPC,Computer Science,C Programming,342,2.00
+2011,S4 MPC,Computer Science,Algorithms,343,2.00
+2012,S5 EFK,Mathematics,,055,2.00
+2012,S5 EFK,General Paper,,153,3.00
+2012,S5 EFK,Entrepreneurship,,154,3.00
+2012,S5 EFK,English,,254,6.00
+2012,S5 EFK,French,,255,7.00
+2012,S5 EFK,Kinyarwanda,,256,7.00
+2012,S5 EFK,ICT,,354,1.00
+2012,S5 HEG,Mathematics,,055,2.00
+2012,S5 HEG,Geography,,151,6.00
+2012,S5 HEG,History,,152,6.00
+2012,S5 HEG,General Paper,,153,3.00
+2012,S5 HEG,Entrepreneurship,,154,3.00
+2012,S5 HEG,Economics,,155,6.00
+2012,S5 HEG,English,,251,3.00
+2012,S5 HEG,French,,252,1.00
+2012,S5 HEG,ICT,,354,1.00
+2012,S5 MCB,Biology,,051,7.00
+2012,S5 MCB,Chemistry,,052,7.00
+2012,S5 MCB,Mathematics,,054,7.00
+2012,S5 MCB,General Paper,,153,3.00
+2012,S5 MCB,Entrepreneurship,,154,3.00
+2012,S5 MCB,English,,251,3.00
+2012,S5 MCB,French,,252,1.00
+2012,S5 MCB,ICT,,354,1.00
+2012,S5 MCE,Mathematics,,054,7.00
+2012,S5 MCE,General Paper,,153,3.00
+2012,S5 MCE,Entrepreneurship,,154,3.00
+2012,S5 MCE,Economics,,155,6.00
+2012,S5 MCE,English,,251,3.00
+2012,S5 MCE,French,,252,1.00
+2012,S5 MCE,Computer Science,Introduction to Computer Science,351,2.00
+2012,S5 MCE,Computer Science,C++ Programming,352,2.00
+2012,S5 MCE,Computer Science,Database,353,2.00
+2012,S5 MEG,Mathematics,,054,7.00
+2012,S5 MEG,Geography,,151,6.00
+2012,S5 MEG,General Paper,,153,3.00
+2012,S5 MEG,Entrepreneurship,,154,3.00
+2012,S5 MEG,Economics,,155,6.00
+2012,S5 MEG,English,,251,3.00
+2012,S5 MEG,French,,252,1.00
+2012,S5 MEG,ICT,,354,1.00
+2012,S5 MPC,Physics,,053,7.00
+2012,S5 MPC,Mathematics,,054,7.00
+2012,S5 MPC,General Paper,,153,3.00
+2012,S5 MPC,Entrepreneurship,,154,3.00
+2012,S5 MPC,English,,251,3.00
+2012,S5 MPC,French,,252,1.00
+2012,S5 MPC,Computer Science,Introduction to Computer Science,351,2.00
+2012,S5 MPC,Computer Science,C++ Programming,352,2.00
+2012,S5 MPC,Computer Science,Database,353,2.00
+2013,S6 EFK,General Paper,,163,4.00
+2013,S6 EFK,Entrepreneurship,,164,4.00
+2013,S6 EFK,English,,261,7.00
+2013,S6 EFK,French,,262,7.00
+2013,S6 EFK,Kinyarwanda,,263,7.00
+2013,S6 EFK,ICT,,364,1.00
+2013,S6 HEG,Geography,,161,6.00
+2013,S6 HEG,History,,162,7.00
+2013,S6 HEG,General Paper,,163,4.00
+2013,S6 HEG,Entrepreneurship,,164,4.00
+2013,S6 HEG,Economics,,165,6.00
+2013,S6 HEG,ICT,,364,1.00
+2013,S6 MCB,Biology,,061,7.00
+2013,S6 MCB,Chemistry,,062,7.00
+2013,S6 MCB,Mathematics,,064,7.00
+2013,S6 MCB,General Paper,,163,4.00
+2013,S6 MCB,Entrepreneurship,,164,4.00
+2013,S6 MCB,ICT,,364,1.00
+2013,S6 MCE,Mathematics,,064,7.00
+2013,S6 MCE,General Paper,,163,4.00
+2013,S6 MCE,Entrepreneurship,,164,4.00
+2013,S6 MCE,Economics,,165,6.00
+2013,S6 MCE,Computer Science,Computer Maintenance,361,2.00
+2013,S6 MCE,Computer Science,C++ Programming,362,2.00
+2013,S6 MCE,Computer Science,Database,363,2.00
+2013,S6 MEG,Mathematics,,064,7.00
+2013,S6 MEG,Geography,,161,6.00
+2013,S6 MEG,General Paper,,163,4.00
+2013,S6 MEG,Entrepreneurship,,164,4.00
+2013,S6 MEG,Economics,,165,6.00
+2013,S6 MEG,ICT,,364,1.00
+2013,S6 MPC,Physics,,063,7.00
+2013,S6 MPC,Mathematics,,064,7.00
+2013,S6 MPC,General Paper,,163,4.00
+2013,S6 MPC,Entrepreneurship,,164,4.00
+2013,S6 MPC,Computer Science,Computer Maintenance,361,2.00
+2013,S6 MPC,Computer Science,C++ Programming,362,2.00
+2013,S6 MPC,Computer Science,Database,363,2.00

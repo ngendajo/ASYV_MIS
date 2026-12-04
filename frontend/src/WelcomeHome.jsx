@@ -25,7 +25,7 @@ export default function WelcomeHome({children}) {
  </div>;
 }
 
-export function DashboardHome({userName,isAdmin,onNavigate}){
+export function DashboardHome({userName,isAdmin,onNavigate,children}){
  const services=[
   {title:'LFHS Reports',description:'Teaching, sub-departments, homeroom, CRC and library reporting.',icon:ClipboardList,to:'lfhs-reports'},
   ...(isAdmin?[{title:'Programs Performance & Impact',description:'Executive overview, Healthy Living, School and Student Life departmental dashboards.',icon:Building2,to:'program-performance'}]:[]),
@@ -39,5 +39,5 @@ export function DashboardHome({userName,isAdmin,onNavigate}){
    {title:'User Accounts',description:'Accounts and access administration.',icon:ShieldCheck,to:'accounts'},
   ]:[])
  ];
- return <div className="asyv-dashboard-home"><section className="asyv-dash-hero"><div><p className="asyv-welcome-eyebrow">YOUR ASYV WORKSPACE</p><h1>Welcome{userName?`, ${userName}`:''}</h1><p>Our learning community, connected. Choose a workspace below to continue your work.</p></div><div className="asyv-dash-hero-symbol"><Logo/></div></section><div className="asyv-dash-title"><h2>My workspaces</h2><p>Available modules are controlled by your assigned permissions.</p></div><div className="asyv-dash-grid">{services.map(({title,description,icon:Icon,to})=><button key={to} type="button" className="asyv-dash-card" onClick={()=>onNavigate(to)}><span className="asyv-dash-card-icon"><Icon size={25}/></span><strong>{title}</strong><span>{description}</span><span className="asyv-dash-go">Open workspace <ArrowRight size={15}/></span></button>)}</div><section className="asyv-dash-values"><Heart size={20}/><p><strong>Our commitment:</strong> Respect · Support · Integrity · Learning Community</p></section></div>;
+ return <div className="asyv-dashboard-home"><section className="asyv-dash-hero"><div><p className="asyv-welcome-eyebrow">YOUR ASYV WORKSPACE</p><h1>Welcome{userName?`, ${userName}`:''}</h1><p>Our learning community, connected. Choose a workspace below to continue your work.</p></div><div className="asyv-dash-hero-symbol"><Logo/></div></section>{children}<div className="asyv-dash-title"><h2>My workspaces</h2><p>Available modules are controlled by your assigned permissions.</p></div><div className="asyv-dash-grid">{services.map(({title,description,icon:Icon,to})=><button key={to} type="button" className="asyv-dash-card" onClick={()=>onNavigate(to)}><span className="asyv-dash-card-icon"><Icon size={25}/></span><strong>{title}</strong><span>{description}</span><span className="asyv-dash-go">Open workspace <ArrowRight size={15}/></span></button>)}</div><section className="asyv-dash-values"><Heart size={20}/><p><strong>Our commitment:</strong> Respect · Support · Integrity · Learning Community</p></section></div>;
 }

@@ -1,0 +1,5 @@
+import React,{useState} from 'react';
+export default function NationalExamRecords({exams,error,loading}){
+ const [open,setOpen]=useState(false);
+ return <section className="perf-card" style={{margin:'12px 0'}}><button type="button" className="perf-alt" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>National examination results {open?'▴':'▾'}</button>{open&&<div>{error?<p role="alert">{error}</p>:loading?<p>Loading results…</p>:!exams.length?<p>No national examination results recorded.</p>:exams.map(e=><div key={e.id}><h4>{e.year} · {e.combination}</h4><p>Candidate number: {e.candidate_number} · Weighted aggregate: {e.weighted_aggregate??'—'} · Result: {e.result}</p><div style={{overflowX:'auto'}}><table style={{width:'100%',textAlign:'left'}}><thead><tr><th>Subject</th><th>Grade</th></tr></thead><tbody>{e.subjects.map(s=><tr key={s.subject}><td>{s.subject}</td><td>{s.grade}</td></tr>)}</tbody></table></div>{e.release_date&&<p>Release date: {e.release_date}</p>}</div>)}</div>}</section>;
+}

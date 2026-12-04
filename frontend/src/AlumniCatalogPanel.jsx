@@ -1,3 +1,4 @@
+import BatchTable from './BatchTable';
 import React,{useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import './AlumniCatalog.css';
@@ -99,6 +100,6 @@ export default function AlumniCatalogPanel({token}){
    <div ref={sentinel} style={{textAlign:'center',padding:16}}>{loading?'Loading…':next?'Scroll for more':`Showing ${history.length} of ${count}`}</div>
    </div>
   </section>
-  <section className="catalog-block"><h2>Alumni analytics</h2><p className="muted">Distinct alumni per category; each report currently returns the top 30 groups.</p><div className="catalog-analytics">{Object.entries(analytics).map(([k,values])=><div key={k}><h3>{k.replaceAll('_',' ')}</h3>{values.length?<table><tbody>{values.map((x,i)=><tr key={i}><td>{Object.values(x)[0]||'Not provided'}</td><td>{x.alumni}</td></tr>)}</tbody></table>:<small>No classified records</small>}</div>)}</div></section>
+  <section className="catalog-block"><h2>Alumni analytics</h2><p className="muted">Distinct alumni per category; each report currently returns the top 30 groups.</p><div className="catalog-analytics">{Object.entries(analytics).map(([k,values])=><div key={k}><h3>{k.replaceAll('_',' ')}</h3>{values.length?<BatchTable><tbody>{values.map((x,i)=><tr key={i}><td>{Object.values(x)[0]||'Not provided'}</td><td>{x.alumni}</td></tr>)}</tbody></BatchTable>:<small>No classified records</small>}</div>)}</div></section>
  </div>
 }

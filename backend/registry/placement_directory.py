@@ -35,7 +35,7 @@ class NamedPlacements(APIView):
         for e in qs[(page - 1) * 30:page * 30]:
             c = e.academic_class
             lc = c.level_combination
-            class_name = ' '.join(filter(None, [lc.level.name, lc.combination.name, c.section]))
+            class_name = ' '.join(filter(None, [lc.level.name, (lc.combination.name if lc.combination_id else ''), c.section]))
             data.append({'id': e.pk, 'student_name': e.student.user.names,
                          'registration_number': e.student.user.reg_number,
                          'class_name': class_name, 'grade_name': c.grade.name if c.grade_id else '',

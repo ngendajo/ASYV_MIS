@@ -1,0 +1,25 @@
+/* Scoped teaching navigation: independent of LFHS shell variables. */
+.lfhs-reports-panel .asyv-teaching-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;max-width:100%}
+.lfhs-reports-panel .asyv-teaching-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#f1f5f2;color:#244b37;border:1px solid #cbd9d0;border-radius:10px;padding:12px 14px;font:inherit;cursor:pointer;white-space:normal;min-width:0;box-sizing:border-box}
+.lfhs-reports-panel .asyv-teaching-nav button.active{background:#497b52;color:#fff;border-color:#497b52}
+.lfhs-reports-panel .asyv-teaching-nav button:focus-visible{outline:2px solid #244b37;outline-offset:2px}
+@media(max-width:600px){.lfhs-reports-panel .asyv-teaching-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lfhs-reports-panel .asyv-teaching-nav button{width:100%;justify-content:flex-start;font-size:13px;padding:10px}}
+
+/* ASYV_TEACHING_REPORT_ACTIONS_V3: position dashboard is outside the LFHS shell. */
+.asyv-teaching-workspace.lfhs-reports-panel {--green:#498060; min-width:0;}
+.asyv-teaching-workspace.lfhs-reports-panel button:not(.asyv-teaching-nav button){background-color:#498060;color:#fff;}
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-primary{background:#498060;color:#fff;border:1px solid #376b51;}
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-secondary{background:#eff5ef;color:#244b37;border:1px solid #c8d8cf;}
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-danger{background:#a74943;color:#fff;border:1px solid #943b35;}
+.asyv-teaching-workspace button:focus-visible{outline:2px solid #244b37;outline-offset:2px;}
+.asyv-report-section{margin:16px 0;padding:16px;border:1px solid #dce7df;border-radius:12px;background:#fff;min-width:0;}
+.asyv-report-section h3{margin:0 0 10px;}
+.asyv-report-item{margin:10px 0;min-width:0;}
+.asyv-report-description{white-space:pre-wrap;overflow-wrap:anywhere;}
+.asyv-report-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;}
+.asyv-report-actions small{color:#52685b;}
+.asyv-report-form{padding:12px;background:#f5f8f4;border:1px solid #dce7df;border-radius:10px;}
+.asyv-report-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:10px;}
+.asyv-report-fields label{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.asyv-report-fields input,.asyv-report-fields select,.asyv-report-entry textarea{width:100%;box-sizing:border-box;min-width:0;}
+@media(max-width:600px){.asyv-report-section,.asyv-report-form{padding:10px;}.asyv-report-fields{grid-template-columns:1fr;}.asyv-report-actions button{min-height:40px;}}

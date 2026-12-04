@@ -1,0 +1,58 @@
+"""Translate complete supported English patterns; never generate SQL."""
+import re
+from . import asyv_period
+
+# Only complete phrases are accepted. Unrecognized constraints are not discarded.
+RULES = {
+    'lfhs_assessments': r'(?:assessment quantities by type|assessment counts by type|assessments by type|how many assessments(?: were recorded)?)',
+    'lfhs_notebooks': r'(?:notebook checking quantities|notebook checks|how many notebooks were checked)',
+    'lfhs_coverage': r'(?:teacher reporting coverage|teacher reporting completion|how many teachers (?:reported|have reported))',
+    'lfhs_activities': r'(?:academic reporting activities|academic activity counts|academic reports overview)',
+    'lfhs_hod': r'(?:hod reports by department|hod reporting by department|how many hod reports were recorded)',
+    'lfhs_projects': r'(?:project progress|academic project status distribution)',
+    'attendance': r'(?:school attendance by grade|class attendance by academic level|classroom attendance by grade)',
+    'family': r'(?:family attendance by cohort|family attendance rates by cohort)',
+    'leap_attendance': r'(?:leap attendance by program type|leap attendance rates by program type)',
+    'leap': r'(?:leap participation by program type|leap enrollment by program type)',
+    'clinic': r'(?:clinic activity|monthly clinic activity|clinic activity by month)',
+    'public_health': r'(?:public health activity counts|public health activities by category)',
+    'crc': r'(?:crc report items by category|career resource center report items by category)',
+    'alumni': r'(?:alumni employment|alumni employment distribution)',
+    'gender': r'(?:student population by gender|student gender distribution)',
+    'curriculum': r'(?:curriculum completion|curriculum completion comparison)',
+    'department': r'(?:departmental action completion|departmental action status)',
+}
+CLASS = r'(?:ey|s[456](?:\s+[a-z][a-z0-9]*(?:\s+[ab])?))'
+SUBJECT = r'[a-z][a-z ]{1,55}'
+TYPE = r'quiz|test|homework|assignment|midterm|project|exam|end of unit test|assessment|practical assessment|presentation'
+
+def rewrite(text, prompts):
+    if ';' in text: return text
+    if text in (' '.join(p.casefold().split()) for p in prompts.values()): return text
+    base, period = asyv_period.split(text)
+    # No date means do not silently choose a scope; retain existing confirmation flow.
+    if not period: return text
+    key=None; filters={}
+    m=re.fullmatch(r'how many (?P<subject>'+SUBJECT+r') assessments did (?P<class>'+CLASS+r') have',base)
+    if m:
+        key='lfhs_assessments'; filters={'class':m['class'],'subject':m['subject']}
+    else:
+        m=re.fullmatch(r'(?:show |give me )?(?P<type>'+TYPE+r') (?:assessment quantities|reports|counts) (?:for|in) (?P<class>'+CLASS+r')',base)
+        if m: key='lfhs_assessments'; filters={'class':m['class'],'assessment type':m['type']}
+    if key is None:
+        m=re.fullmatch(r'(?:show )?(?:assessment quantities by type|assessments by type|notebook checking quantities|notebook checks) (?:for|in) (?P<class>'+CLASS+r')',base)
+        if m:
+            key='lfhs_notebooks' if 'notebook' in base else 'lfhs_assessments'; filters={'class':m['class']}
+    if key is None:
+        m=re.fullmatch(r'(?:show )?(?:school|class) attendance (?:for|in) (?P<class>'+CLASS+r')',base)
+        if m: key='attendance'; filters={'class':m['class']}
+    if key is None:
+        m=re.fullmatch(r'(?:show )?notebook checks (?:for|in) (s[456])',base)
+        if m: key='lfhs_notebooks'; filters={'grade':m[1]}
+    if key is None:
+        stripped=re.sub(r'^(?:show|give me|display) ', '',base)
+        matches=[k for k,v in RULES.items() if re.fullmatch(v,stripped)]
+        if len(matches)==1: key=matches[0]
+    if key not in prompts or key not in asyv_period.DATED: return text
+    canonical,_=asyv_period.split(prompts[key].casefold())
+    return canonical+' for '+period+''.join('; '+k+'='+v for k,v in filters.items())

@@ -1,3 +1,4 @@
+import BatchTable from './BatchTable';
 import React, { useEffect, useState } from 'react';
 import { api } from './api';
 import './AcademicManagement.css';
@@ -102,9 +103,9 @@ export default function SubSubjectManagement({ token }) {
       <label>Code (optional)<input value={code} onChange={e => setCode(e.target.value)} /></label></div>
       <button disabled={busy}>Create sub-subject</button>
     </form>
-    <table><thead><tr><th>Parent subject</th><th>Sub-subject</th><th>Active</th></tr></thead><tbody>
+    <BatchTable><thead><tr><th>Parent subject</th><th>Sub-subject</th><th>Active</th></tr></thead><tbody>
       {master.map(s => <tr key={s.id}><td>{s.parent_subject_name}</td><td>{s.name}</td><td>{s.is_active ? 'Yes' : 'No'}</td></tr>)}
-    </tbody></table>{master.length < masterCount && <button disabled={busy} onClick={() => loadMaster(masterPage + 1)}>Load next 30</button>}
+    </tbody></BatchTable>{master.length < masterCount && <button disabled={busy} onClick={() => loadMaster(masterPage + 1)}>Load next 30</button>}
     <h3>2. Enable for an academic class subject</h3>
     <Finder token={token} resource="class-subjects" label="Class subject" value={classSubject} onChange={v => { setClassSubject(v); setActive(''); setCoverage(null); }}/>
     <form onSubmit={async e => { e.preventDefault(); const r = await request('sub-subjects/activate/', { class_subject: classSubject, sub_subject: subSubject }); if (r) loadClasses(); }}>

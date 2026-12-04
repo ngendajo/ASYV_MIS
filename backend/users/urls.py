@@ -10,3 +10,6 @@ urlpatterns=[
  path('users/',UserListCreateView.as_view()),
  path('users/<int:pk>/',UserDetailView.as_view()),
 ]
+
+from .asyv_learning_api import LearningReviewView
+urlpatterns += [path("ai/learning/", LearningReviewView.as_view())]

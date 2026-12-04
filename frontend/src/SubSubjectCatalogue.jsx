@@ -1,3 +1,4 @@
+import BatchTable from './BatchTable';
 import React, {useEffect,useState} from 'react';
 import {api} from './api';
 const rows = d => Array.isArray(d) ? d : (d?.results || []);
@@ -21,6 +22,6 @@ export default function SubSubjectCatalogue({token}) {
   <label>Sub-subject name<input required value={name} onChange={e=>setName(e.target.value)}/></label>
   <label>Code (optional)<input value={code} onChange={e=>setCode(e.target.value)}/></label>
   <button disabled={busy}>Create sub-subject</button></form>
-  <table><thead><tr><th>Main subject</th><th>Sub-subject</th></tr></thead><tbody>{list.map(s=><tr key={s.id}><td>{s.parent_subject_name}</td><td>{s.name}</td></tr>)}</tbody></table>
+  <BatchTable><thead><tr><th>Main subject</th><th>Sub-subject</th></tr></thead><tbody>{list.map(s=><tr key={s.id}><td>{s.parent_subject_name}</td><td>{s.name}</td></tr>)}</tbody></BatchTable>
   </section>
 }

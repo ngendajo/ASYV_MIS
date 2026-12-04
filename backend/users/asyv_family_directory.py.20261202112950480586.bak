@@ -1,0 +1,42 @@
+"""Current active family directory, using the registered Mama relationship."""
+import re
+
+def plan(text):
+    s=' '.join(text.casefold().strip().rstrip('?.!').split())
+    patterns=(
+        r'(?:list|show|give me|display) (?:the )?(?:name[s]? of )?(?:all )?famil(?:y|ies) (?:and|with) (?:their |the )?(?:mamas?|family mothers?)',
+        r'(?:list|show|give me|display) (?:all )?(?:mamas?|family mothers?) (?:and|with) (?:their |the )?famil(?:y|ies)',
+        r'who (?:are|is) the (?:mamas?|family mothers?) (?:of|for) (?:all |the )?famil(?:y|ies)',
+        r'(?:list|show) (?:the )?famil(?:y|ies) (?:directory|mama assignments)',
+    )
+    return any(re.fullmatch(p,s) for p in patterns)
+
+def allowed(user, keys):
+    from registry.position_dashboards import has_program_oversight, active_dashboard_roles
+    return bool(has_program_oversight(user) or ('family' in keys and any(r['key']=='student_life_director' for r in active_dashboard_roles(user))))
+
+def report():
+    from django.utils import timezone
+    from registry.models import Family, eligible_family_mama
+    q=Family.objects.filter(is_active=True).select_related('grade','mama__user','mama__position','mama__department__parent').order_by('grade__name','grade__start_academic_year__start_date','name','pk')
+    rows=[]; valid=0; missing=0; invalid=0
+    for family in q:
+        a=family.mama
+        if not a:
+            name='Not assigned'; missing+=1
+        elif not eligible_family_mama(a):
+            name=(a.user.names or 'Unnamed staff')+' (assignment needs review)'; invalid+=1
+        else:
+            name=a.user.names or 'Unnamed staff'; valid+=1
+        rows.append({'label':f'{family.name} ({family.grade.name})','value':name})
+    note='Includes all families marked active in the registry, including any active historical cohorts. Mama is the directly linked staff assignment; inactive, expired or ineligible assignments are marked for review. No student details are returned.'
+    summary=f'{len(rows)} active families: {valid} with eligible Mama assignments, {missing} unassigned, {invalid} assignments requiring review.'
+    return {'mode':'live','title':'Family and Mama directory','rows':rows,'unit':'Mama','message':summary,'source':'registry.Family → StaffAssignment → User','period':f'Current snapshot: {timezone.localdate()}','as_of':timezone.now().isoformat(),'output':'table','narrative':{'summary':summary,'findings':[f'Families: {len(rows)}',f'Eligible assignments: {valid}',f'Unassigned: {missing}',f'Needs review: {invalid}'],'recommendations':['Review unassigned or ineligible Mama assignments in the family registry.'] if missing or invalid else [],'limitations':note}}
+
+def tests():
+    yes=['list the name of family and their mama','List families and their Mamas','Show families with their family mothers','List Mamas and their families','Who are the Mamas for all families?','Show family directory']
+    no=['How many Mamas do we have?','Show family attendance last week','List families and their Mamas last year','List absent students in family','Show staff by department']
+    for q in yes: assert plan(q),q
+    for q in no: assert not plan(q),q
+    print(f'{len(yes)+len(no)}/{len(yes)+len(no)} family directory routing checks passed.')
+if __name__=='__main__': tests()

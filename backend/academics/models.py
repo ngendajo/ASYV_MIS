@@ -13,11 +13,11 @@ class Validated(models.Model):
 
 class LevelCombination(Validated):
     level = models.ForeignKey('registry.Level', on_delete=models.PROTECT)
-    combination = models.ForeignKey('registry.Combination', on_delete=models.PROTECT)
+    combination = models.ForeignKey('registry.Combination', on_delete=models.PROTECT, null=True, blank=True)
     is_active = models.BooleanField(default=True)
     class Meta:
-        constraints = [models.UniqueConstraint(fields=['level', 'combination'], name='acad_unique_level_comb')]
-    def __str__(self): return f'{self.level} {self.combination}'
+        constraints = [models.UniqueConstraint(fields=['level', 'combination'], name='acad_unique_level_comb'), models.UniqueConstraint(fields=['level'], condition=Q(combination__isnull=True), name='acad_unique_level_without_comb')]
+    def __str__(self): return f'{self.level} {self.combination}' if self.combination_id else str(self.level)
 
 class AcademicClass(Validated):
     academic_year = models.ForeignKey('registry.AcademicYear', on_delete=models.PROTECT)
@@ -90,8 +90,9 @@ class ClassSubject(Validated):
     subject = models.ForeignKey(Subject, on_delete=models.PROTECT)
     curriculum = models.ForeignKey(Curriculum, on_delete=models.PROTECT , null=True,blank=True)
     planned_periods = models.PositiveIntegerField(default=0)
+    credits = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     class Meta:
-        constraints = [models.UniqueConstraint(fields=['academic_class', 'subject'], name='acad_unique_class_subject')]
+        constraints = [models.UniqueConstraint(fields=['academic_class', 'subject'], name='acad_unique_class_subject'), models.CheckConstraint(condition=Q(credits__isnull=True) | Q(credits__gte=0), name='acad_cs_credits_nonnegative')]
     def clean(self):
         if self.curriculum_id and (self.curriculum.subject_id != self.subject_id or (self.academic_class_id and self.curriculum.level_id != self.academic_class.level_combination.level_id)):
             raise ValidationError('Curriculum must match the class level and subject.')
@@ -101,8 +102,9 @@ class ClassSubSubject(Validated):
     class_subject = models.ForeignKey(ClassSubject, on_delete=models.PROTECT, related_name='sub_subjects')
     sub_subject = models.ForeignKey(SubSubject, on_delete=models.PROTECT)
     is_active = models.BooleanField(default=True)
+    credits = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     class Meta:
-        constraints = [models.UniqueConstraint(fields=['class_subject', 'sub_subject'], name='acad_unique_class_subsubject')]
+        constraints = [models.UniqueConstraint(fields=['class_subject', 'sub_subject'], name='acad_unique_class_subsubject'), models.CheckConstraint(condition=Q(credits__isnull=True) | Q(credits__gte=0), name='acad_css_credits_nonnegative')]
     def clean(self):
         if self.class_subject_id and self.sub_subject_id and self.sub_subject.parent_subject_id != self.class_subject.subject_id:
             raise ValidationError({'sub_subject': 'Sub-subject must belong to the class parent subject.'})
@@ -373,3 +375,75 @@ class ClassEnrollmentEvent(models.Model):
 
     def __str__(self):
         return f'{self.enrollment_id} · {self.event_type} · {self.event_date}'
+
+
+class HistoricalSubjectMark(Validated):
+    """Annual school marks; derived results are never persisted."""
+    enrollment = models.ForeignKey(ClassEnrollment, on_delete=models.PROTECT, related_name='historical_marks')
+    class_subject = models.ForeignKey(ClassSubject, on_delete=models.PROTECT, related_name='historical_marks')
+    class_sub_subject = models.ForeignKey(ClassSubSubject, on_delete=models.PROTECT, null=True, blank=True, related_name='historical_marks')
+    term1 = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    term2 = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    term3 = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    teacher = models.CharField(max_length=255, blank=True, default='')
+    release_date = models.DateField(null=True, blank=True)
+    comment = models.TextField(blank=True, default='')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['enrollment', 'class_subject'], condition=Q(class_sub_subject__isnull=True), name='acad_hist_unique_subject'),
+            models.UniqueConstraint(fields=['enrollment', 'class_sub_subject'], condition=Q(class_sub_subject__isnull=False), name='acad_hist_unique_subsubject'),
+            *[models.CheckConstraint(condition=Q(**{f'{field}__isnull': True}) | Q(**{f'{field}__gte': 0, f'{field}__lte': 100}), name=f'acad_hist_{field}_range') for field in ('term1', 'term2', 'term3')],
+        ]
+
+    def clean(self):
+        super().clean()
+        for field in ('term1', 'term2', 'term3'):
+            value = getattr(self, field)
+            if value is not None and not 0 <= value <= 100:
+                raise ValidationError({field: 'Mark must be between 0 and 100.'})
+        if not self.enrollment_id or not self.class_subject_id:
+            return
+        if self.enrollment.academic_class_id != self.class_subject.academic_class_id:
+            raise ValidationError('Enrollment and subject must belong to the same class.')
+        if self.class_sub_subject_id and self.class_sub_subject.class_subject_id != self.class_subject_id:
+            raise ValidationError('Subsubject must belong to the selected class subject.')
+        others = type(self).objects.filter(enrollment_id=self.enrollment_id, class_subject_id=self.class_subject_id).exclude(pk=self.pk)
+        if others.filter(class_sub_subject__isnull=bool(self.class_sub_subject_id)).exists():
+            raise ValidationError('Do not record both parent subject and subsubject marks for the same enrollment.')
+
+    @property
+    def final_mark(self):
+        from decimal import Decimal
+        marks = (self.term1, self.term2, self.term3)
+        return None if any(v is None for v in marks) else sum(marks) / Decimal(3)
+
+    @property
+    def credits(self):
+        return self.class_sub_subject.credits if self.class_sub_subject_id else self.class_subject.credits
+
+# ASYV_PHASE8_NATIONAL_EXAMS_V1
+class NationalExamResult(Validated):
+    enrollment = models.ForeignKey(ClassEnrollment, on_delete=models.PROTECT, related_name='national_exam_results')
+    exam_year = models.PositiveIntegerField()
+    candidate_number = models.CharField(max_length=80)
+    weighted_aggregate = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
+    result = models.CharField(max_length=80)
+    release_date = models.DateField(null=True, blank=True)
+    source_name = models.CharField(max_length=255, blank=True)
+    source_sheet = models.CharField(max_length=80, blank=True)
+    source_row = models.PositiveIntegerField(null=True, blank=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['enrollment','exam_year'], name='acad_unique_national_exam')]
+    def clean(self):
+        super().clean()
+        if self.enrollment_id and self.enrollment.academic_class.level_combination.level.name.upper() != 'S6':
+            raise ValidationError('National examination requires an S6 enrollment.')
+
+class NationalExamSubjectResult(Validated):
+    exam_result = models.ForeignKey(NationalExamResult, on_delete=models.CASCADE, related_name='subject_results')
+    subject = models.ForeignKey(Subject, on_delete=models.PROTECT)
+    grade = models.CharField(max_length=20)
+    source_column = models.CharField(max_length=80, blank=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['exam_result','subject'], name='acad_unique_national_subject')]

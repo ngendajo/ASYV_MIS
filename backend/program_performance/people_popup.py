@@ -22,7 +22,7 @@ def _authorized(user, scope):
         return True
     if scope in ('alumni', 'dropped', 'deceased', 'admitted'):
         # ASYV_DIRECTOR_POPULATION_CARDS_V2: read-only access for approved directors with active assignments.
-        director_roles = {'school_leadership', 'student_life_director', 'health_living_director'}
+        director_roles = {'school_leadership', 'student_life_director', 'health_living_director', 'crc_lead'}
         active_keys = {r['key'] for r in active_dashboard_roles(user)}
         return bool(has_program_oversight(user) or 'program_director' in roles(user) or (active_keys & director_roles))
     return bool(roles(user) or has_program_oversight(user))

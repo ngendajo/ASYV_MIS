@@ -1,0 +1,6 @@
+/* Scoped contrast overrides for the existing family absence cards. */
+.mama-absence .fa-student-choice{background:#347b59;color:#fff}
+.mama-absence .fa-student-choice strong,.mama-absence .fa-student-choice small,.mama-absence .fa-state{color:#fff}
+.mama-absence .fa-student-active .fa-student-choice{background:#a6422b;color:#fff}
+.mama-absence .fa-student-active .fa-check{background:#fff;color:#a6422b;border-color:#fff}
+.mama-absence .fa-student-choice:focus-visible{outline:3px solid #142f23;outline-offset:-4px}

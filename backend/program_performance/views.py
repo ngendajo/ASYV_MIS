@@ -15,7 +15,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from registry.models import StudentProfile, EPProgram, StudentEPEnrollment, AcademicYear, Term, StaffAssignment
 from registry.position_dashboards import active_dashboard_roles, has_program_oversight
-from .models import DepartmentTarget, OperationalEvent, LEAPAttendance, DepartmentAction
+from .models import DepartmentTarget, OperationalEvent, LEAPAttendance, DepartmentAction, CRCAlumniEvent
 from health_catalog.models import HealthProblem
 from django.db import IntegrityError
 from registry.position_dashboards import canonical
@@ -205,7 +205,7 @@ def kpi_value(key,begin,end):
                 .filter(report__week_start__lte=end,
                         report__week_end__gte=begin,
                         is_deleted=False,
-                        section__in=['ALUMNI', 'PARTNERSHIP'])
+                        section__in=['ALUMNI', 'PARTNERSHIP', 'CRC_SUCCESS'])
                 .exclude(description__isnull=True)
                 .exclude(description__regex=r'^\s*$')
                 .count())
@@ -345,17 +345,77 @@ def update_target(request):
     obj,_=DepartmentTarget.objects.update_or_create(key=key,defaults=defaults)
     return Response({'saved':True,'key':obj.key,'target':float(obj.target),'direction':obj.direction})
 
-@api_view(['GET','POST'])
+@api_view(['GET','POST','PATCH'])
 @permission_classes([IsAuthenticated])
 def events(request):
+    if request.method == 'PATCH':
+        if not may(request.user, 'clinic', write=True):
+            return err('Not authorized to assess Clinic records.', 403)
+        pk = request.data.get('id')
+        if not str(pk or '').isdigit():
+            return err('Valid record id required.')
+        value = str(request.data.get('severity', '')).lower().strip()
+        if value not in {'pending', 'mild', 'moderate', 'severe', 'critical'}:
+            return err('Invalid severity.')
+        with transaction.atomic():
+            obj = OperationalEvent.objects.select_for_update().filter(
+                pk=pk, kind__in={'clinic_visit', 'hospital_referral', 'emergency', 'referral_followup'}
+            ).first()
+            if obj is None:
+                return err('Clinic record not found.', 404)
+            obj.severity = value
+            obj.severity_source = 'staff_entered' if value != 'pending' else ''
+            obj.severity_assessed_by = request.user if value != 'pending' else None
+            obj.severity_assessed_at = timezone.now() if value != 'pending' else None
+            obj.save(update_fields=['severity', 'severity_source', 'severity_assessed_by', 'severity_assessed_at'])
+        return Response({'saved': True, 'id': obj.pk, 'severity': obj.severity})
+
+    clinic_kinds = {'clinic_visit', 'hospital_referral', 'emergency', 'referral_followup'}
+    allowed_severity = {'pending', 'mild', 'moderate', 'severe', 'critical'}
+    if request.method == 'PATCH':
+        if not may(request.user, 'clinic', write=True): return err('Not authorized to assess Clinic records.', 403)
+        pk = request.data.get('id')
+        if not str(pk or '').isdigit(): return err('Valid record id required.')
+        value = str(request.data.get('severity', '')).lower().strip()
+        if value not in allowed_severity: return err('Invalid severity.')
+        with transaction.atomic():
+            obj = OperationalEvent.objects.select_for_update().filter(pk=pk, kind__in=clinic_kinds).first()
+            if not obj: return err('Clinic record not found.', 404)
+            obj.severity = value
+            obj.severity_source = 'staff_entered' if value != 'pending' else ''
+            obj.severity_assessed_by = request.user if value != 'pending' else None
+            obj.severity_assessed_at = timezone.now() if value != 'pending' else None
+            obj.save(update_fields=['severity','severity_source','severity_assessed_by','severity_assessed_at'])
+        return Response({'saved': True, 'id': obj.id, 'severity': obj.severity})
     if request.method=='GET':
         kind=request.query_params.get('kind','')
         if kind not in EVENT_DEPT:return err('Specify a valid event type.')
         if not may(request.user,EVENT_DEPT[kind],write=True):return err('Restricted operational records.',403)
-        q=OperationalEvent.objects.filter(kind=kind).select_related('student__user','family').order_by('-day','-id')[:100]
-        return Response({'results':[{'id':x.id,'kind':x.kind,'day':x.day,'student_name':x.student.user.names if x.student_id else '',
-                                     'family_name':str(x.family) if x.family_id else '',
-                                     'title':x.title,'details':x.details,'meal':x.meal,'status':x.status,'followup_due':x.followup_due} for x in q]})
+        q=list(OperationalEvent.objects.filter(kind=kind).select_related(
+            'student__user', 'student__family__grade', 'family__grade'
+        ).order_by('-day','-id')[:100])
+        student_ids={x.student_id for x in q if x.student_id}
+        placements={}
+        if student_ids:
+            from academics.models import ClassEnrollment
+            for placement in ClassEnrollment.objects.filter(student_id__in=student_ids).select_related('academic_class').order_by('-enrolled_on','-id'):
+                placements.setdefault(placement.student_id,[]).append(placement)
+        results=[]
+        for x in q:
+            family=x.family if x.family_id else (x.student.family if x.student_id else None)
+            placement=next((a for a in placements.get(x.student_id,[]) if a.enrolled_on<=x.day and (a.exited_on is None or a.exited_on>=x.day)),None)
+            results.append({
+                'id':x.id,'kind':x.kind,'day':x.day,
+                'student_name':x.student.user.names if x.student_id else '',
+                'registration':x.student.user.reg_number if x.student_id else '',
+                'grade':family.grade.name if family else '',
+                'class_name':placement.academic_class.name if placement else '',
+                'family_name':family.name if family else '',
+                'title':x.title,'details':x.details,'meal':x.meal,
+                'status':x.status,'followup_due':x.followup_due,
+                'severity':x.severity,'severity_source':x.severity_source,
+            })
+        return Response({'results':results})
     kind=request.data.get('kind')
     if kind not in EVENT_DEPT:return err('Invalid event type.')
     if not may(request.user,EVENT_DEPT[kind],write=True):return err('Not authorized to record this event.',403)
@@ -364,7 +424,10 @@ def events(request):
     case_origin=request.data.get('case_origin','unknown')
     if case_origin not in {'new','existing','unknown'}:return err('Invalid case category.')
     title=str(request.data.get('title','')).strip()
-    if not title or len(title)>180:return err('Title is required (up to 180 characters).')
+    if len(title)>180 or (not title and kind not in clinic_kinds):return err('Title is required (up to 180 characters).')
+    severity = str(request.data.get('severity', 'pending')).strip().lower()
+    if kind in clinic_kinds and severity not in allowed_severity: return err('Invalid clinical severity.')
+    if kind not in clinic_kinds: severity = 'pending'
     status=request.data.get('status','open')
     if status not in {'open','ongoing','completed'}:return err('Invalid status.')
     student_id=request.data.get('student') or None
@@ -387,23 +450,30 @@ def events(request):
     # The existing title remains for backward compatibility and reporting.
     # Clinic-only records use a canonical HealthProblem entry; new names are saved once.
     health_problem = None
-    if kind in {'clinic_visit', 'hospital_referral', 'emergency', 'referral_followup'}:
-        label = ' '.join(title.split())
-        if not label:
-            return err('Select or type a health problem.')
-        key = label.casefold()
-        try:
-            health_problem, _ = HealthProblem.objects.get_or_create(
-                name_key=key, defaults={'name': label}
-            )
-        except IntegrityError:
-            health_problem = HealthProblem.objects.get(name_key=key)
-        if not health_problem.is_active:
-            return err('This health problem is inactive. Contact the clinic administrator.')
-        title = health_problem.name
+    if kind in clinic_kinds:
+        # Clinical severity is now the primary Clinic form field.
+        # Preserve any explicit legacy diagnosis when older API clients supply one,
+        # but do not invent a diagnosis for new severity-only records.
+        if title:
+            label = ' '.join(title.split())
+            key = label.casefold()
+            try:
+                health_problem, _ = HealthProblem.objects.get_or_create(
+                    name_key=key, defaults={'name': label}
+                )
+            except IntegrityError:
+                health_problem = HealthProblem.objects.get(name_key=key)
+            if not health_problem.is_active:
+                return err('This health problem is inactive. Contact the clinic administrator.')
+            title = health_problem.name
+        else:
+            title = 'Clinic assessment'
     record=OperationalEvent.objects.create(kind=kind,day=day,student=student,
         family=student.family if student else None,title=title,health_problem=health_problem,details=details,status=status,case_origin=case_origin,
-        meal=meal,followup_due=followup,recorded_by=request.user)
+        meal=meal,followup_due=followup,recorded_by=request.user,
+        severity=severity, severity_source='staff_entered' if severity!='pending' else '',
+        severity_assessed_by=request.user if severity!='pending' else None,
+        severity_assessed_at=timezone.now() if severity!='pending' else None)
     return Response({'saved':True,'id':record.id},status=201)
 
 @api_view(['GET'])
@@ -528,6 +598,73 @@ def save_leap(request):
                     defaults={'status':'absent','reason':reason,'recorded_by':request.user})
     return Response({'saved':len(clean),'program':program.name,'date':day.isoformat()})
 
+# ASYV_ACTION_PARENT_STAFF_V1
+# Action owners can work in the selected subdepartment OR its immediate parent.
+# This affects eligibility for assignment, not access to other dashboards.
+def action_owner_options_including_parent(dept):
+    import re
+    from registry.models import Department, StaffAssignment
+    from django.db.models import Q
+    from django.utils import timezone
+
+    # The keys are the existing program_performance subdepartment identifiers.
+    # Values are actual/legacy directory names, not permission grants.
+    aliases = {
+        'clinic': {'clinic'},
+        'public_health': {'public health'},
+        'academics': {'academics', 'academics lfhs', 'lfhs', 'liquidnet family high school'},
+        'crc': {'crc', 'crc alumni', 'career resources centre', 'career resources center',
+                'career resource center', 'career resource centre'},
+        'student_support': {'parental wholeness', 'parental wellness',
+                            'parental residential care', 'residential care',
+                            'parental wholeness residential care'},
+        'leap': {'leap', 'life enrichment activities program', 'life enrichment activities'},
+    }
+
+    def normalize(name):
+        return re.sub(r'[^a-z0-9]+', ' ', str(name or '').casefold()).strip()
+
+    wanted = aliases.get(dept, set())
+    if not wanted:
+        return []
+    departments = list(Department.objects.select_related('parent').all())
+    selected = [d for d in departments if normalize(d.name) in wanted]
+    if not selected:
+        # Fail closed if a subdepartment cannot be identified in People Directory.
+        return []
+
+    eligible_ids = {d.pk for d in selected}
+    eligible_ids.update(d.parent_id for d in selected if d.parent_id)
+    today = timezone.localdate()
+    assignments = (StaffAssignment.objects.filter(
+        department_id__in=eligible_ids, user__is_active=True
+    ).filter(
+        Q(start_date__isnull=True) | Q(start_date__lte=today)
+    ).filter(
+        Q(end_date__isnull=True) | Q(end_date__gte=today)
+    ).exclude(user__life_status__iexact='died').select_related(
+        'user', 'department'
+    ).order_by('user__names', 'user_id'))
+
+    # A person holding two eligible positions must only appear once.
+    people = {}
+    selected_ids = {d.pk for d in selected}
+    for assignment in assignments:
+        u = assignment.user
+        if u.pk not in people:
+            people[u.pk] = {
+                'id': u.pk,
+                'name': u.names or u.email or str(u.pk),
+                'email': u.email or '',
+                'assignment_scope': 'subdepartment' if assignment.department_id in selected_ids else 'parent_department',
+                'department_name': assignment.department.name,
+            }
+        elif assignment.department_id in selected_ids:
+            people[u.pk]['assignment_scope'] = 'subdepartment'
+            people[u.pk]['department_name'] = assignment.department.name
+    return sorted(people.values(), key=lambda row: (row['name'].casefold(), row['id']))
+
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def action_staff_options(request):
@@ -536,7 +673,7 @@ def action_staff_options(request):
         return err('Invalid subdepartment.')
     if not (has_program_oversight(request.user) or may(request.user, dept, write=True)):
         return err('Not authorized to assign actions in this subdepartment.', 403)
-    return Response({'results': staff_options_for(dept)})
+    return Response({'results': action_owner_options_including_parent(dept)})
 
 @api_view(['GET','POST'])
 @permission_classes([IsAuthenticated])
@@ -557,11 +694,11 @@ def actions(request):
     if request.data.get('due_date') and not due:return err('Invalid due date.')
     owner_id = request.data.get('owner_user_id')
     if owner_id is None or isinstance(owner_id, bool) or not str(owner_id).isdigit():
-        return err('Select a registered staff owner from the selected subdepartment.')
-    permitted = {row['id']: row for row in staff_options_for(dept)}
+        return err('Select an active staff owner from the selected subdepartment or its parent department.')
+    permitted = {row['id']: row for row in action_owner_options_including_parent(dept)}
     owner = permitted.get(int(owner_id))
     if owner is None:
-        return err('This staff member has no active assignment in the selected subdepartment.', 400)
+        return err('This staff member has no active assignment in the selected subdepartment or its parent department.', 400)
     if due is None:
         return err('A valid due date is required.')
     obj=DepartmentAction.objects.create(
@@ -848,3 +985,294 @@ def attendance_details(request):
       'grades':result,'records':records})
 
 
+
+
+# --- CRC Alumni dashboard additions ---
+def _crc_alumni_read(user):
+    return bool(user.is_superuser or has_program_oversight(user) or may(user, 'crc', write=False))
+
+
+def _crc_alumni_write(user):
+    return bool(user.is_superuser or has_program_oversight(user) or may(user, 'crc', write=True))
+
+
+def _graduation_year(student):
+    if student.exit_date:
+        return student.exit_date.year
+    cohort_end = student.family.grade.end_academic_year
+    if cohort_end:
+        return cohort_end.end_date.year
+    completed = [e for e in student.class_enrollments.all() if e.status == 'completed' and e.academic_class.level_combination.level.name.upper() == 'S6']
+    return max((e.exited_on or e.academic_class.academic_year.end_date).year for e in completed) if completed else None
+
+
+def _label_from_education(history):
+    if not history:
+        return None
+    ref = getattr(history, 'normalized_reference', None)
+    if ref and getattr(ref, 'education_level_id', None):
+        return ref.education_level.name
+    return (history.education_level or '').strip() or 'Not specified'
+
+
+def _country_from_education(history):
+    if not history:
+        return None
+    ref = getattr(history, 'normalized_reference', None)
+    if ref and getattr(ref, 'university_id', None) and getattr(ref.university, 'country_id', None):
+        return ref.university.country.name
+    return None
+
+
+def _programs_from_educations(rows):
+    found = set()
+    for history in rows:
+        ref = getattr(history, 'normalized_reference', None)
+        value = ''
+        if ref and getattr(ref, 'program_id', None):
+            value = ref.program.name
+        else:
+            value = (history.program or '').strip()
+        if value:
+            found.add(value)
+    return found
+
+
+def _current_employment(rows):
+    current = [row for row in rows if row.is_current and not row.end_date]
+    if not current:
+        return None
+    latest = max(current, key=lambda row: (row.start_date or date.min, row.id))
+    return latest if latest.employment_type in ('employed', 'self_employed', 'internship') else None
+
+
+def _employment_label(history):
+    if not history:
+        return None
+    mapping = {'employed': 'Employed', 'internship': 'Intern', 'self_employed': 'Self-employed', 'other': 'Other'}
+    return mapping.get(history.employment_type, history.employment_type or 'Other')
+
+
+def _employment_industry(history):
+    if not history:
+        return None
+    ref = getattr(history, 'normalized_reference', None)
+    if ref and getattr(ref, 'employer_id', None) and getattr(ref.employer, 'industry', ''):
+        return ref.employer.industry.strip()
+    value = (history.sector or '').strip()
+    return value or 'Others / Not Specified'
+
+
+def _employment_employer(history):
+    if not history:
+        return None
+    if history.employment_type == 'self_employed':
+        return 'Self-employed'
+    ref = getattr(history, 'normalized_reference', None)
+    if ref and getattr(ref, 'employer_id', None):
+        return ref.employer.name
+    value = (history.employer or '').strip()
+    return value or ('Other' if history.employment_type == 'other' else None)
+
+
+def _top_counts(counter, limit=None):
+    rows = [{'label': key, 'count': value} for key, value in counter.items() if key]
+    rows.sort(key=lambda row: (-row['count'], row['label']))
+    return rows[:limit] if limit else rows
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def crc_alumni_dashboard(request):
+    if not _crc_alumni_read(request.user):
+        return err('Not authorized to view CRC alumni outcomes.', 403)
+    from collections import Counter, defaultdict
+    from academics.models import ClassEnrollment
+    from registry.models import StudentProfile
+
+    raw_years = str(request.query_params.get('years', '')).strip()
+    selected_years = {int(part) for part in raw_years.split(',') if part.strip().isdigit()}
+    gender_filter = canonical(request.query_params.get('gender', 'all') or 'all')
+    if gender_filter not in ('all', 'male', 'female', 'unknown'):
+        gender_filter = 'all'
+
+    alumni = list(StudentProfile.objects.filter(status='graduated').exclude(user__life_status__iexact='died')
+        .select_related('user', 'family__grade__end_academic_year')
+        .prefetch_related(
+            'further_education',
+            'employment_history',
+            'class_enrollments__academic_class__academic_year',
+            'class_enrollments__academic_class__level_combination__level',
+        )
+        .order_by('id'))
+
+    available_years = sorted({year for year in (_graduation_year(student) for student in alumni) if year})
+    selected_grades = {int(part) for part in request.query_params.get('grades', '').split(',') if part.strip().isdigit()}
+    available_grades = sorted({(student.family.grade_id, student.family.grade.name) for student in alumni}, key=lambda item: (item[1].casefold(), item[0]))
+    filtered = []
+    for student in alumni:
+        year = _graduation_year(student)
+        if selected_grades and student.family.grade_id not in selected_grades:
+            continue
+        if selected_years and year not in selected_years:
+            continue
+        raw_gender = canonical(getattr(student.user, 'gender', '') or 'unknown')
+        normalized_gender = raw_gender if raw_gender in ('male', 'female') else 'unknown'
+        if gender_filter != 'all' and normalized_gender != gender_filter:
+            continue
+        educations = list(student.further_education.all())
+        employment_rows = list(student.employment_history.all())
+        employment = _current_employment(employment_rows)
+        latest_education = sorted(educations, key=lambda row: ((row.start_date or date.min), row.id), reverse=True)[0] if educations else None
+        filtered.append({
+            'student': student,
+            'year': year,
+            'gender': normalized_gender,
+            'has_education': bool(educations),
+            'has_employment': employment is not None,
+            'employment': employment,
+            'latest_education': latest_education,
+            'study_programs': _programs_from_educations(educations),
+        })
+
+    total = len(filtered)
+    employed = sum(item['has_employment'] for item in filtered)
+    further_education = sum(item['has_education'] for item in filtered)
+
+    by_year = defaultdict(list)
+    employment_types = Counter()
+    degree_levels = Counter()
+    countries = Counter()
+    areas = Counter()
+    industries = Counter()
+    employers = Counter()
+
+    for item in filtered:
+        by_year[item['year']].append(item)
+        if item['employment']:
+            employment_types[_employment_label(item['employment'])] += 1
+            industries[_employment_industry(item['employment'])] += 1
+            employer_label = _employment_employer(item['employment'])
+            if employer_label:
+                employers[employer_label] += 1
+        if item['latest_education']:
+            degree_levels[_label_from_education(item['latest_education'])] += 1
+            country_label = _country_from_education(item['latest_education']) or 'Not recorded'
+            if country_label:
+                countries[country_label] += 1
+        for program in item['study_programs']:
+            areas[program] += 1
+
+    trends = []
+    for year in sorted(by_year, key=lambda y: (y is None, y or 0)):
+        rows = by_year[year]
+        year_total = len(rows)
+        employment_only = sum(1 for item in rows if item['has_employment'] and not item['has_education'])
+        education_only = sum(1 for item in rows if item['has_education'] and not item['has_employment'])
+        both = sum(1 for item in rows if item['has_education'] and item['has_employment'])
+        neither = sum(1 for item in rows if not item['has_education'] and not item['has_employment'])
+        pct = lambda count: round(100 * count / year_total, 2) if year_total else 0
+        trends.append({
+            'year': year if year is not None else 'Unknown',
+            'total': year_total,
+            'employment_only': {'count': employment_only, 'percentage': pct(employment_only)},
+            'further_education_only': {'count': education_only, 'percentage': pct(education_only)},
+            'both': {'count': both, 'percentage': pct(both)},
+            'neither': {'count': neither, 'percentage': pct(neither)},
+        })
+
+    total_employment = sum(employment_types.values()) or 1
+    total_levels = sum(degree_levels.values()) or 1
+    employment_dist = [{'label': row['label'], 'count': row['count'], 'percentage': round(100 * row['count'] / total_employment, 2)} for row in _top_counts(employment_types)]
+    level_dist = [{'label': row['label'], 'count': row['count'], 'percentage': round(100 * row['count'] / total_levels, 2)} for row in _top_counts(degree_levels)]
+
+    return Response({
+        'available_years': available_years,
+        'available_grades': [{'id': pk, 'name': name} for pk, name in available_grades],
+        'summary': {
+            'total_alumni': total,
+            'unknown_graduation_year': sum(item['year'] is None for item in filtered),
+            'employed': employed,
+            'employed_percentage': round(100 * employed / total, 2) if total else 0,
+            'further_education': further_education,
+            'further_education_percentage': round(100 * further_education / total, 2) if total else 0,
+        },
+        'trends': trends,
+        'distributions': {
+            'employment_types': employment_dist,
+            'degree_levels': level_dist,
+            'countries': _top_counts(countries),
+            'areas_of_study': _top_counts(areas),
+            'industries': _top_counts(industries),
+            'top_employers': _top_counts(employers, limit=10),
+        },
+        'permissions': {'can_edit_events': _crc_alumni_write(request.user)},
+    })
+
+
+@api_view(['GET', 'POST', 'PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def crc_alumni_events(request):
+    if request.method == 'GET':
+        if not _crc_alumni_read(request.user):
+            return err('Not authorized to view CRC alumni events.', 403)
+        results = []
+        for item in CRCAlumniEvent.objects.all():
+            results.append({
+                'id': item.id,
+                'title': item.title,
+                'event_date': item.event_date.isoformat(),
+                'event_month': item.event_date.strftime('%B %Y'),
+                'location': item.location,
+                'description': item.description,
+                'photo_url': request.build_absolute_uri(item.photo.url) if item.photo else None,
+            })
+        return Response({'results': results, 'can_edit': _crc_alumni_write(request.user)})
+
+    if not _crc_alumni_write(request.user):
+        return err('Not authorized to modify CRC alumni events.', 403)
+
+    if request.method == 'POST':
+        event_date = day_arg(request.data.get('event_date'))
+        if not event_date:
+            return err('Valid event date is required.')
+        item = CRCAlumniEvent.objects.create(
+            title=str(request.data.get('title', '')).strip(),
+            event_date=event_date,
+            location=str(request.data.get('location', '')).strip(),
+            description=str(request.data.get('description', '')).strip(),
+            photo=request.data.get('photo') or None,
+            recorded_by=request.user,
+        )
+        if not item.title:
+            item.delete()
+            return err('Title is required.')
+        return Response({'id': item.id, 'detail': 'Event created.'})
+
+    item_id = request.data.get('id')
+    if not str(item_id).isdigit():
+        return err('A valid event id is required.')
+    item = CRCAlumniEvent.objects.filter(pk=item_id).first()
+    if not item:
+        return err('Event not found.', 404)
+
+    if request.method == 'DELETE':
+        item.delete()
+        return Response(status=204)
+
+    event_date = day_arg(request.data.get('event_date'), default=item.event_date)
+    if not event_date:
+        return err('Valid event date is required.')
+    title = str(request.data.get('title', item.title)).strip()
+    if not title:
+        return err('Title is required.')
+    item.title = title
+    item.event_date = event_date
+    item.location = str(request.data.get('location', item.location)).strip()
+    item.description = str(request.data.get('description', item.description)).strip()
+    if request.data.get('clear_photo') in ('1', 'true', 'True', True):
+        item.photo = None
+    if request.data.get('photo'):
+        item.photo = request.data.get('photo')
+    item.save()
+    return Response({'detail': 'Event updated.'})
