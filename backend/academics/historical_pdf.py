@@ -1,3 +1,4 @@
+from decimal import Decimal, ROUND_CEILING
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -12,7 +13,7 @@ def make_pdf(student,reports,transcript=False):
     buffer=BytesIO(); doc=SimpleDocTemplate(buffer,pagesize=A4,leftMargin=30,rightMargin=30,topMargin=30,bottomMargin=35)
     styles=getSampleStyleSheet(); body=ParagraphStyle('Cell',fontName='Helvetica',fontSize=8,leading=10); center=ParagraphStyle('Centered',parent=body,alignment=TA_CENTER); heading=ParagraphStyle('Header',parent=center,fontSize=13,leading=17,fontName='Helvetica-Bold')
     def p(value,style=body): return Paragraph(escape(str(value or '')),style)
-    def mark(v): return ('' if r.get('printed_source') else '—') if v is None else f'{v:.2f}'
+    def mark(v): return '' if v is None else str(Decimal(str(v)).to_integral_value(rounding=ROUND_CEILING))
     assets=Path(__file__).parent/'historical_assets'
     story=[]
     for i,r in enumerate(reports):
@@ -28,7 +29,13 @@ def make_pdf(student,reports,transcript=False):
             name=x['subject']+(' — '+x['subsubject'] if x['subsubject'] else '')
             rows.append([p(name),p(mark(x['credits']),center)]+[p(mark(x[k]),center) for k in ('term1','term2','term3','final')]+[p(x['teacher'])]+([p(x['comment'])] if comments else []))
         rows.append([p('Average / credits'),p(mark(r['credits']),center)]+[p(mark(r['averages'][k]),center) for k in ('term1','term2','term3','final')]+[p('')]+([p('')] if comments else []))
-        table=Table(rows,colWidths=widths,repeatRows=1,hAlign='CENTER'); table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#dce7dc')),('BACKGROUND',(0,-1),(-1,-1),colors.HexColor('#e8eee8')),('GRID',(0,0),(-1,-1),.35,colors.HexColor('#9aa59a')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)])); story.extend([table,Spacer(1,9),p('CR = Credits; T1–T3 = term marks. Finals and averages reproduced from original Imbuto report card (source page '+str(r['source_page'])+'). Blank indicates unavailable result.' if r.get('printed_source') else 'CR = Credits; T1–T3 = term marks; Final = mean of three recorded terms. Dash indicates unavailable result. Weighted averages require complete results.'),Spacer(1,12),p('Original release date(s): '+(', '.join(r['release_dates']) or 'Not recorded')),Spacer(1,24),Table([[p('________________________',center),p('________________________',center)],[p('Homeroom Teacher',center),p('School Principal',center)]],colWidths=[267,267])])
+        table=Table(rows,colWidths=widths,repeatRows=1,hAlign='CENTER'); table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#dce7dc')),('BACKGROUND',(0,-1),(-1,-1),colors.HexColor('#e8eee8')),('GRID',(0,0),(-1,-1),.35,colors.HexColor('#9aa59a')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)])); story.extend([table,Spacer(1,9),p('CR = Credits; T1–T3 = term marks. Missing marks remain blank and count as zero in averages. Final = sum of available marks divided by three. Weighted averages use full expected credits.'),Spacer(1,12),p('Original release date(s): '+(', '.join(r['release_dates']) or 'Not recorded')),Spacer(1,24),Table([[p('________________________',center),p('________________________',center)],[p('Homeroom Teacher',center),p('School Principal',center)]],colWidths=[267,267])])
     def footer(canvas,doc):
         canvas.saveState();canvas.setFont('Helvetica',8);canvas.drawCentredString(A4[0]/2,18,f'ASYV MIS · Historical academic records · Page {doc.page}');canvas.restoreState()
     doc.build(story,onFirstPage=footer,onLaterPages=footer);return buffer.getvalue()
+
+# ASYV_PROGRESSIVE_V1
+from .progressive_historical_pdf import mixed_pdf as _mixed_pdf
+_standard_make_pdf = make_pdf
+def make_pdf(student,reports,transcript=False):
+    return _mixed_pdf(_standard_make_pdf,student,reports,transcript)

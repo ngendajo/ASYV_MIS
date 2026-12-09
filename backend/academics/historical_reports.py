@@ -113,5 +113,23 @@ def national_exams(student):
 # ASYV_IMBUTO_PRINTED_RESULTS_V1
 from .imbuto_printed_results import apply_printed
 
-def report(enrollment):
+def _report_before_indatwa(enrollment):
     return apply_printed(enrollment, _report_before_imbuto(enrollment))
+
+# ASYV_INDATWA_PRINTED_RESULTS_V1
+from .indatwa_printed_results import apply_printed as apply_indatwa_printed
+
+def report(enrollment):
+    return apply_indatwa_printed(enrollment, _report_before_indatwa(enrollment))
+
+# ASYV_MISSING_MARKS_POLICY_V1
+from .historical_missing_marks_policy import apply_policy
+
+def report(enrollment):
+    return apply_policy(enrollment, _report_before_imbuto(enrollment))
+
+# ASYV_PROGRESSIVE_V1
+from .progressive_historical_data import enrich as _enrich_progressive
+_report_before_progressive = report
+def report(enrollment):
+    return _enrich_progressive(enrollment, _report_before_progressive(enrollment))
