@@ -1,0 +1,3 @@
+UPDATE academics\historical_report_display.py
+UPDATE academics\progressive_historical_pdf.py
+UPDATE academics\historical_pdf.py

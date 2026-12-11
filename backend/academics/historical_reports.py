@@ -82,7 +82,7 @@ def profile(student):
 @permission_classes([IsAuthenticated])
 def academic_records(request,student_id=None,user_id=None):
     student=student_for(request,student_id,user_id)
-    response=Response({'student_id':student.pk,'student':profile(student),'national_exams':national_exams(student),'reports':[{'id':e.pk,'year':e.academic_class.academic_year.name,'class_name':e.academic_class.name} for e in enrollments(student)]})
+    response=Response({'student_id':student.pk,'student':profile(student),'national_exams':national_exams(student),'reports':[{'id':e.pk,'year':e.academic_class.academic_year.name,'class_name':e.academic_class.name} for e in report_enrollments(student)]})
     add_never_cache_headers(response)
     return response
 
@@ -91,9 +91,7 @@ def academic_records(request,student_id=None,user_id=None):
 @permission_classes([IsAuthenticated])
 def academic_pdf(request,student_id,enrollment_id=None):
     student=student_for(request,student_id)
-    qs=enrollments(student)
-    if enrollment_id is not None: qs=qs.filter(pk=enrollment_id)
-    reports=[report(e) for e in qs]
+    reports=selected_reports(student, enrollment_id)
     if not reports: raise NotFound('No historical report cards available.')
     from .historical_pdf import make_pdf
     content=make_pdf(profile(student),reports,transcript=enrollment_id is None)
@@ -133,3 +131,27 @@ from .progressive_historical_data import enrich as _enrich_progressive
 _report_before_progressive = report
 def report(enrollment):
     return _enrich_progressive(enrollment, _report_before_progressive(enrollment))
+
+from .historical_report_display import calculate, combine_ey
+
+def is_ingabo_ey(e):
+    ac = e.academic_class
+    return ac.grade_id == 50 and ac.academic_year_id == 17 and ac.level_combination.level.name.strip().upper() == 'EY'
+
+def report_enrollments(student):
+    es = list(enrollments(student))
+    ey = [e for e in es if is_ingabo_ey(e)]
+    return [e for e in es if not is_ingabo_ey(e) or e.pk == ey[-1].pk]
+
+def selected_reports(student, enrollment_id=None):
+    es = list(enrollments(student))
+    ey = [e for e in es if is_ingabo_ey(e)]
+    selected = [e for e in es if enrollment_id is None or str(e.pk)==str(enrollment_id)]
+    results = []
+    for e in selected:
+        if is_ingabo_ey(e):
+            if enrollment_id is None and e.pk != ey[-1].pk: continue
+            results.append(combine_ey([report(x) for x in ey]))
+        else:
+            results.append(calculate(report(e)))
+    return results

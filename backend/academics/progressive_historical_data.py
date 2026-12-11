@@ -17,12 +17,13 @@ def enrich(enrollment,r):
     indexed={(m.class_subject.subject.name,m.class_sub_subject.sub_subject.name if m.class_sub_subject else ''):m for m in marks}
     if len(indexed)!=len(marks): raise ValueError('Duplicate historical mark identities')
     for row in r['rows']:
-        m=indexed[(row['subject'],row['subsubject'] or '')]
+        m=indexed.get((row['subject'],row['subsubject'] or ''))
+        if m is None: continue
         for f in FIELDS: row[f]=getattr(m,f)
         row['final']=sum((row[k] or Decimal(0) for k in ('term1','term2','term3')),Decimal(0))/3
-    total=sum((Decimal(str(x['credits'])) for x in r['rows']),Decimal(0))
+    total=sum((Decimal(str(x['credits'] or 0)) for x in r['rows']),Decimal(0))
     r['credits']=total
-    r['averages']={k:sum(((x[k] or Decimal(0))*Decimal(str(x['credits'])) for x in r['rows']),Decimal(0))/total if total else None for k in ('term1','term2','term3','final')}
+    r['averages']={k:sum(((x[k] or Decimal(0))*Decimal(str(x['credits'] or 0)) for x in r['rows']),Decimal(0))/total if total else None for k in ('term1','term2','term3','final')}
     r['progressive']=progressive
     if imena:
         a=source().get((str(r['year']),str(enrollment.student.user.reg_number).strip()))
@@ -43,15 +44,16 @@ def enrich(enrollment, r):
         raise ValueError('Unknown historical assessment format: '+str(fmt))
     marks = list(HistoricalSubjectMark.objects.filter(enrollment=enrollment).select_related('class_subject__subject','class_sub_subject__sub_subject'))
     indexed = {(m.class_subject.subject.name, m.class_sub_subject.sub_subject.name if m.class_sub_subject else ''):m for m in marks}
-    if len(indexed)!=len(marks) or len(r['rows'])!=len(marks):
+    if len(indexed)!=len(marks):
         raise ValueError('Inconsistent historical mark identities')
     for row in r['rows']:
-        m=indexed[(row['subject'],row['subsubject'] or '')]
+        m=indexed.get((row['subject'],row['subsubject'] or ''))
+        if m is None: continue
         for f in FIELDS: row[f]=getattr(m,f)
         row['final']=sum((row[k] if row[k] is not None else Decimal(0) for k in ('term1','term2','term3')),Decimal(0))/3
-    total=sum((Decimal(str(x['credits'])) for x in r['rows']),Decimal(0))
+    total=sum((Decimal(str(x['credits'] or 0)) for x in r['rows']),Decimal(0))
     r['credits']=total
-    r['averages']={k:sum(((x[k] or Decimal(0))*Decimal(str(x['credits'])) for x in r['rows']),Decimal(0))/total if total else None for k in ('term1','term2','term3','final')}
+    r['averages']={k:sum(((x[k] or Decimal(0))*Decimal(str(x['credits'] or 0)) for x in r['rows']),Decimal(0))/total if total else None for k in ('term1','term2','term3','final')}
     r['assessment_format']=fmt
     r['progressive']=fmt!='standard'
     r['printed_averages']={k:getattr(meta,v) for k,v in [('term1','source_term1_average'),('term2','source_term2_average'),('term3','source_term3_average'),('final','source_annual_average')]}
