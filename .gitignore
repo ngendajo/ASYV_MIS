@@ -1,0 +1,60 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Django
+media/
+staticfiles/
+*.sqlite3
+*.log
+
+# React and Node
+node_modules/
+dist/
+build/
+.vite/
+
+# Database backups
+*.backup
+*.dump
+*.sql
+*.sql.gz
+
+# Backup files
+*.bak
+*.old
+*.orig
+*_backups/
+backups/
+
+# Sensitive audit files
+*_audit/
+backend/.asyv_learning/
+backend/asyv_evaluation.json
+backend/schema_test*.json
+backend/enrolled_on)
+
+# Private credentials
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+~$*

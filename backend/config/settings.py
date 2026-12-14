@@ -35,7 +35,7 @@ TEMPLATES=[{'BACKEND':'django.template.backends.django.DjangoTemplates', 'DIRS':
  'django.contrib.auth.context_processors.auth','django.contrib.messages.context_processors.messages']}}]
 WSGI_APPLICATION='config.wsgi.application'
 DATABASES={'default':{'ENGINE':'django.db.backends.postgresql',
-    'NAME':os.getenv('DB_NAME','asyv_mis'),'USER':os.getenv('DB_USER','asyv_app'),
+    'NAME':os.getenv('DB_NAME','asyv_db'),'USER':os.getenv('DB_USER','asyv_app'),
     'PASSWORD':os.getenv('DB_PASSWORD',''),'HOST':os.getenv('DB_HOST','127.0.0.1'),
     'PORT':os.getenv('DB_PORT','5432'),'CONN_MAX_AGE':60}}
 AUTH_USER_MODEL='users.User'

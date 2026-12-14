@@ -1,9 +1,0 @@
-{
-  "mode": "apply",
-  "backup": {
-    "registry_alumniemployment": [],
-    "alumni_catalog_employmentanalytics": [],
-    "registry_alumnieducation": [],
-    "alumni_catalog_educationanalytics": []
-  }
-}

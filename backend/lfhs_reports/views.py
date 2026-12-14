@@ -90,8 +90,14 @@ class Issues(Base):
         with transaction.atomic():
             loan=m.Issue_Book.objects.select_for_update().get(pk=self.get_object().pk)
             if loan.actual_return_date: raise ValidationError('This loan was already returned.')
-            loan.actual_return_date=timezone.localdate();loan.returned_by=request.user
-            loan.full_clean();loan.save(update_fields=['actual_return_date','returned_by'])
+            # A migrated loan can outlive its active catalog copy. Only close
+            # the locked loan. Issuing a new loan still requires an active copy.
+            returned_on = timezone.localdate()
+            if returned_on < loan.issuedate:
+                raise ValidationError('Return date cannot precede issue date.')
+            loan.actual_return_date = returned_on
+            loan.returned_by = request.user
+            loan.save(update_fields=['actual_return_date', 'returned_by'])
         return Response(s.IssueSerializer(loan).data)
 
 class Departments(Base): area='staffing'; queryset=m.LFHSSubDepartment.objects.all(); serializer_class=s.DepartmentSerializer
