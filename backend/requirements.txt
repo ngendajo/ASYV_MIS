@@ -6,3 +6,5 @@ python-dotenv>=1,<2
 Pillow>=11,<13
 google-auth>=2.30,<3
 requests>=2.31,<3
+reportlab>=4,<6
+pypdf>=7.3.1,<8

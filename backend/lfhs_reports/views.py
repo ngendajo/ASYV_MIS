@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 from django.db import transaction, IntegrityError
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.utils import timezone
 from rest_framework import viewsets, status
 from rest_framework.decorators import action, api_view, permission_classes
@@ -53,6 +53,18 @@ class Issues(Base):
     area='library'; queryset=m.Issue_Book.objects.select_related('borrower','book'); serializer_class=s.IssueSerializer
     def get_queryset(self):
         qs=super().get_queryset()
+        if self.action == 'list':
+            from academics.models import ClassEnrollment
+            placements = ClassEnrollment.objects.filter(
+                status='active', enrolled_on__lte=timezone.localdate()
+            ).select_related(
+                'academic_class__level_combination__level',
+                'academic_class__level_combination__combination',
+            ).order_by('-enrolled_on', '-pk')
+            qs = qs.select_related('borrower__student_profile__family__grade').prefetch_related(
+                Prefetch('borrower__student_profile__class_enrollments',
+                         queryset=placements, to_attr='current_placements')
+            )
         search=self.request.query_params.get('search','').strip()
         if search:
             qs=qs.filter(Q(borrower__names__icontains=search)|Q(borrower__reg_number__icontains=search)|Q(borrower__email__icontains=search)|Q(book__book_name__icontains=search)|Q(book__isbnumber__icontains=search)|Q(library_number__icontains=search))
@@ -68,10 +80,10 @@ class Issues(Base):
             user=serializer.validated_data['borrower']
             type(user).objects.select_for_update().get(pk=user.pk)
             n=serializer.validated_data['library_number']
-            copy=m.BookCopy.objects.select_for_update().filter(library_number=n,is_active=True).first()
-            if not copy or copy.book_id != serializer.validated_data['book'].pk:
+            copy=m.BookCopy.objects.select_for_update().filter(book=serializer.validated_data['book'],library_number=n,is_active=True).first()
+            if not copy:
                 raise ValidationError('Choose a registered physical copy of the selected book.')
-            if m.Issue_Book.objects.filter(library_number=n,actual_return_date__isnull=True).exists():
+            if m.Issue_Book.objects.filter(book_id=copy.book_id,library_number=n,actual_return_date__isnull=True).exists():
                 raise ValidationError('This physical copy is currently unavailable.')
             from registry.models import StudentProfile
             if StudentProfile.objects.filter(user=user,status='ongoing').exists():

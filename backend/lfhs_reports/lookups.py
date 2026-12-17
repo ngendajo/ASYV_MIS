@@ -3,7 +3,7 @@
 This is an additive module. No migrations or changes to existing views required.
 """
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -75,7 +75,11 @@ def lookup(request, kind):
         elif kind=='copies':
             qs=BookCopy.objects.filter(is_active=True)
             if request.query_params.get('book'): qs=qs.filter(book_id=request.query_params['book'])
-            qs=qs.exclude(library_number__in=Issue_Book.objects.filter(actual_return_date__isnull=True).values('library_number'))
+            available_copies = qs.filter(~Exists(Issue_Book.objects.filter(
+                book_id=OuterRef('book_id'), library_number=OuterRef('library_number'),
+                actual_return_date__isnull=True,
+            )))
+            qs = available_copies
             if term: qs=qs.filter(Q(library_number__icontains=term)|Q(book__book_name__icontains=term))
             results_list=[{'id':x.library_number,'name':f'{x.library_number} · {x.book.book_name}'} for x in qs.select_related('book').order_by('library_number')[offset:offset+30]]
         else:
@@ -88,7 +92,7 @@ def lookup(request, kind):
         # Preserve selected values when a searchable page is reopened.
         if selected and not any(str(x['id'])==selected for x in results):
             if kind=='copies':
-                selected_obj=BookCopy.objects.filter(library_number=selected).select_related('book').first()
+                selected_obj=available_copies.filter(library_number=selected).select_related('book').first()
                 if selected_obj: results.insert(0,{'id':selected_obj.library_number,'name':f'{selected_obj.library_number} · {selected_obj.book.book_name}'})
             else:
                 model={'books':Book,'authors':Author,'categories':Category,'borrowers':get_user_model()}[kind]

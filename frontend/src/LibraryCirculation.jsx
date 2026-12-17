@@ -52,9 +52,10 @@ export default function LibraryCirculation({api}) {
       setBorrower({...data,borrower:{...data.borrower,position:row.position,department:row.department}});
     }catch(e){setError(readError(e))}finally{setBusy(false)}
   };
+  const fetchCopies=id=>api('library/isbn/?'+new URLSearchParams({book_id:String(id)}));
   const findBook=async(row)=>{
     setIsbn(row.isbn||'');setBook(null);setNumber('');setError('');setBusy(true);
-    try{setBook(await api('library/isbn/?'+new URLSearchParams({book_id:String(row.id)})))}
+    try{setBook(await fetchCopies(row.id))}
     catch(e){setError(readError(e))}finally{setBusy(false)}
   };
   const load=useCallback(async(n=1,append=false)=>{
@@ -73,7 +74,13 @@ export default function LibraryCirculation({api}) {
   const issue=async(e)=>{
     e.preventDefault();setError('');setSuccess('');setBusy(true);
     try{
-      await api('library/issue/','POST',{kind,borrower_id:borrower.borrower.id,book_id:book.id,library_number:number,helper_student_reg_numbers:kind==='staff'?helperRegs.split(',').map(x=>x.trim()).filter(Boolean):[]});
+      try {
+        await api('library/issue/','POST',{kind,borrower_id:borrower.borrower.id,book_id:book.id,library_number:number,helper_student_reg_numbers:kind==='staff'?helperRegs.split(',').map(x=>x.trim()).filter(Boolean):[]});
+      } catch (issueError) {
+        setNumber('');
+        setBook(await fetchCopies(book.id).catch(()=>null));
+        throw issueError;
+      }
       setSuccess('Book issued successfully.');setBook(null);setNumber('');setIsbn('');
       const fresh=await api('library/borrower-check/?'+new URLSearchParams({kind,borrower_id:String(borrower.borrower.id)}));setBorrower({...fresh,borrower:{...fresh.borrower,position:borrower.borrower.position,department:borrower.borrower.department}});
     }catch(e){setError(readError(e))}finally{setBusy(false)}
@@ -113,7 +120,11 @@ export default function LibraryCirculation({api}) {
       </>}
     </>:<><div className="lc-inline"><label>Search name, registration no., email, ISBN or library no.<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search borrowed books…"/></label><label>Loan status<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="active">Active loans</option><option value="overdue">Overdue</option><option value="returned">Returned</option><option value="">All transactions</option></select></label><button onClick={()=>load()} disabled={busy}>Refresh</button></div>
       <button disabled={busy||!selected.length} onClick={returnSelected}>Return selected copies ({selected.length})</button>
-      <div className="lfhs-reports-table-scroll asyv-server-scroll" ref={loanScrollRoot}><table><thead><tr><th>Select</th><th>Borrower</th><th>Book</th><th>ISBN</th><th>Library no.</th><th>Issued</th><th>Due</th><th>Returned</th><th>Action</th></tr></thead><tbody>{records.map(x=><tr key={x.id}><td>{!x.actual_return_date&&<input type="checkbox" checked={selected.includes(x.id)} onChange={e=>setSelected(old=>e.target.checked?[...old,x.id]:old.filter(id=>id!==x.id))}/>}</td><td>{x.borrower_name}</td><td>{x.book_name}</td><td>{x.isbnumber||'—'}</td><td>{x.library_number}</td><td>{x.issuedate}</td><td>{x.returndate}</td><td>{x.actual_return_date||'—'}</td><td>{!x.actual_return_date&&<button disabled={busy} onClick={()=>returnOne(x)}>Return</button>}</td></tr>)}{!records.length&&<tr><td colSpan={9}>No transactions found.</td></tr>}</tbody></table><div ref={loanScrollSentinel} className="lfhs-reports-load-more">{busy?"Loading…":records.length<count?"Scroll to load next 30":"End of results"}</div></div>
+      <div className="lfhs-reports-table-scroll asyv-server-scroll" ref={loanScrollRoot}><table><thead><tr><th>Select</th><th>Borrower</th><th>Book</th><th>ISBN</th><th>Library no.</th><th>Issued</th><th>Due</th><th>Returned</th><th>Action</th></tr></thead><tbody>{records.map(x=><tr key={x.id}><td>{!x.actual_return_date&&<input type="checkbox" checked={selected.includes(x.id)} onChange={e=>setSelected(old=>e.target.checked?[...old,x.id]:old.filter(id=>id!==x.id))}/>}</td><td>{x.borrower_name}{x.student_details && (
+          <small style={{display:"block", marginTop:4, lineHeight:1.5, whiteSpace:"normal"}}>
+            Family: {x.student_details.family || "—"} · Grade: {x.student_details.grade || "—"} · Class: {x.student_details.class_name || "—"}
+          </small>
+        )}</td><td>{x.book_name}</td><td>{x.isbnumber||'—'}</td><td>{x.library_number}</td><td>{x.issuedate}</td><td>{x.returndate}</td><td>{x.actual_return_date||'—'}</td><td>{!x.actual_return_date&&<button disabled={busy} onClick={()=>returnOne(x)}>Return</button>}</td></tr>)}{!records.length&&<tr><td colSpan={9}>No transactions found.</td></tr>}</tbody></table><div ref={loanScrollSentinel} className="lfhs-reports-load-more">{busy?"Loading…":records.length<count?"Scroll to load next 30":"End of results"}</div></div>
       <p>Showing {records.length} of {count} · Loads 30 records per request</p>{records.length<count&&<button disabled={busy} onClick={()=>load(page+1,true)}>Load next 30</button>}
     </>}
     {bulkOpen&&borrower&&kind==='staff'&&<StaffBulkIssue api={api} borrower={borrower} onClose={()=>setBulkOpen(false)} onIssued={async()=>{try{const fresh=await api('library/borrower-check/?'+new URLSearchParams({kind,borrower_id:String(borrower.borrower.id)}));setBorrower({...fresh,borrower:{...fresh.borrower,position:borrower.borrower.position,department:borrower.borrower.department}});setBook(null);setIsbn('');setNumber('')}catch(e){setError(readError(e))}}}/>}

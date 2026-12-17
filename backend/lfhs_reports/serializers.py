@@ -31,6 +31,21 @@ class IssueSerializer(serializers.ModelSerializer):
     book_name=serializers.CharField(source='book.book_name',read_only=True)
     isbnumber=serializers.CharField(source='book.isbnumber',read_only=True)
     borrower_name=serializers.SerializerMethodField()
+    student_details = serializers.SerializerMethodField()
+
+    def get_student_details(self, obj):
+        if obj.actual_return_date is not None:
+            return None
+        profile = getattr(obj.borrower, 'student_profile', None)
+        if not profile or profile.status != 'ongoing':
+            return None
+        family = profile.family
+        placements = getattr(profile, 'current_placements', [])
+        return {
+            'family': family.name if family else '',
+            'grade': family.grade.name if family and family.grade_id else '',
+            'class_name': placements[0].academic_class.name if placements else '',
+        }
     class Meta: model=m.Issue_Book; fields='__all__'; read_only_fields=['issued_by','returned_by','actual_return_date']
     def get_borrower_name(self,obj): return obj.borrower.get_full_name() or str(obj.borrower)
     def validate(self,data):

@@ -178,7 +178,7 @@ def issue_checked(request):
                 copy_query=copy_query.filter(book_id=request.data['book_id'])
             copy=copy_query.get()
             existing=Issue_Book.objects.filter(borrower=user,actual_return_date__isnull=True)
-            if Issue_Book.objects.filter(library_number=copy_number,actual_return_date__isnull=True).exists():
+            if Issue_Book.objects.filter(book_id=copy.book_id,library_number=copy_number,actual_return_date__isnull=True).exists():
                 raise ValidationError('This physical copy has already been issued.')
             if kind=='student':
                 if existing.count()>=STUDENT_MAX_ACTIVE: raise ValidationError('Student has reached the 3-book limit.')
@@ -199,6 +199,8 @@ def issue_checked(request):
                 if helpers.count()!=len(set(map(str,helper_ids)))+len(set(map(str,helper_regs))):
                     raise ValidationError('One or more student helpers could not be matched uniquely.')
                 if helpers.exists(): loan.helper_students.set(helpers)
+    except BookCopy.MultipleObjectsReturned:
+        raise ValidationError('Select a book before choosing its library number.')
     except (User.DoesNotExist,BookCopy.DoesNotExist):
         return Response({'detail':'Borrower or physical copy not found.'},status=404)
     except IntegrityError:
@@ -284,11 +286,11 @@ def staff_bulk_issue(request):
             copies = list(BookCopy.objects.select_for_update().filter(
                 book_id__in=book_ids, is_active=True).order_by('pk'))
             occupied = set(Issue_Book.objects.filter(
-                actual_return_date__isnull=True, library_number__in=[x.library_number for x in copies]
-            ).values_list('library_number', flat=True))
+                actual_return_date__isnull=True, book_id__in=book_ids
+            ).values_list('book_id', 'library_number'))
             available = {}
             for copy in copies:
-                if copy.library_number not in occupied:
+                if (copy.book_id, copy.library_number) not in occupied:
                     available.setdefault(copy.book_id, []).append(copy)
             chosen = []
             for key, entry in wanted.items():
