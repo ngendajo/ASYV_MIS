@@ -1,9 +1,28 @@
 <!doctype html>
 <html lang="en">
-    <head><meta charset="UTF-8"/>
+    <head>
+        <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width,initial-scale=1"/>
-        <title>ASYV MIS</title>
+        <meta name="description" content="ASYV MIS — the Agahozo-Shalom Youth Village Integrated Management Information System: one connected workspace for academics, student wellbeing, library services and career resources."/>
+        <meta name="theme-color" content="#153f33"/>
+        <script>
+            /* Apply the saved colour scheme before first paint to avoid a theme flash. */
+            (function () {
+                try {
+                    var t = localStorage.getItem('asyv-theme');
+                    if (t !== 'dark' && t !== 'light') {
+                        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                    }
+                    document.documentElement.setAttribute('data-theme', t);
+                    document.documentElement.style.colorScheme = t;
+                } catch (e) { /* storage unavailable — default to light */ }
+            })();
+        </script>
+        <title>ASYV MIS · Agahozo-Shalom Youth Village</title>
         <link rel="icon" type="image/webp" href="/asyv-logo.webp" />
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700;800&family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
     </head>
     <body>
         <div id="root"></div>

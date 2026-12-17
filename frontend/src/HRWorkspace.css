@@ -1,1 +1,263 @@
-.hr-workspace{max-width:1450px;margin:auto;color:inherit;min-width:0}.hr-hero{background:linear-gradient(120deg,#154a37,#28735a);color:white;border-radius:16px;padding:24px;margin-bottom:18px}.hr-hero h1{margin:8px 0;font-size:clamp(1.4rem,3vw,2rem)}.hr-hero p{margin:0;color:#dcefe5}.hr-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.hr-workspace button,.hr-entry{border:1px solid #aac7b7;border-radius:9px;padding:9px 13px;background:#f0f7f2;color:#194e37;cursor:pointer;font-weight:600}.hr-workspace button.active,.hr-workspace button[type=submit],.hr-entry{background:#216748;color:white}.hr-workspace button:disabled{opacity:.5;cursor:not-allowed}.hr-panel{border:1px solid #bed0c5;border-radius:14px;padding:16px;background:var(--surface,#fff);color:var(--text,#17352b);min-width:0}.hr-search,.hr-field input,.hr-field select,.hr-field textarea{width:100%;min-width:0;padding:10px;border:1px solid #abc1b3;border-radius:8px;background:#fff;color:#17352b;box-sizing:border-box}.hr-field{display:grid;gap:6px;align-content:start;min-width:0}.hr-field span{font-weight:600;font-size:.88rem}.hr-formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin:12px 0}.hr-wide{grid-column:1/-1}.hr-scroll{max-height:65vh;overflow:auto;min-width:0}.hr-scroll table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:650px}.hr-scroll th,.hr-scroll td{text-align:left;padding:12px;border-bottom:1px solid #dbe7df;vertical-align:top}.hr-scroll th{position:sticky;top:0;background:#e6f1e9;color:#174c36;z-index:1}.hr-scroll tr:nth-child(even){background:#f5f9f6}.hr-muted{font-size:.86rem;color:inherit;opacity:.8}.hr-error{color:#a62020;background:#fff1f1;padding:10px;border-radius:8px}.hr-overlay{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9999}.hr-modal{width:min(680px,100%);max-height:88vh;overflow:auto;box-sizing:border-box}.hr-entry{margin:8px;white-space:normal}@media(max-width:650px){.hr-panel{padding:10px}.hr-hero{padding:16px}.hr-tabs button{flex:1 1 130px}.hr-scroll{max-height:60vh}}
+/* ==========================================================================
+   HR Workspace — visual polish (presentation only)
+   Every existing class name / selector is preserved so no behaviour changes.
+   ========================================================================== */
+.hr-workspace{
+  --hr-forest:#245642;
+  --hr-forest-deep:#123529;
+  --hr-leaf:#3d7a58;
+  --hr-leaf-soft:#edf6ef;
+  --hr-gold:#e8963a;
+  --hr-gold-soft:#fdf2e2;
+  --hr-ink:#1f342c;
+  --hr-muted:#6d8075;
+  --hr-line:#dbe7df;
+  --hr-line-strong:#c3d8cb;
+  --hr-shadow:0 10px 28px rgba(18,58,40,.07);
+  --hr-shadow-lg:0 22px 52px rgba(18,58,40,.22);
+  max-width:1450px;
+  margin:auto;
+  min-width:0;
+  padding:clamp(10px,1.6vw,20px);
+  color:var(--hr-ink);
+  font-family:var(--font-sans,'Plus Jakarta Sans',Inter,system-ui,sans-serif);
+  line-height:1.5;
+  animation:asyv-content-in .45s ease-out both;
+}
+.hr-workspace *,.hr-workspace *::before,.hr-workspace *::after{box-sizing:border-box}
+
+/* ---------- Hero ---------- */
+.hr-hero{
+  position:relative;
+  overflow:hidden;
+  padding:30px 32px;
+  margin-bottom:20px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:20px;
+  color:#fff;
+  background:
+    radial-gradient(circle at 88% 8%,rgba(232,150,58,.26),transparent 34%),
+    radial-gradient(circle at 4% 122%,rgba(61,122,88,.55),transparent 48%),
+    linear-gradient(120deg,#123529,#245642 60%,#2f6b4c);
+  box-shadow:var(--hr-shadow-lg);
+  animation:hr-hero-in .55s ease both;
+}
+.hr-hero::before{
+  position:absolute;
+  top:-30%;
+  left:-30%;
+  width:60%;
+  height:220%;
+  content:"";
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);
+  animation:hr-sheen 7s ease-in-out infinite;
+  pointer-events:none;
+}
+.hr-hero>*{position:relative;z-index:1}
+.hr-hero small{
+  display:inline-block;
+  padding:4px 11px;
+  border:1px solid rgba(240,216,171,.45);
+  border-radius:999px;
+  background:rgba(232,150,58,.16);
+  color:#f4dcae;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.hr-hero h1{
+  margin:12px 0 6px;
+  font-family:var(--font-display,'Sora',sans-serif);
+  font-size:clamp(1.5rem,3vw,2.1rem);
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:#fff;
+}
+.hr-hero p{margin:0;color:#dcefe5;font-size:15px}
+
+/* ---------- Tabs ---------- */
+.hr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+
+/* ---------- Buttons ---------- */
+.hr-workspace button,.hr-entry{
+  border:1px solid var(--hr-line-strong);
+  border-radius:11px;
+  padding:10px 15px;
+  background:#fff;
+  color:var(--hr-forest-deep);
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 2px 7px rgba(18,58,40,.05);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease,color .16s ease;
+}
+.hr-workspace button:hover:not(:disabled){transform:translateY(-2px);border-color:#86ad95;background:#f5faf6;box-shadow:0 10px 22px rgba(18,58,40,.13)}
+.hr-workspace button:active:not(:disabled){transform:translateY(0)}
+.hr-workspace button.active,
+.hr-workspace button[type=submit],
+.hr-entry{
+  border-color:transparent;
+  background:linear-gradient(135deg,#3f815d,#245c40);
+  color:#fff;
+  box-shadow:0 8px 18px rgba(28,82,58,.24);
+}
+.hr-workspace button.active:hover:not(:disabled),
+.hr-workspace button[type=submit]:hover:not(:disabled),
+.hr-entry:hover:not(:disabled){
+  background:linear-gradient(135deg,#356f51,#1b4c35);
+  color:#fff;
+  box-shadow:0 12px 26px rgba(23,73,54,.3);
+}
+.hr-workspace button:focus-visible{outline:3px solid rgba(232,150,58,.4);outline-offset:2px}
+.hr-workspace button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+/* ---------- Panels ---------- */
+.hr-panel{
+  border:1px solid var(--hr-line);
+  border-radius:16px;
+  padding:18px;
+  background:#fff;
+  color:var(--hr-ink);
+  min-width:0;
+  box-shadow:0 8px 24px rgba(18,58,40,.06);
+  animation:hr-rise .4s ease both;
+}
+
+/* ---------- Inputs & fields ---------- */
+.hr-search,.hr-field input,.hr-field select,.hr-field textarea{
+  width:100%;
+  min-width:0;
+  padding:11px 13px;
+  border:1px solid #cadbd0;
+  border-radius:10px;
+  background:#fff;
+  color:var(--hr-ink);
+  font:inherit;
+  box-sizing:border-box;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.hr-search:hover,.hr-field input:hover,.hr-field select:hover,.hr-field textarea:hover{border-color:#a9c6b4}
+.hr-search:focus,.hr-field input:focus,.hr-field select:focus,.hr-field textarea:focus{
+  border-color:#63a17d;
+  box-shadow:0 0 0 4px rgba(99,161,125,.14);
+  outline:none;
+}
+.hr-field{display:grid;gap:7px;align-content:start;min-width:0}
+.hr-field span{font-weight:700;font-size:.88rem;color:#315d46}
+.hr-formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin:12px 0}
+.hr-wide{grid-column:1/-1}
+
+/* ---------- Table ---------- */
+.hr-scroll{max-height:65vh;overflow:auto;min-width:0;margin-top:12px;border:1px solid var(--hr-line);border-radius:14px;background:#fff}
+.hr-scroll table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem;min-width:650px}
+.hr-scroll th,.hr-scroll td{text-align:left;padding:12px 14px;border-bottom:1px solid #e8efea;vertical-align:middle}
+.hr-scroll th{
+  position:sticky;
+  top:0;
+  z-index:1;
+  background:#eff6f1;
+  color:#315d46;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  box-shadow:inset 0 -2px 0 var(--hr-line);
+}
+.hr-scroll td{font-variant-numeric:tabular-nums;color:#2f463b}
+.hr-scroll tbody tr{transition:background .18s ease}
+.hr-scroll tr:nth-child(even){background:#fafcfb}
+.hr-scroll tbody tr:hover{background:#e3efe6}
+.hr-scroll tbody tr:last-child td{border-bottom:0}
+
+/* ---------- Messages ---------- */
+.hr-muted{font-size:.86rem;color:var(--hr-muted)}
+.hr-error{color:#8d241f;background:#fff0ef;border:1px solid #f3cbc7;padding:11px 13px;border-radius:10px;font-weight:600}
+
+/* ---------- Modal ---------- */
+.hr-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(10,31,21,.6);
+  backdrop-filter:blur(6px);
+  display:grid;
+  place-items:center;
+  padding:16px;
+  z-index:9999;
+  animation:hr-fade .25s ease both;
+}
+.hr-modal{
+  width:min(680px,100%);
+  max-height:88vh;
+  overflow:auto;
+  box-sizing:border-box;
+  border-radius:18px;
+  box-shadow:0 28px 90px rgba(10,31,21,.4);
+  animation:hr-rise .3s ease both;
+}
+.hr-entry{margin:8px;white-space:normal}
+
+/* ---------- Animations ---------- */
+@keyframes hr-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes hr-hero-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes hr-fade{from{opacity:0}to{opacity:1}}
+@keyframes hr-sheen{from{transform:translateX(-120%) rotate(8deg)}to{transform:translateX(220%) rotate(8deg)}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:650px){
+  .hr-panel{padding:10px}
+  .hr-hero{padding:18px}
+  .hr-tabs button{flex:1 1 130px}
+  .hr-scroll{max-height:60vh}
+}
+
+/* ---------- Reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+  .hr-workspace,.hr-workspace *,.hr-workspace *::before,.hr-workspace *::after{animation:none!important;transition:none!important}
+  .hr-hero::before{display:none}
+}
+
+/* ===== DARK MODE =====
+   Scoped overrides for html[data-theme="dark"]. Appended only; no rule above
+   was changed. Reuses the global --dk-* palette from styles.css. Brand accents
+   (--hr-forest, --hr-forest-deep, --hr-leaf, --hr-gold) are left untouched. */
+html[data-theme="dark"] .hr-workspace{
+  --hr-ink:var(--dk-ink);
+  --hr-muted:var(--dk-muted);
+  --hr-leaf-soft:var(--dk-leaf-soft);
+  --hr-gold-soft:var(--dk-gold-soft);
+  --hr-line:var(--dk-line);
+  --hr-line-strong:var(--dk-line-strong);
+  --hr-shadow:var(--dk-shadow);
+  --hr-shadow-lg:var(--dk-shadow-lg);
+}
+html[data-theme="dark"] .hr-workspace button,
+html[data-theme="dark"] .hr-entry{background:#152219;border-color:#2f4437;color:#d6e8dc;box-shadow:none}
+html[data-theme="dark"] .hr-workspace button:hover:not(:disabled){background:#1b2c21;border-color:#4c7a5d;box-shadow:0 10px 22px #00000059}
+html[data-theme="dark"] .hr-workspace button.active,
+html[data-theme="dark"] .hr-workspace button[type=submit],
+html[data-theme="dark"] .hr-entry{border-color:transparent;background:linear-gradient(135deg,#3f8f63,#246342);color:#fff}
+html[data-theme="dark"] .hr-workspace button.active:hover:not(:disabled),
+html[data-theme="dark"] .hr-workspace button[type=submit]:hover:not(:disabled),
+html[data-theme="dark"] .hr-entry:hover:not(:disabled){background:linear-gradient(135deg,#356f51,#1b4c35);color:#fff}
+html[data-theme="dark"] .hr-panel{background:var(--dk-surface);border-color:var(--dk-line);color:var(--dk-ink);box-shadow:var(--dk-shadow-sm)}
+html[data-theme="dark"] .hr-search,
+html[data-theme="dark"] .hr-field input,
+html[data-theme="dark"] .hr-field select,
+html[data-theme="dark"] .hr-field textarea{background:#0f1a13;border-color:#2c3f34;color:var(--dk-ink)}
+html[data-theme="dark"] .hr-search:hover,
+html[data-theme="dark"] .hr-field input:hover,
+html[data-theme="dark"] .hr-field select:hover,
+html[data-theme="dark"] .hr-field textarea:hover{border-color:#3a5344}
+html[data-theme="dark"] .hr-field span{color:var(--dk-ink-soft)}
+html[data-theme="dark"] .hr-scroll{background:var(--dk-surface);border-color:var(--dk-line)}
+html[data-theme="dark"] .hr-scroll th,
+html[data-theme="dark"] .hr-scroll td{border-bottom-color:#1d2b22}
+html[data-theme="dark"] .hr-scroll td{color:#cfdfd5}
+html[data-theme="dark"] .hr-scroll th{background:linear-gradient(180deg,#18271e,#132018);color:#a7c2b1;box-shadow:inset 0 -2px 0 var(--dk-line)}
+html[data-theme="dark"] .hr-scroll tr:nth-child(even){background:#0f1a13}
+html[data-theme="dark"] .hr-scroll tbody tr:hover{background:#16261c}
+html[data-theme="dark"] .hr-muted{color:var(--dk-muted)}
+html[data-theme="dark"] .hr-error{background:#3a1a17;color:#e28b7f;border-color:#4a2a25}
+html[data-theme="dark"] .hr-overlay{background:#030806d9}
+html[data-theme="dark"] .hr-modal{background:#121e16;border:1px solid #26372c;color:var(--dk-ink)}

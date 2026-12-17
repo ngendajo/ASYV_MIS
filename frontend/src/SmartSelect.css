@@ -8,3 +8,17 @@
 .smart-menu button:disabled{opacity:.55;cursor:wait}
 .smart-empty{padding:10px 12px;color:#6a756e;font-size:13px}
 .smart-error{display:block;color:#b42318;margin-top:4px}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .smart-toggle{color:#6fc296}
+html[data-theme="dark"] .smart-menu{
+  background:#16241c;
+  border-color:#26372c;
+  box-shadow:0 10px 25px #00000073;
+}
+html[data-theme="dark"] .smart-menu button{background:#16241c;color:var(--dk-ink)}
+html[data-theme="dark"] .smart-menu button:hover,
+html[data-theme="dark"] .smart-menu .smart-active{background:#1c2f23}
+html[data-theme="dark"] .smart-menu .smart-add{color:#6fc296;border-top-color:#26372c}
+html[data-theme="dark"] .smart-empty{color:var(--dk-muted)}
+html[data-theme="dark"] .smart-error{color:#e28b7f}

@@ -1,11 +1,322 @@
-.kpi-popup-overlay{position:fixed;inset:0;z-index:10000;background:rgba(28,20,13,.52);display:flex;justify-content:center;align-items:center;padding:20px}
-.kpi-popup{width:min(1120px,100%);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--ink,#2b2118);border:1px solid var(--line,#e8dfd2);border-radius:12px;padding:22px 24px;box-shadow:0 14px 40px #0003}
-.kpi-popup-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
-.kpi-popup-header h2{margin:0;font-size:24px}
-.kpi-popup-header p{margin-top:5px}
-.kpi-popup h3{margin:20px 0 10px}
-.kpi-popup-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
-.kpi-popup-stats .perf-card{display:flex;flex-direction:column;gap:7px}.kpi-popup-stats strong{font-size:28px}
-.kpi-popup-search{width:100%;padding:10px;margin:0 0 12px;border:1px solid var(--line,#e8dfd2);border-radius:8px}
-.kpi-popup .perf-table{width:100%}.kpi-popup .perf-scroll{overflow-x:auto}
-@media(max-width:600px){.kpi-popup{padding:14px}.kpi-popup-stats{grid-template-columns:1fr}}
+/* ==========================================================================
+   KPI / Roster popup — visual polish (presentation only)
+   Class names preserved so no functionality changes.
+   ========================================================================== */
+.kpi-popup-overlay{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:rgba(16,28,22,.55);
+  backdrop-filter:blur(3px);
+  animation:kp-overlay-in .25s ease both;
+}
+.kpi-popup{
+  --kp-ink:#1f342c;
+  --kp-muted:#6d8075;
+  --kp-forest:#245642;
+  --kp-forest-deep:#123529;
+  --kp-leaf:#3d7a58;
+  --kp-gold:#e8963a;
+  --kp-line:#e2eae3;
+  --kp-line-strong:#cfdcd2;
+  --kp-shadow:0 22px 56px rgba(12,34,23,.28);
+  --kp-shadow-sm:0 8px 22px rgba(18,58,40,.07);
+  --kp-radius:20px;
+  width:min(1120px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:var(--card,#fff);
+  color:var(--ink,var(--kp-ink));
+  border:1px solid var(--line,var(--kp-line));
+  border-radius:var(--kp-radius);
+  padding:24px 26px;
+  box-shadow:var(--kp-shadow);
+  animation:kp-dialog-in .3s ease both;
+  font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+.kpi-popup::-webkit-scrollbar{width:11px;height:11px}
+.kpi-popup::-webkit-scrollbar-thumb{background:#cddcd3;border-radius:11px;border:3px solid #fff}
+.kpi-popup::-webkit-scrollbar-thumb:hover{background:#a9c6b4}
+.kpi-popup-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:15px;
+  margin-bottom:6px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--kp-line);
+}
+.kpi-popup-header h2{
+  margin:0;
+  font-size:clamp(20px,2.4vw,26px);
+  line-height:1.2;
+  letter-spacing:-.02em;
+  color:var(--kp-forest-deep);
+}
+.kpi-popup-header p{margin-top:6px;color:var(--kp-muted)}
+.kpi-popup h3{
+  position:relative;
+  margin:22px 0 12px;
+  padding-left:14px;
+  font-size:16px;
+  letter-spacing:-.01em;
+  color:var(--kp-ink);
+}
+.kpi-popup h3::before{
+  position:absolute;
+  left:0;
+  top:2px;
+  bottom:2px;
+  width:4px;
+  content:"";
+  border-radius:4px;
+  background:linear-gradient(180deg,var(--kp-leaf),var(--kp-gold));
+}
+.kpi-popup-stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:16px 0;
+}
+.kpi-popup-stats .perf-card{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  padding:16px 18px;
+  border:1px solid var(--kp-line);
+  border-radius:14px;
+  background:linear-gradient(180deg,#fff,#fbfdfb);
+  color:var(--kp-forest-deep);
+  font:inherit;
+  text-align:left;
+  box-shadow:var(--kp-shadow-sm);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.kpi-popup-stats .perf-card::before{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:4px;
+  content:"";
+  background:linear-gradient(90deg,var(--kp-leaf),var(--kp-gold));
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .3s ease;
+}
+.kpi-popup-stats .perf-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--kp-line-strong);
+  box-shadow:0 16px 34px rgba(18,58,40,.13);
+}
+.kpi-popup-stats .perf-card:hover::before{transform:scaleX(1)}
+.kpi-popup-stats .perf-card span{
+  color:var(--kp-muted);
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+.kpi-popup-stats strong{
+  font-size:30px;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+  letter-spacing:-.03em;
+  color:var(--kp-forest);
+}
+.kpi-popup-stats button.perf-card{cursor:pointer}
+.kpi-popup-search{
+  width:100%;
+  min-height:44px;
+  padding:11px 13px;
+  margin:0 0 12px;
+  border:1px solid var(--kp-line-strong);
+  border-radius:11px;
+  background:#fff;
+  color:var(--kp-ink);
+  font:inherit;
+  font-size:14px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.kpi-popup-search:hover{border-color:#a9c6b4}
+.kpi-popup-search:focus-visible{
+  border-color:#63a17d;
+  box-shadow:0 0 0 4px rgba(99,161,125,.15);
+  outline:none;
+}
+.kpi-popup .perf-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  background:#fff;
+  font-size:13.5px;
+}
+.kpi-popup .perf-table th,
+.kpi-popup .perf-table td{
+  padding:12px 14px;
+  text-align:left;
+  vertical-align:middle;
+  border-bottom:1px solid #edf2ee;
+}
+.kpi-popup .perf-table th{
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:#eff6f1;
+  color:#315d46;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  box-shadow:inset 0 -2px 0 #dbe7df;
+}
+.kpi-popup .perf-table td{color:#2f463b;font-variant-numeric:tabular-nums}
+.kpi-popup .perf-table tbody tr{transition:background .18s ease}
+.kpi-popup .perf-table tbody tr:nth-child(even){background:#fafcfb}
+.kpi-popup .perf-table tbody tr:hover{background:#e3efe6}
+.kpi-popup .perf-table tbody tr:last-child td{border-bottom:0}
+.kpi-popup .perf-scroll{
+  overflow-x:auto;
+  margin-bottom:14px;
+  border:1px solid var(--kp-line);
+  border-radius:14px;
+}
+.kpi-popup .perf-muted{color:var(--kp-muted)}
+.kpi-popup .perf-error{
+  padding:11px 14px;
+  border:1px solid #f1ccc7;
+  border-left:3px solid #c0483a;
+  border-radius:10px;
+  background:#fdf1ef;
+  color:#a5352a;
+  font-weight:600;
+}
+.kpi-popup .perf-alt{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:40px;
+  padding:9px 15px;
+  border:1px solid var(--kp-line-strong);
+  border-radius:11px;
+  background:#fff;
+  color:var(--kp-forest);
+  font:inherit;
+  font-size:13.5px;
+  font-weight:750;
+  cursor:pointer;
+  box-shadow:0 2px 7px rgba(18,58,40,.04);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;
+}
+.kpi-popup .perf-alt:hover:not(:disabled){
+  transform:translateY(-2px);
+  border-color:#86ad95;
+  background:#f5faf6;
+  box-shadow:0 10px 22px rgba(18,58,40,.13);
+}
+.kpi-popup .perf-primary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:40px;
+  padding:9px 16px;
+  border:1px solid transparent;
+  border-radius:11px;
+  background:linear-gradient(135deg,#3f815d,#245c40);
+  color:#fff;
+  font:inherit;
+  font-size:13.5px;
+  font-weight:750;
+  cursor:pointer;
+  box-shadow:0 6px 16px rgba(28,82,58,.18);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.kpi-popup .perf-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 11px 24px rgba(28,82,58,.26)}
+
+@keyframes kp-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes kp-dialog-in{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+
+@media(max-width:600px){
+  .kpi-popup{padding:16px}
+  .kpi-popup-stats{grid-template-columns:1fr}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .kpi-popup-overlay,
+  .kpi-popup,
+  .kpi-popup *,
+  .kpi-popup *::before,
+  .kpi-popup *::after{animation:none!important;transition:none!important}
+}
+
+/* ===== DARK MODE =====
+   Scoped overrides for html[data-theme="dark"]. Appended only; no rule above
+   was changed. Reuses the global --dk-* palette from styles.css. Brand accents
+   (--kp-forest, --kp-forest-deep, --kp-leaf, --kp-gold) are left untouched. */
+html[data-theme="dark"] .kpi-popup-overlay{background:#030806d9}
+html[data-theme="dark"] .kpi-popup{
+  --kp-ink:var(--dk-ink);
+  --kp-muted:var(--dk-muted);
+  --kp-line:var(--dk-line);
+  --kp-line-strong:var(--dk-line-strong);
+  --kp-shadow:var(--dk-shadow);
+  --kp-shadow-sm:var(--dk-shadow-sm);
+  background:#121e16;
+  border-color:#26372c;
+  color:var(--dk-ink);
+}
+html[data-theme="dark"] .kpi-popup::-webkit-scrollbar-thumb{background:#2f4437;border-color:#121e16}
+html[data-theme="dark"] .kpi-popup::-webkit-scrollbar-thumb:hover{background:#4c7a5d}
+html[data-theme="dark"] .kpi-popup-header{border-bottom-color:var(--dk-line)}
+html[data-theme="dark"] .kpi-popup-header h2{color:var(--dk-ink)}
+html[data-theme="dark"] .kpi-popup-header p{color:var(--dk-muted)}
+html[data-theme="dark"] .kpi-popup h3{color:var(--dk-ink)}
+html[data-theme="dark"] .kpi-popup-stats .perf-card{background:linear-gradient(180deg,#111c15,#0f1a13);border-color:var(--dk-line);color:var(--dk-ink);box-shadow:var(--dk-shadow-sm)}
+html[data-theme="dark"] .kpi-popup-stats .perf-card:hover{border-color:var(--dk-line-strong);box-shadow:0 16px 34px #00000073}
+html[data-theme="dark"] .kpi-popup-stats .perf-card span{color:var(--dk-muted)}
+html[data-theme="dark"] .kpi-popup-stats strong{color:#eef5f0}
+html[data-theme="dark"] .kpi-popup-search{background:#0f1a13;border-color:#2c3f34;color:var(--dk-ink)}
+html[data-theme="dark"] .kpi-popup-search:hover{border-color:#3a5344}
+html[data-theme="dark"] .kpi-popup .perf-table{background:var(--dk-surface)}
+html[data-theme="dark"] .kpi-popup .perf-table th,
+html[data-theme="dark"] .kpi-popup .perf-table td{border-bottom-color:#1d2b22}
+html[data-theme="dark"] .kpi-popup .perf-table th{background:linear-gradient(180deg,#18271e,#132018);color:#a7c2b1;box-shadow:inset 0 -2px 0 var(--dk-line)}
+html[data-theme="dark"] .kpi-popup .perf-table td{color:#cfdfd5}
+html[data-theme="dark"] .kpi-popup .perf-table tbody tr:nth-child(even){background:#0f1a13}
+html[data-theme="dark"] .kpi-popup .perf-table tbody tr:hover{background:#16261c}
+html[data-theme="dark"] .kpi-popup .perf-scroll{background:var(--dk-surface);border-color:var(--dk-line)}
+html[data-theme="dark"] .kpi-popup .perf-muted{color:var(--dk-muted)}
+html[data-theme="dark"] .kpi-popup .perf-error{background:#3a1a17;border-color:#4a2a25;border-left-color:#c0504a;color:#e28b7f}
+html[data-theme="dark"] .kpi-popup .perf-alt{background:#152219;border-color:#2f4437;color:#d6e8dc;box-shadow:none}
+html[data-theme="dark"] .kpi-popup .perf-alt:hover:not(:disabled){background:#1b2c21;border-color:#4c7a5d;box-shadow:0 10px 22px #00000059}
+html[data-theme="dark"] .kpi-popup .perf-primary{background:linear-gradient(135deg,#3f8f63,#246342)}
+
+/* ============================================================
+   Overlay positioning — the dialog is now portaled to <body>, so it
+   paints ABOVE the sticky topbar. Start it below the navbar and keep
+   the whole panel reachable/scrollable so the title is never covered.
+   Appended only; no rule above was changed.
+   ============================================================ */
+.kpi-popup-overlay{
+  align-items:flex-start;
+  padding:clamp(84px,11vh,116px) 20px 24px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.kpi-popup{
+  margin:0 auto;
+  max-height:calc(100vh - 148px);
+}
+
+@media(max-width:600px){
+  .kpi-popup-overlay{padding:78px 12px 18px}
+  .kpi-popup{max-height:calc(100vh - 116px)}
+}

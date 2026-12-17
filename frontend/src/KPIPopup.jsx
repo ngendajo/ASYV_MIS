@@ -1,5 +1,6 @@
 import BatchTable from './BatchTable';
 import React, {useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {api} from './api';
 import './KPIPopup.css';
 
@@ -27,7 +28,7 @@ export default function KPIPopup({token,indicator,weekStart,weekEnd,onClose}) {
      const haystack=[p.name,p.category,p.type,...(p.grades||[]).map(g=>g.grade)].join(' ').toLocaleLowerCase();
      return searchWords.every(w=>haystack.includes(w));
    });
-   return <div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+   return createPortal(<div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
      <section className="kpi-popup" role="dialog" aria-modal="true" aria-label="Active LEAP programs">
        <header className="kpi-popup-header"><div><h2>{indicator.label}</h2><p className="perf-muted">Programs with current students enrolled</p></div><button type="button" className="perf-alt" onClick={onClose} aria-label="Close details">✕ Close</button></header>
        <div className="kpi-popup-stats">
@@ -41,13 +42,13 @@ export default function KPIPopup({token,indicator,weekStart,weekEnd,onClose}) {
          {!programs.length&&<tr><td colSpan={5}>No matching programs with current student enrollments.</td></tr>}
        </tbody></BatchTable></div>
      </section>
-   </div>;
+   </div>, document.body);
  } // ASYV_CRC_KPI_POPUP_V1
  if(result?.detail_type==='crc_activities'){
    // ASYV_CRC_GROUPED_DETAILS_V2
    const sections=[['CRC_SUCCESS','Success'],['ALUMNI','Alumni Activities Done'],['PARTNERSHIP','Partnership Updates'],['CRC_CHALLENGE','Challenges & Actions Taken'],['CRC_RECOMMENDATION','Recommendations']];
    const rows=(result.records||[]).filter(x=>matching([x.reference_date,x.week_start,x.week_end,x.section_label,x.description,x.prepared_by],caseQuery));
-   return <div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+   return createPortal(<div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
      <section className="kpi-popup" role="dialog" aria-modal="true" aria-label="CRC activities recorded">
        <header className="kpi-popup-header"><div><h2>{indicator.label}</h2><p className="perf-muted">Reporting period: {weekStart} to {weekEnd}</p></div><button type="button" className="perf-alt" onClick={onClose} aria-label="Close details">✕ Close</button></header>
        <div className="kpi-popup-stats">
@@ -75,10 +76,10 @@ export default function KPIPopup({token,indicator,weekStart,weekEnd,onClose}) {
        })}
        </div>
      </section>
-   </div>;
+   </div>, document.body);
  }
 
- return <div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+ return createPortal(<div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
   <section className="kpi-popup" role="dialog" aria-modal="true" aria-label={`${indicator.label} details`}>
    <header className="kpi-popup-header"><div><h2>{indicator.label}</h2><p className="perf-muted">Reporting period: {weekStart} to {weekEnd}</p></div><button type="button" className="perf-alt" onClick={onClose} aria-label="Close details">✕ Close</button></header>
    {error&&<p className="perf-error" role="alert">{error}</p>}
@@ -131,5 +132,5 @@ export default function KPIPopup({token,indicator,weekStart,weekEnd,onClose}) {
     {!result.total_cases&&<p className="perf-muted">No operational cases were recorded for this indicator in the selected period.</p>}
    </>}
   </section>
- </div>;
+ </div>, document.body);
 }

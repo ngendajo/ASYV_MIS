@@ -151,20 +151,27 @@ function AttendanceDrilldown({token, mode, term, start, end, onClose}) {
  const sum=k=>grades.reduce((n,r)=>n+(Number(r[k])||0),0);
  const rows=(data?.records||[]).filter(r=>(!filter.grade||r.grade===filter.grade)&&(!filter.gender||r.gender===filter.gender)
    &&[r.student,r.registration,r.grade,r.class,r.family,r.reason,r.date,r.gender].some(v=>String(v||'').toLowerCase().includes(search.toLowerCase())));
+ const rosterRows=(data?.roster||[]).filter(r=>(!filter.grade||r.grade===filter.grade)&&(!filter.gender||r.gender===filter.gender));
  const choose=(grade='',gender='')=>{setFilter({grade,gender});setSearch('');};
  const link=(v,grade='',gender='')=><button type="button" onClick={()=>choose(grade,gender)} style={{border:0,background:'none',color:'#245a20',textDecoration:'underline',cursor:'pointer',fontWeight:700}}>{v}</button>;
  const fmt=v=>`${asNumber(v).toFixed(2)}%`;
  const styles={heading:{background:'#357418',color:'white'},absent:{background:'#fff0e4'},present:{background:'#e8f1eb'},total:{background:'#f5e9c5'}};
  const cells=(r,k)=><React.Fragment key={k}><td>{link(r.absent_girls_unique,r.grade,'Girls')}</td><td>{link(r.absent_boys_unique,r.grade,'Boys')}</td><td>{link(r.absent_unique,r.grade)}</td><td>{fmt(r.total?100*r.absent_unique/r.total:0)}</td><td>{r.girls}</td><td>{r.boys}</td><td>{r.total}</td></React.Fragment>;
  return <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(0,0,0,.62)',overflow:'auto',padding:'3vh 2vw'}} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
-  <section role="dialog" aria-modal="true" aria-label="Student attendance report" style={{maxWidth:1300,margin:'auto',padding:20,background:'#fff',borderRadius:12,color:'#191919'}}>
-   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:16}}><h2 style={{color:'#2c6419'}}>1.2. Students Attendance · {mode==='family'?'Parental Wholeness':'Academics (LFHS)'}</h2><button onClick={onClose}>Close ✕</button></div>
+  <section role="dialog" aria-modal="true" aria-label="Student attendance report" className="asyv-attendance-popup" style={{maxWidth:'min(1600px,100%)',margin:'auto',padding:20,background:'#fff',borderRadius:14,color:'#191919'}}>
+   <div className="asyv-ap-headbar"><h2 style={{color:'#2c6419'}}>1.2. Students Attendance · {mode==='family'?'Parental Wholeness':'Academics (LFHS)'}</h2><button type="button" className="asyv-ap-close" onClick={onClose}>Close ✕</button></div>
    <p>{start} to {end} · Click a grade or girls/boys/total number to filter the list of absent students.</p>
    {error&&<p role="alert" style={{color:'#a23b29'}}>{error}</p>}
    {!data&&!error&&<p>Loading attendance report…</p>}
    {data&&<>
-    <div style={{display:'flex',gap:18,flexWrap:'wrap',marginBottom:12}}><strong>Current students: {data.total_students}</strong><strong>Unique absent: {data.unique_absent}</strong><strong>Absence occurrences: {data.absences}</strong><strong>Attendance: {fmt(data.attendance)}</strong></div>
-    <div style={{overflowX:'auto'}}><BatchTable className="perf-table" style={{borderCollapse:'collapse',width:'100%',minWidth:970}}>
+    <div className="asyv-ap-kpis">
+     <div className="asyv-ap-kpi"><span>Current students</span><strong>{data.total_students}</strong></div>
+     <div className="asyv-ap-kpi"><span>Unique absent</span><strong>{data.unique_absent}</strong></div>
+     <div className="asyv-ap-kpi"><span>Absence occurrences</span><strong>{data.absences}</strong></div>
+     <div className="asyv-ap-kpi asyv-ap-kpi-gold"><span>Attendance</span><strong>{fmt(data.attendance)}</strong></div>
+    </div>
+    <h3>Summary by {mode==='family'?'grade / cohort':'level'}</h3>
+    <div className="asyv-ap-tablewrap" style={{overflowX:'auto'}}><BatchTable className="perf-table" batch={Infinity} style={{borderCollapse:'collapse',width:'100%',minWidth:970}}>
     <thead><tr style={styles.heading}><th>Department</th><th>{mode==='family'?'Grade / Cohort':'Level'}</th><th>Number of Girls</th><th>Number of Boys</th><th>Total</th><th>%</th><th>Total Girls</th><th>Total Boys</th><th>Total Number</th></tr></thead>
     <tbody>
      {grades.map(r=><React.Fragment key={r.grade}>
@@ -178,10 +185,16 @@ function AttendanceDrilldown({token, mode, term, start, end, onClose}) {
     <h3>Absent student details</h3>
     {(filter.grade||filter.gender)&&<p>Filter: {filter.grade||'All grades'} · {filter.gender||'All genders'} <button type="button" onClick={()=>choose()}>Clear filter</button></p>}
     <input type="search" aria-label="Search absences" placeholder="Search name, registration, grade, class, family…" style={{width:'100%',padding:10,marginBottom:10}} value={search} onChange={e=>setSearch(e.target.value)}/>
-    <div style={{overflowX:'auto'}}><BatchTable className="perf-table" style={{minWidth:1050,width:'100%'}}><thead><tr style={styles.heading}><th>Date</th><th>Student Name</th><th>Registration</th><th>Gender</th><th>{mode==='family'?'Grade / Cohort':'Level'}</th><th>Class</th><th>Family</th>{mode==='family'?<th>Reason</th>:['P1','P2','P3','P4','P5','P6'].map(p=><th key={p}>{p}</th>)}</tr></thead>
+    <div className="asyv-ap-tablewrap" style={{overflowX:'auto'}}><BatchTable className="perf-table" batch={Infinity} style={{minWidth:1050,width:'100%'}}><thead><tr style={styles.heading}><th>Date</th><th>Student Name</th><th>Registration</th><th>Gender</th><th>{mode==='family'?'Grade / Cohort':'Level'}</th><th>Class</th><th>Family</th>{mode==='family'?<th>Reason</th>:['P1','P2','P3','P4','P5','P6'].map(p=><th key={p}>{p}</th>)}</tr></thead>
      <tbody>{rows.map((r,i)=><tr key={`${r.student_id}-${r.date}-${i}`} style={{background:i%2?'#faf6ee':'#fff'}}><td>{r.date}</td><td>{r.student}</td><td>{r.registration}</td><td>{r.gender}</td><td>{r.grade}</td><td>{r.class}</td><td>{r.family}</td>{mode==='family'?<td>{r.reason}</td>:['P1','P2','P3','P4','P5','P6'].map(p=><td key={p}>{r.periods.includes(p)?'Absent':'—'}</td>)}</tr>)}{!rows.length&&<tr><td colSpan={mode==='family'?8:13}>No matching absences.</td></tr>}</tbody>
     </BatchTable></div>
     <p style={{color:'#666',fontSize:12}}>Summary counts are unique students across the selected period. A student absent on multiple dates appears once in the summary and once per date in the detailed list. Attendance % uses student-days. Academic periods not recorded previously remain blank (—), never invented.</p>
+    <h3>All students · {rosterRows.length}</h3>
+    <p className="asyv-ap-note">Every ongoing student for the selected period, whether present or absent. Use the grade / gender numbers in the summary above to narrow this list, or search inside the table.</p>
+    <div className="asyv-ap-tablewrap" style={{overflowX:'auto'}}><BatchTable className="perf-table" batch={Infinity} style={{minWidth:1000,width:'100%'}}>
+     <thead><tr style={styles.heading}><th>Student Name</th><th>Registration</th><th>Gender</th><th>{mode==='family'?'Grade / Cohort':'Level'}</th><th>Class</th><th>Family</th><th>Absent days</th><th>Absent periods</th><th>Status</th></tr></thead>
+     <tbody>{rosterRows.map((r,i)=><tr key={r.student_id} style={r.status==='Absent'?styles.absent:(i%2?{background:'#faf6ee'}:{background:'#fff'})}><td>{r.student}</td><td>{r.registration}</td><td>{r.gender}</td><td>{r.grade}</td><td>{r.class}</td><td>{r.family}</td><td>{r.absent_days}</td><td>{r.absent_periods.join(', ')||'—'}</td><td>{r.status}</td></tr>)}{!rosterRows.length&&<tr><td colSpan={9}>No students match the current filter.</td></tr>}</tbody>
+    </BatchTable></div>
    </>}
   </section>
  </div>;

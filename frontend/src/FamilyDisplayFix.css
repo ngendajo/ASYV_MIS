@@ -1,7 +1,71 @@
-.admin-scroll{max-height:65vh;overflow:auto;overscroll-behavior:contain}
+/* ==========================================================================
+   Admin table display fixes — visual polish (presentation only)
+   Only refines the existing selectors; .admin-table-box still owns the frame,
+   so nothing structural is added here.
+   ========================================================================== */
+.admin-scroll{
+  --fd-line:#e2eae3;
+  --fd-line-strong:#c3d8cb;
+  --fd-ink:#1f342c;
+  --fd-muted:#6d8075;
+  --fd-forest:#245642;
+  max-height:65vh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  font-variant-numeric:tabular-nums;
+}
 .admin-scroll table{min-width:720px}
-.admin-scroll thead th{position:sticky;top:0;z-index:2;background:#eff5f1}
-.admin-load-status{text-align:center;padding:16px;color:#557567}
-.admin-search{box-sizing:border-box;width:100%;max-width:680px;margin:12px 0;padding:12px 14px;border:1px solid #cbdcd1;border-radius:10px;background:white}
-.admin-search:focus{outline:2px solid #498060}
-.admin-scroll td{white-space:normal;min-width:110px}
+.admin-scroll thead th{
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:#eff6f1;
+  color:#315d46;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  box-shadow:inset 0 -2px 0 var(--fd-line);
+}
+.admin-load-status{text-align:center;padding:16px;color:var(--fd-muted)}
+.admin-search{
+  box-sizing:border-box;
+  width:100%;
+  max-width:680px;
+  margin:12px 0;
+  padding:12px 14px;
+  border:1px solid #cadbd0;
+  border-radius:10px;
+  background:#fff;
+  color:var(--fd-ink);
+  font:inherit;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.admin-search:hover{border-color:#a9c6b4}
+.admin-search:focus{outline:none;border-color:#63a17d;box-shadow:0 0 0 4px rgba(99,161,125,.14)}
+.admin-scroll td{white-space:normal;min-width:110px;color:#2f463b;border-bottom:1px solid #edf2ee}
+.admin-scroll tbody tr{transition:background .18s ease}
+.admin-scroll tbody tr:nth-child(even){background:#fafcfb}
+.admin-scroll tbody tr:hover{background:#e3efe6}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .admin-scroll{
+  --fd-line: var(--dk-line);
+  --fd-line-strong: var(--dk-line-strong);
+  --fd-ink: var(--dk-ink);
+  --fd-muted: var(--dk-muted);
+}
+html[data-theme="dark"] .admin-scroll thead th{
+  background: linear-gradient(180deg, #18271e, #132018);
+  color: #a7c2b1;
+  box-shadow: inset 0 -2px 0 var(--fd-line);
+}
+html[data-theme="dark"] .admin-search{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: var(--fd-ink);
+}
+html[data-theme="dark"] .admin-search:hover{ border-color: #2f4437; }
+html[data-theme="dark"] .admin-scroll td{ color: #cfdfd5; border-bottom-color: #1d2b22; }
+html[data-theme="dark"] .admin-scroll tbody tr:nth-child(even){ background: #0f1a13; }
+html[data-theme="dark"] .admin-scroll tbody tr:hover{ background: #16261c; }

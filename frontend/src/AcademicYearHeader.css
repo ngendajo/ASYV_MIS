@@ -4,3 +4,13 @@
 .asyv-year-picker select { border:1px solid #c9ded1; background:#fff; color:#174d35; border-radius:9px; padding:6px 9px; max-width:215px; font:inherit; }
 .asyv-year-picker select:focus-visible { outline:2px solid #f59d46; outline-offset:2px; }
 @media (max-width:950px) { .asyv-year-person {min-width:0;align-items:flex-start;} .asyv-year-picker {flex-wrap:wrap;} .asyv-year-picker select{max-width:170px;} }
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .asyv-year-person{background:#111c15;color:#eef5f0}
+html[data-theme="dark"] .asyv-person-name{color:#eef5f0}
+html[data-theme="dark"] .asyv-year-picker{color:#c6d7cc}
+html[data-theme="dark"] .asyv-year-picker select{
+  background:#0f1a13;
+  border-color:#26372c;
+  color:#eef5f0;
+}

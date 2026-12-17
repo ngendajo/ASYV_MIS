@@ -1,9 +1,128 @@
-.asyv-batch-table {width:100%;min-width:0;}
-.asyv-batch-toolbar {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 10px;}
-.asyv-batch-toolbar input {width:min(100%,380px);min-height:38px;border:1px solid #cbd5cf;border-radius:7px;padding:7px 11px;background:#fff;color:inherit;}
-.asyv-batch-toolbar span {font-size:12px;color:#647067;}
-.asyv-batch-scroll {max-height:560px;overflow:auto;overscroll-behavior:contain;}
-.asyv-batch-scroll table {width:100%;}
-.asyv-batch-scroll thead {position:sticky;top:0;z-index:2;background:#edf4ef;}
-.asyv-batch-more {padding:12px;text-align:center;}
-.asyv-batch-more button {border:1px solid #cbd5cf;background:white;border-radius:6px;padding:8px 16px;cursor:pointer;}
+/* ==========================================================================
+   BatchTable — shared, generic table shell (presentation only)
+   Reused across many dashboards, so every rule here stays generic and safe:
+   no selector depends on a specific page, all legacy hooks are preserved.
+   ========================================================================== */
+.asyv-batch-table {
+  --bt-line: #dbe7df;
+  --bt-head: #eff6f1;
+  --bt-head-ink: #315d46;
+  --bt-zebra: #fafcfb;
+  --bt-hover: #e3efe6;
+  --bt-border: #cbd5cf;
+  width: 100%;
+  min-width: 0;
+  animation: asyv-batch-in .35s ease both;
+}
+.asyv-batch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0 10px;
+}
+.asyv-batch-toolbar input {
+  width: min(100%, 380px);
+  min-height: 40px;
+  border: 1px solid var(--bt-border);
+  border-radius: 9px;
+  padding: 8px 12px;
+  background: #fff;
+  color: inherit;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.asyv-batch-toolbar input:hover { border-color: #a9c6b4; }
+.asyv-batch-toolbar input:focus-visible {
+  border-color: #63a17d;
+  box-shadow: 0 0 0 4px rgba(99, 161, 125, .14);
+  outline: none;
+}
+.asyv-batch-toolbar span {
+  font-size: 12px;
+  color: #647067;
+}
+.asyv-batch-scroll {
+  max-height: 560px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.asyv-batch-scroll table { width: 100%; }
+.asyv-batch-scroll thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bt-head);
+}
+.asyv-batch-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bt-head);
+  color: var(--bt-head-ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 -2px 0 var(--bt-line);
+}
+.asyv-batch-scroll tbody tr { transition: background .18s ease; }
+.asyv-batch-scroll tbody tr:nth-child(even) { background: var(--bt-zebra); }
+.asyv-batch-scroll tbody tr:hover { background: var(--bt-hover); }
+.asyv-batch-more {
+  padding: 12px;
+  text-align: center;
+}
+.asyv-batch-more button {
+  border: 1px solid var(--bt-border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+}
+.asyv-batch-more button:hover {
+  transform: translateY(-2px);
+  border-color: #86ad95;
+  background: #f5faf6;
+  box-shadow: 0 10px 22px rgba(18, 58, 40, .12);
+}
+
+@keyframes asyv-batch-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asyv-batch-table { animation: none !important; }
+  .asyv-batch-scroll tbody tr { transition: none !important; }
+  .asyv-batch-more button { transition: none !important; }
+  .asyv-batch-more button:hover { transform: none; }
+}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .asyv-batch-table{
+  --bt-line:var(--dk-line);
+  --bt-head:linear-gradient(180deg,#18271e,#132018);
+  --bt-head-ink:#a7c2b1;
+  --bt-zebra:#0f1a13;
+  --bt-hover:#16261c;
+  --bt-border:var(--dk-line-strong);
+}
+html[data-theme="dark"] .asyv-batch-toolbar input{
+  background:var(--dk-surface-2);
+  border-color:var(--dk-line-strong);
+  color:var(--dk-ink);
+}
+html[data-theme="dark"] .asyv-batch-toolbar input:hover{border-color:#4a6b57}
+html[data-theme="dark"] .asyv-batch-toolbar input:focus-visible{border-color:#6fc296;box-shadow:0 0 0 4px rgba(111,194,150,.18)}
+html[data-theme="dark"] .asyv-batch-toolbar span{color:var(--dk-muted)}
+html[data-theme="dark"] .asyv-batch-scroll thead,
+html[data-theme="dark"] .asyv-batch-scroll thead th{background:linear-gradient(180deg,#18271e,#132018)}
+html[data-theme="dark"] .asyv-batch-scroll td{color:#cfdfd5;border-bottom:1px solid #1d2b22}
+html[data-theme="dark"] .asyv-batch-more button{
+  background:var(--dk-surface-2);
+  border-color:var(--dk-line-strong);
+  color:var(--dk-ink);
+}
+html[data-theme="dark"] .asyv-batch-more button:hover{background:var(--dk-elevated);border-color:#4a6b57}

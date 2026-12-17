@@ -1,23 +1,440 @@
-/* Scoped ASYV MIS home design inspired by the old learning-community landing page. */
-.asyv-welcome{--wgreen:#245642;--wdeep:#153f33;--wam: #f4a045;min-height:100vh;background:#f5f8f4;color:#203c32;font-family:inherit}
+/* ============================================================
+   ASYV MIS — Public landing page + in-app dashboard home
+   Editorial design: Playfair Display · Cormorant Garamond · Jost
+   Deep forest green, warm gold and cream — matching the reference.
+   ============================================================ */
+.asyv-welcome{
+  --display:'Playfair Display',Georgia,'Times New Roman',serif;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Jost','Plus Jakarta Sans',system-ui,sans-serif;
+  /* editorial palette */
+  --ink:#14261d;
+  --forest:#16281f;
+  --forest-2:#1c3226;
+  --forest-deep:#0c1a13;
+  --gold:#c6a552;
+  --gold-2:#d9bd72;
+  --cream:#f4f0e6;
+  --paper:#fbf9f4;
+  --ivory:#f8f4e9;
+  --line:#e4dcc9;
+  --line-d:rgba(255,255,255,.15);
+  --muted:#5a6b5f;
+  /* legacy vars kept for the in-app dashboard home */
+  --wgreen:#245642;--wdeep:#123529;--wleaf:#2f6b4c;--wam:#e8963a;--wline:#e2eae3;--wink:#1f342c;--wmuted:#6d8075;
+  min-height:100vh;
+  font-family:var(--serif);
+  color:var(--ink);
+  background:var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
 .asyv-welcome *,.asyv-dashboard-home *{box-sizing:border-box}
-.asyv-welcome-header{max-width:1400px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,5vw,70px)}
-.asyv-welcome-brand{display:flex;align-items:center;gap:13px}.asyv-welcome-brand img{width:61px;height:61px;object-fit:contain}.asyv-welcome-brand div{display:flex;flex-direction:column;gap:3px}.asyv-welcome-brand strong{font-size:24px;color:var(--wdeep)}.asyv-welcome-brand span{font-size:12px;color:#647d70}
-.asyv-welcome-signin,.asyv-welcome-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:none;background:var(--wgreen);color:white;border-radius:12px;padding:14px 23px;font-weight:750;cursor:pointer;box-shadow:0 10px 25px #24564220}.asyv-welcome-signin:hover,.asyv-welcome-primary:hover{background:#174a36}
-.asyv-welcome-hero{max-width:1290px;margin:12px auto 42px;padding:64px clamp(22px,5vw,76px);display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:center;min-height:430px;border-radius:28px;background:linear-gradient(120deg,#eaf2e9 0%,#f9f9f1 65%,#fbe9d3 100%);border:1px solid #dbe8db}
-.asyv-welcome-eyebrow{display:flex;align-items:center;gap:8px;color:#ae722c;font-size:12px;letter-spacing:2px;font-weight:800}.asyv-welcome-copy h1{font-size:clamp(34px,4.4vw,65px);line-height:1.09;letter-spacing:-2px;color:#193f32;max-width:760px;margin:19px 0}.asyv-welcome-copy h1 em{font-style:normal;color:#bd7b2d}.asyv-welcome-copy>p:not(.asyv-welcome-eyebrow){font-size:17px;line-height:1.75;color:#52695e;max-width:630px}.asyv-welcome-buttons{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}.asyv-welcome-secondary{color:var(--wdeep);font-weight:700;text-decoration:none;border-bottom:1px solid #9ebca8;padding:8px 0}
-.asyv-welcome-hero-art{display:flex;flex-direction:column;align-items:center;gap:20px}.asyv-welcome-logo-halo{width:min(270px,80%);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#ffffffb3;border:18px solid #dceade;box-shadow:0 20px 65px #1a513021}.asyv-welcome-logo-halo img{width:76%;height:76%;object-fit:contain}.asyv-welcome-art-caption{display:flex;align-items:center;gap:8px;padding:11px 17px;border-radius:40px;background:white;box-shadow:0 8px 25px #1a513018;color:#355746;font-size:13px;font-weight:700}
-.asyv-welcome-values{max-width:1290px;margin:auto;padding:22px 20px 76px}.asyv-welcome-sectionhead{text-align:center;max-width:760px;margin:0 auto 34px}.asyv-welcome-sectionhead>p{letter-spacing:2px;color:#b77a3a;font-weight:800;font-size:12px}.asyv-welcome-sectionhead h2{font-size:clamp(29px,3vw,41px);margin:8px 0;color:#1d513d}.asyv-welcome-sectionhead>span{font-size:15px;color:#668073;line-height:1.65}.asyv-welcome-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}.asyv-welcome-value{background:white;padding:24px;border:1px solid #dce8dc;border-radius:18px;box-shadow:0 8px 25px #153f3309}.asyv-welcome-num{color:#cf995a;font-weight:800;font-size:12px}.asyv-welcome-value h3{font-size:18px;color:#235541;margin:15px 0 7px}.asyv-welcome-value p{line-height:1.65;color:#6c8277;font-size:14px;margin:0}.asyv-welcome-footer{text-align:center;padding:22px;color:#688173;border-top:1px solid #dbe6dc;font-size:13px}
-.asyv-welcome-overlay{position:fixed;inset:0;background:#102a20b8;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.asyv-welcome-modal{position:relative;width:min(100%,540px);max-height:96vh;overflow-y:auto;border-radius:23px;box-shadow:0 25px 85px #0005;background:white}.asyv-welcome-close{position:absolute;right:14px;top:12px;z-index:4;cursor:pointer;border:0;border-radius:100%;width:34px;height:34px;background:#edf3ef;color:#254a39;display:grid;place-items:center}.asyv-welcome-modal .auth-bg{min-height:unset;height:auto;padding:0;background:transparent}.asyv-welcome-modal .auth-card{width:100%;max-width:none;margin:0;border:0;box-shadow:none;border-radius:22px;padding:31px 36px 29px}.asyv-welcome-modal .auth-card .brand-logo{width:70px!important;height:70px!important}.asyv-welcome-modal .auth-card h1{font-size:29px;margin:8px 0}.asyv-welcome-modal .auth-card .subheading{font-size:13px;margin-bottom:14px}.asyv-welcome-modal .auth-foot{margin-top:14px}
-.asyv-dashboard-home{color:#243f34;max-width:1280px;margin:0 auto}.asyv-dash-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;background:linear-gradient(115deg,#eaf3e9,#fff5e9);border:1px solid #dce8de;border-radius:19px;padding:32px 38px}.asyv-dash-hero h1{font-size:clamp(26px,3vw,37px);margin:6px 0 10px;color:#1f543f}.asyv-dash-hero p:not(.asyv-welcome-eyebrow){color:#607467;line-height:1.6;margin:0}.asyv-dash-hero-symbol{width:100px;height:100px;min-width:100px;display:grid;place-items:center;border-radius:50%;background:#ffffffb8}.asyv-dash-hero-symbol img{width:85px;height:85px;object-fit:contain}.asyv-dash-title{margin:27px 0 17px}.asyv-dash-title h2{margin:0 0 5px;color:#1e523e}.asyv-dash-title p{margin:0;color:#728579;font-size:14px}.asyv-dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.asyv-dash-card{text-align:left;display:flex;flex-direction:column;align-items:flex-start;min-height:200px;padding:21px;border:1px solid #dce6df;background:white;border-radius:16px;cursor:pointer;color:#284b39;gap:12px;transition:transform .15s,box-shadow .15s}.asyv-dash-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px #153f3318}.asyv-dash-card-icon{background:#e8f2e9;color:#317253;padding:12px;border-radius:13px}.asyv-dash-card strong{font-size:18px}.asyv-dash-card>span:not(.asyv-dash-card-icon):not(.asyv-dash-go){font-size:13px;color:#6c8073;line-height:1.55}.asyv-dash-go{margin-top:auto;display:inline-flex;gap:8px;align-items:center;color:#aa7137;font-size:13px;font-weight:800}.asyv-dash-values{margin-top:25px;display:flex;align-items:center;gap:12px;border:1px solid #e5e7d8;border-radius:13px;background:#fffaf0;padding:16px 20px;color:#6e6b4e}.asyv-dash-values p{margin:0;font-size:14px}
-@media(max-width:950px){.asyv-welcome-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.asyv-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.asyv-welcome-hero{grid-template-columns:1fr;padding:36px 25px}.asyv-welcome-hero-art{display:none}.asyv-welcome-header{padding:12px 18px}.asyv-welcome-brand img{width:45px;height:45px}.asyv-welcome-brand strong{font-size:19px}.asyv-welcome-brand span{font-size:10px}.asyv-welcome-signin{padding:11px;font-size:12px}.asyv-welcome-grid,.asyv-dash-grid{grid-template-columns:1fr}.asyv-welcome-copy h1{letter-spacing:-1px}.asyv-welcome-modal .auth-card{padding:28px 17px}.asyv-dash-hero{padding:25px 20px}.asyv-dash-hero-symbol{display:none}}
+.asyv-welcome img{display:block}
+.asyv-welcome h1,.asyv-welcome h2,.asyv-welcome h3,.asyv-dashboard-home h1,.asyv-dashboard-home h2{font-family:var(--display);font-weight:500;letter-spacing:-.01em;line-height:1.1}
 
-/* Center the public landing-page hero after removing the decorative illustration. */
-.asyv-welcome-hero{display:flex;justify-content:center;align-items:center;text-align:center;min-height:390px;padding:clamp(42px,7vw,85px) clamp(20px,5vw,76px)}
-.asyv-welcome-copy{width:100%;max-width:850px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
-.asyv-welcome-copy h1{max-width:850px;margin:18px auto}
-.asyv-welcome-copy>p:not(.asyv-welcome-eyebrow){margin:0 auto;max-width:700px}
-.asyv-welcome-eyebrow{justify-content:center;text-align:center}
-.asyv-welcome-buttons{justify-content:center}
-@media(max-width:700px){.asyv-welcome-hero{min-height:330px;padding:42px 22px}.asyv-welcome-buttons{gap:12px}}
+/* ---------- Header (overlays hero, solid on scroll) ---------- */
+.asyv-welcome-header{
+  position:absolute;top:0;left:0;right:0;z-index:40;
+  display:flex;align-items:center;gap:26px;
+  padding:22px clamp(20px,4.5vw,76px);
+  background:transparent;border-bottom:1px solid rgba(255,255,255,.14);
+  transition:background .4s ease,padding .4s ease,border-color .4s ease,box-shadow .4s ease;
+}
+.asyv-welcome-header.is-scrolled{
+  position:fixed;background:rgba(12,26,19,.94);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  padding-top:14px;padding-bottom:14px;border-color:rgba(255,255,255,.1);
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+}
+.asyv-welcome-brand{display:flex;align-items:center;gap:14px;flex:none;text-decoration:none;color:inherit}
+.asyv-welcome-brand img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 5px 14px rgba(0,0,0,.45))}
+.asyv-welcome-brandtext{display:flex;flex-direction:column;gap:2px}
+.asyv-welcome-brandtext strong{font-family:var(--display);font-size:23px;font-weight:600;color:var(--ivory);letter-spacing:.02em;line-height:1}
+.asyv-welcome-brandtext span{font-family:var(--sans);font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;color:#c9b98a}
+.asyv-welcome-nav{display:flex;align-items:center;gap:clamp(16px,2.6vw,40px);margin:0 auto}
+.asyv-welcome-nav a{position:relative;padding:6px 0;font-family:var(--sans);font-size:11.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#e6e0d0;text-decoration:none;transition:color .22s ease}
+.asyv-welcome-nav a::after{position:absolute;left:0;right:0;bottom:-3px;height:1px;content:"";transform:scaleX(0);transform-origin:left;background:var(--gold);transition:transform .3s ease}
+.asyv-welcome-nav a:hover{color:#fff}
+.asyv-welcome-nav a:hover::after{transform:scaleX(1)}
+.asyv-welcome-signin{
+  display:inline-flex;align-items:center;gap:10px;flex:none;
+  border:1px solid rgba(255,255,255,.45);background:transparent;border-radius:0;
+  padding:15px 28px;font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--ivory);
+  cursor:pointer;transition:background .28s ease,color .28s ease,border-color .28s ease;
+}
+.asyv-welcome-signin:hover{background:var(--gold);border-color:var(--gold);color:#17271e}
+
+/* ---------- Main ---------- */
+.asyv-welcome main{width:100%;max-width:none;margin:0;padding:0}
+
+/* ---------- Hero ---------- */
+.asyv-welcome-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;place-items:center;text-align:center;
+  min-height:100vh;
+  padding:clamp(150px,17vh,210px) clamp(24px,6vw,120px) clamp(120px,15vh,170px);
+  background:#dfe9df;
+}
+/* animated (slow Ken-Burns) hero imagery layer */
+.asyv-welcome-hero::after{
+  position:absolute;inset:-5%;z-index:-1;content:"";
+  background:url("./image/graduation.jpg") center/cover no-repeat;
+  animation:asyv-hero-zoom 30s ease-in-out infinite alternate,asyv-fade-in 1.6s ease both;
+}
+.asyv-welcome-hero::before{
+  position:absolute;inset:0;z-index:1;content:"";pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(11,31,21,.48),rgba(11,31,21,.13) 42%,rgba(11,31,21,.58)),
+    radial-gradient(circle at 50% 45%,rgba(255,246,222,.08),rgba(11,31,21,.12) 72%);
+}
+.asyv-welcome-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover}
+.asyv-welcome-video.is-unavailable{display:none}
+.asyv-welcome-hero-inner{position:relative;z-index:3;display:grid;justify-items:center;max-width:1040px;width:100%}
+
+/* eyebrow + rules */
+.asyv-welcome-eyebrow{
+  display:inline-flex;align-items:center;gap:18px;margin:0 0 28px;
+  color:var(--gold-2);font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.38em;text-transform:uppercase;
+}
+.asyv-welcome-rule{display:block;width:clamp(28px,7vw,78px);height:1px;background:linear-gradient(90deg,transparent,var(--gold));transform-origin:right;animation:asyv-hero-line 1s .5s both}
+.asyv-welcome-rule-right{background:linear-gradient(90deg,var(--gold),transparent);transform-origin:left}
+.asyv-welcome-eyebrow-left{display:block;margin:0 0 18px}
+.asyv-welcome-eyebrow-center{display:inline-flex;margin:0}
+
+.asyv-welcome-hero h1{
+  font-family:var(--display);font-weight:500;
+  font-size:clamp(42px,8.8vw,132px);line-height:.98;letter-spacing:-.01em;
+  color:#fcf9f1;margin:0;text-wrap:balance;
+  text-shadow:0 8px 55px rgba(5,14,10,.7);
+  animation:asyv-rise-in 1.1s .12s both;
+}
+.asyv-welcome-lede{
+  font-family:var(--serif);font-style:italic;font-weight:500;
+  font-size:clamp(20px,2.6vw,36px);line-height:1.38;color:#ece4d3;
+  margin:26px 0 0;max-width:46ch;text-shadow:0 3px 26px rgba(5,14,10,.6);
+  animation:asyv-rise-in 1.1s .3s both;
+}
+.asyv-welcome-buttons{display:flex;align-items:center;justify-content:center;gap:30px;flex-wrap:wrap;margin-top:46px;animation:asyv-rise-in 1.1s .48s both}
+.asyv-welcome-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  border:1px solid var(--gold-2);background:transparent;border-radius:0;
+  padding:19px 44px;font-family:var(--sans);font-size:11.5px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--ivory);
+  cursor:pointer;transition:background .3s ease,color .3s ease,border-color .3s ease,transform .3s ease,box-shadow .3s ease;
+}
+.asyv-welcome-primary:hover{background:var(--gold);border-color:var(--gold);color:#17271e;transform:translateY(-2px);box-shadow:0 16px 40px rgba(198,165,82,.32)}
+.asyv-welcome-primary-lg{padding:22px 52px}
+.asyv-welcome-secondary{
+  display:inline-flex;align-items:center;gap:8px;color:#e9e2d2;
+  font-family:var(--sans);font-size:11.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;
+  text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:5px;
+  transition:color .22s ease,border-color .22s ease;
+}
+.asyv-welcome-secondary:hover{color:var(--gold-2);border-color:var(--gold-2)}
+
+/* scroll cue */
+.asyv-welcome-scroll{position:absolute;left:50%;bottom:30px;z-index:3;transform:translateX(-50%);display:grid;justify-items:center;gap:14px;color:#cbc4b1;font-family:var(--sans);font-size:10px;letter-spacing:.42em;text-transform:uppercase;text-decoration:none;animation:asyv-fade-in 1.4s .8s both}
+.asyv-welcome-scroll i{position:relative;display:block;width:1px;height:66px;background:linear-gradient(180deg,rgba(198,165,82,.5),rgba(198,165,82,0));overflow:hidden}
+.asyv-welcome-scroll i::after{position:absolute;top:-24px;left:0;width:1px;height:24px;content:"";background:var(--gold-2);animation:asyv-scroll-dot 2.2s cubic-bezier(.5,0,.5,1) infinite}
+.asyv-welcome-scroll:hover{color:var(--gold-2)}
+
+/* ---------- At a glance ---------- */
+.asyv-welcome-glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border-bottom:1px solid var(--line)}
+.asyv-welcome-glance-item{padding:clamp(40px,4.4vw,66px) clamp(18px,3vw,40px);text-align:center;border-right:1px solid var(--line)}
+.asyv-welcome-glance-item:last-child{border-right:0}
+.asyv-welcome-glance-item strong{display:block;font-family:var(--display);font-weight:500;font-size:clamp(30px,3.4vw,54px);color:var(--ink);letter-spacing:-.01em}
+.asyv-welcome-glance-item span{display:block;margin-top:13px;font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#9a8b69}
+
+/* ---------- About ---------- */
+.asyv-welcome-about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(40px,6vw,110px);align-items:center;padding:clamp(80px,10vw,152px) clamp(24px,7vw,150px);background:var(--paper);scroll-margin-top:80px}
+.asyv-welcome-about-media{position:relative;isolation:isolate}
+.asyv-welcome-about-media img{width:100%;aspect-ratio:4/3.35;object-fit:cover;object-position:center 35%;filter:saturate(.96) contrast(1.04)}
+.asyv-welcome-about-media::after{position:absolute;inset:0;content:"";box-shadow:inset 0 0 0 1px rgba(20,38,29,.1);pointer-events:none}
+.asyv-welcome-about-caption{position:absolute;right:-18px;bottom:-24px;z-index:2;display:flex;flex-direction:column;gap:5px;padding:18px 22px;background:var(--forest);border-left:3px solid var(--gold);box-shadow:0 18px 40px rgba(12,26,19,.22);color:var(--ivory)}
+.asyv-welcome-about-caption span{font-family:var(--sans);font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-2)}
+.asyv-welcome-about-caption strong{font-family:var(--display);font-size:18px;font-weight:500}
+.asyv-welcome-about-copy h2{font-family:var(--display);font-weight:500;font-size:clamp(31px,4.3vw,66px);line-height:1.07;color:var(--ink);margin:0 0 24px;letter-spacing:-.01em;text-wrap:balance}
+.asyv-welcome-lead{font-family:var(--serif);font-size:clamp(18px,1.45vw,22px);line-height:1.75;color:#46584c;margin:0;max-width:60ch}
+.asyv-welcome-about-list{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 34px}
+.asyv-welcome-about-list li{display:flex;align-items:flex-start;gap:14px}
+.asyv-welcome-about-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid var(--line);color:var(--gold)}
+.asyv-welcome-about-list strong{display:block;font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px}
+.asyv-welcome-about-list p{margin:0;font-family:var(--serif);font-size:15.5px;line-height:1.6;color:#5a6b5f}
+.asyv-welcome-ghost{
+  display:inline-flex;align-items:center;gap:12px;margin-top:38px;
+  border:0;background:var(--forest);color:var(--cream);
+  padding:19px 36px;font-family:var(--sans);font-size:11.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;
+  cursor:pointer;transition:background .28s ease,color .28s ease,transform .28s ease,gap .28s ease;
+}
+.asyv-welcome-ghost:hover{background:var(--gold);color:#17271e;transform:translateY(-2px);gap:18px}
+
+/* ---------- Village moments ---------- */
+.asyv-welcome-moments{padding:clamp(80px,10vw,150px) clamp(24px,7vw,150px);background:var(--paper)}
+.asyv-welcome-moment-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:clamp(18px,2.4vw,36px);align-items:stretch}
+.asyv-welcome-moment{position:relative;overflow:hidden;margin:0;min-height:clamp(360px,43vw,620px);background:var(--forest)}
+.asyv-welcome-moment img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .65s ease,filter .65s ease}
+.asyv-welcome-moment-wide img{object-position:center 38%}
+.asyv-welcome-moment::after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,transparent 48%,rgba(8,21,14,.83));pointer-events:none}
+.asyv-welcome-moment:hover img{transform:scale(1.035);filter:saturate(1.08)}
+.asyv-welcome-moment figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:7px;padding:clamp(24px,4vw,48px);color:var(--ivory)}
+.asyv-welcome-moment figcaption span{font-family:var(--sans);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-2)}
+.asyv-welcome-moment figcaption strong{font-family:var(--display);font-size:clamp(21px,2.2vw,32px);font-weight:500}
+
+/* ---------- Section head ---------- */
+.asyv-welcome-sectionhead{display:grid;justify-items:center;text-align:center;max-width:860px;margin:0 auto 56px}
+.asyv-welcome-sectionhead h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,4vw,60px);line-height:1.08;color:var(--ink);margin:22px 0 18px;letter-spacing:-.01em;text-wrap:balance}
+.asyv-welcome-sectionhead>span{font-family:var(--serif);font-size:clamp(16px,1.4vw,20px);line-height:1.72;color:#5a6b5f;max-width:58ch}
+
+/* ---------- Workspaces (dark) ---------- */
+.asyv-welcome-workspaces{background:var(--forest);padding:clamp(80px,10vw,150px) clamp(24px,7vw,150px);scroll-margin-top:80px}
+.asyv-welcome-workspaces .asyv-welcome-sectionhead h2{color:var(--ivory)}
+.asyv-welcome-workspaces .asyv-welcome-sectionhead>span{color:#a9bdb0}
+.asyv-welcome-workspace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-d)}
+.asyv-welcome-workspace{position:relative;display:grid;align-content:start;gap:14px;padding:clamp(30px,3.4vw,48px);border-right:1px solid var(--line-d);background:transparent;transition:background .35s ease,transform .35s ease}
+.asyv-welcome-workspace:last-child{border-right:0}
+.asyv-welcome-workspace:hover{background:rgba(255,255,255,.05);transform:translateY(-5px)}
+.asyv-welcome-workspace-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(255,255,255,.26);color:var(--gold-2);transition:border-color .3s ease,background .3s ease}
+.asyv-welcome-workspace:hover .asyv-welcome-workspace-icon{border-color:var(--gold-2);background:rgba(198,165,82,.12)}
+.asyv-welcome-workspace h3{font-family:var(--display);font-weight:500;font-size:clamp(20px,1.9vw,27px);color:var(--ivory);margin:10px 0 0}
+.asyv-welcome-workspace p{font-family:var(--serif);font-size:16.5px;line-height:1.66;color:#a9bdb0;margin:0;max-width:40ch}
+.asyv-welcome-workspace-number{font-family:var(--display);font-size:13px;letter-spacing:.14em;color:#7f938a;margin-top:8px}
+
+/* ---------- Core values (cream) ---------- */
+.asyv-welcome-values{background:var(--cream);padding:clamp(80px,10vw,150px) clamp(24px,7vw,150px);scroll-margin-top:80px}
+.asyv-welcome-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.asyv-welcome-value{position:relative;padding:clamp(28px,3vw,42px);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;transition:background .35s ease,transform .35s ease,box-shadow .35s ease}
+.asyv-welcome-value:hover{background:#fff;transform:translateY(-5px);box-shadow:0 24px 55px rgba(20,38,29,.14);z-index:1}
+.asyv-welcome-num{font-family:var(--display);font-size:14px;letter-spacing:.16em;color:var(--gold)}
+.asyv-welcome-value h3{font-family:var(--display);font-weight:500;font-size:clamp(19px,1.7vw,24px);color:var(--ink);margin:18px 0 12px}
+.asyv-welcome-value p{font-family:var(--serif);font-size:16px;line-height:1.64;color:#5a6b5f;margin:0}
+
+/* ---------- Call to action (dark) ---------- */
+.asyv-welcome-cta{
+  padding:clamp(70px,8vw,124px) clamp(24px,7vw,150px);
+  background:radial-gradient(ellipse 60% 120% at 92% 10%,rgba(198,165,82,.16),transparent 60%),var(--forest-2);
+}
+.asyv-welcome-cta-inner{display:flex;align-items:center;justify-content:space-between;gap:44px;flex-wrap:wrap;color:var(--ivory)}
+.asyv-welcome-cta-inner h2{font-family:var(--display);font-weight:500;font-size:clamp(28px,3.6vw,54px);line-height:1.1;color:var(--ivory);margin:18px 0 16px;max-width:18ch;text-wrap:balance}
+.asyv-welcome-cta-inner p{font-family:var(--serif);font-size:17.5px;line-height:1.72;color:#a9bdb0;margin:0;max-width:54ch}
+
+/* ---------- Footer ---------- */
+.asyv-welcome-footer{background:var(--forest-deep);color:#b9c9bd}
+.asyv-welcome-footer-main{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,.8fr)) minmax(0,1.1fr);gap:clamp(28px,4vw,64px);padding:clamp(60px,6vw,100px) clamp(24px,7vw,150px) clamp(44px,4vw,60px)}
+.asyv-welcome-footer-logo{display:flex;align-items:center;gap:13px;margin-bottom:22px}
+.asyv-welcome-footer-logo img{width:52px;height:52px;object-fit:contain}
+.asyv-welcome-footer-logo strong{display:block;font-family:var(--display);font-weight:600;font-size:22px;color:#fff;letter-spacing:.02em;line-height:1}
+.asyv-welcome-footer-logo span{display:block;margin-top:4px;font-family:var(--sans);font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:#8fa89a}
+.asyv-welcome-footer-brand p{margin:0 0 22px;font-family:var(--serif);font-size:16.5px;line-height:1.72;color:#a9c0b2;max-width:44ch}
+.asyv-welcome-footer-chips{display:flex;flex-wrap:wrap;gap:10px}
+.asyv-welcome-footer-chips span{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(198,165,82,.4);padding:7px 14px;font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#d9cba6}
+.asyv-welcome-footer-col h3{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:0 0 22px}
+.asyv-welcome-footer-col a{display:block;font-family:var(--serif);font-size:17px;color:#c3d5c9;text-decoration:none;padding:7px 0;transition:color .22s ease,padding-left .22s ease}
+.asyv-welcome-footer-col a:hover{color:#fff;padding-left:7px}
+.asyv-welcome-footer-signin{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--gold-2);background:transparent;border-radius:0;padding:15px 24px;font:inherit;font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--ivory);cursor:pointer;transition:background .26s ease,color .26s ease,border-color .26s ease}
+.asyv-welcome-footer-signin:hover{background:var(--gold);border-color:var(--gold);color:#17271e}
+.asyv-welcome-footer-note{margin:20px 0 18px;font-family:var(--serif);font-size:15.5px;line-height:1.62;color:#8fa89a;max-width:32ch}
+.asyv-welcome-footer-place{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;color:#bcd6c6}
+.asyv-welcome-footer-place svg{color:var(--gold)}
+.asyv-welcome-footer-bottom{border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:24px clamp(24px,7vw,150px);font-family:var(--sans);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7f9488}
+.asyv-welcome-footer-values{color:var(--gold)}
+
+/* ---------- Login modal ---------- */
+.asyv-welcome-overlay{position:fixed;inset:0;background:rgba(9,20,15,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.asyv-welcome-modal{position:relative;width:min(100%,520px);max-height:96vh;overflow-y:auto;border:1px solid var(--line);border-radius:4px;box-shadow:0 40px 110px rgba(5,14,10,.7);background:#fff;animation:asyv-modal-in .3s ease-out both}
+.asyv-welcome-close{position:absolute;right:16px;top:14px;z-index:4;cursor:pointer;border:0;border-radius:0;width:38px;height:38px;background:rgba(20,38,29,.06);color:var(--ink);display:grid;place-items:center;transition:transform .25s ease,background .25s ease}
+.asyv-welcome-close:hover{transform:rotate(90deg);background:rgba(20,38,29,.12)}
+.asyv-welcome-modal .auth-bg{min-height:unset;height:auto;padding:0;background:transparent}
+.asyv-welcome-modal .auth-card{position:relative;overflow:hidden;width:100%;max-width:none;margin:0;border:0;box-shadow:none;border-radius:0;padding:44px clamp(24px,5vw,46px) 38px;background:radial-gradient(ellipse at 50% -18%,#eef3ea 0,transparent 48%),#fff}
+.asyv-welcome-modal .auth-card::before{position:absolute;top:0;right:0;left:0;height:3px;content:"";background:linear-gradient(90deg,var(--forest),var(--gold),var(--forest))}
+.asyv-welcome-modal .auth-card .brand-logo{width:72px!important;height:72px!important}
+.asyv-welcome-modal .auth-card h1{font-family:var(--display);font-weight:500;font-size:38px;margin:12px 0;color:var(--ink);letter-spacing:-.01em}
+.asyv-welcome-modal .auth-card .subheading{font-family:var(--serif);font-size:18px;line-height:1.55;margin-bottom:18px;max-width:360px;margin-right:auto;margin-left:auto;color:#65786b}
+.asyv-welcome-modal .auth-form{gap:18px}
+.asyv-welcome-modal .auth-form .field{font-size:14px}
+.asyv-welcome-modal .auth-form .field input{min-height:50px;font-size:16px}
+.asyv-welcome-modal .auth-form .button.primary{min-height:54px;border-radius:2px;background:var(--forest);font-family:var(--sans);letter-spacing:.16em;text-transform:uppercase;font-size:14px}
+.asyv-welcome-modal .auth-foot{margin-top:18px;color:#728579;font-family:var(--serif);font-size:17px}
+
+/* ---------- In-app dashboard home ---------- */
+.asyv-dashboard-home{max-width:1380px;margin:0 auto;color:#243f34;font-family:var(--sans)}
+.asyv-dash-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px;border:1px solid #c9dacd;border-radius:22px;padding:34px 40px;background:radial-gradient(circle at 88% 12%,rgba(242,191,112,.22),transparent 28%),linear-gradient(135deg,#fffaf0,#f1f7f2 68%,#e5efe7);box-shadow:0 18px 42px rgba(18,53,41,.10)}
+.asyv-dash-hero::after{position:absolute;right:-80px;bottom:-120px;width:280px;height:280px;content:"";border:1px solid rgba(48,113,78,.14);border-radius:50%;box-shadow:0 0 0 38px rgba(48,113,78,.05),0 0 0 76px rgba(48,113,78,.035);pointer-events:none}
+.asyv-dash-hero>*{position:relative;z-index:1}
+.asyv-dash-hero h1{font-size:clamp(27px,3vw,38px);font-weight:600;margin:8px 0 10px;color:#173629}
+.asyv-dash-hero .asyv-welcome-eyebrow{color:#9a672c;letter-spacing:.2em}
+.asyv-dash-hero p:not(.asyv-welcome-eyebrow){color:#52675b;line-height:1.6;margin:0;max-width:620px;font-family:var(--sans)}
+.asyv-dash-hero-symbol{width:118px;height:118px;min-width:118px;display:grid;place-items:center;border-radius:50%;border:1px solid #c8d9cc;background:rgba(255,255,255,.88);box-shadow:0 14px 35px rgba(16,46,36,.14)}
+.asyv-dash-hero-symbol img{width:86px;height:86px;object-fit:contain}
+.asyv-dash-title{margin:30px 0 18px}
+.asyv-dash-title h2{margin:0 0 5px;color:var(--wdeep);font-size:clamp(22px,2.4vw,28px);font-weight:600}
+.asyv-dash-title p{margin:0;color:#728579;font-size:14px}
+.asyv-dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.asyv-dash-card{position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;align-items:flex-start;min-height:220px;padding:22px;border:1px solid #e1e9df;background:#fff;border-radius:19px;cursor:pointer;color:#284b39;gap:12px;box-shadow:0 8px 26px rgba(18,53,41,.04);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.asyv-dash-card::after{position:absolute;top:-35px;right:-35px;width:110px;height:110px;content:"";border-radius:50%;background:#f2f6ee;transition:transform .25s ease}
+.asyv-dash-card:hover{transform:translateY(-5px);border-color:#a9c5ad;box-shadow:0 20px 40px rgba(18,53,41,.11)}
+.asyv-dash-card:hover::after{transform:scale(1.35)}
+.asyv-dash-card>*{position:relative;z-index:1}
+.asyv-dash-card-icon{border:1px solid #dceadd;background:linear-gradient(140deg,#eef5eb,#e2efe5);padding:13px;border-radius:14px;color:#2f704e;transition:transform .2s ease,background .2s ease}
+.asyv-dash-card:hover .asyv-dash-card-icon{transform:rotate(-5deg) scale(1.06)}
+.asyv-dash-card strong{font-family:var(--display);font-size:19px;font-weight:600}
+.asyv-dash-card>span:not(.asyv-dash-card-icon):not(.asyv-dash-go){font-size:13px;color:#6c8073;line-height:1.55}
+.asyv-dash-go{margin-top:auto;display:inline-flex;gap:8px;align-items:center;color:#a66b2b;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:gap .2s ease}
+.asyv-dash-card:hover .asyv-dash-go{gap:12px}
+.asyv-dash-values{margin-top:26px;display:flex;align-items:center;gap:12px;border:1px solid #ebdfc5;border-radius:16px;background:linear-gradient(100deg,#fff8e9,#fbf5e8);padding:17px 21px;color:#6e6b4e}
+.asyv-dash-values p{margin:0;font-size:14px}
+
+/* ---------- Keyframes ---------- */
+@keyframes asyv-rise-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes asyv-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes asyv-modal-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes asyv-hero-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes asyv-scroll-dot{0%{transform:translateY(0)}100%{transform:translateY(92px)}}
+@keyframes asyv-hero-zoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+
+/* ---------- Scroll reveal ---------- */
+.asyv-welcome [data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .95s cubic-bezier(.22,.68,.16,1),transform .95s cubic-bezier(.22,.68,.16,1);transition-delay:var(--d,0ms);will-change:opacity,transform}
+.asyv-welcome [data-reveal].is-visible{opacity:1;transform:none}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1200px){
+  .asyv-welcome-brandtext strong{font-size:20px}
+}
+@media(max-width:1100px){
+  .asyv-welcome-glance{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .asyv-welcome-glance-item:nth-child(2n){border-right:0}
+  .asyv-welcome-glance-item:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .asyv-welcome-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .asyv-welcome-footer-main{grid-template-columns:1fr 1fr;gap:38px}
+}
+@media(max-width:950px){
+  .asyv-welcome-about{grid-template-columns:1fr;gap:46px}
+  .asyv-welcome-moment-grid{grid-template-columns:1fr}
+  .asyv-welcome-moment{min-height:clamp(310px,70vw,520px)}
+  .asyv-welcome-workspace-grid{grid-template-columns:1fr}
+  .asyv-welcome-workspace{border-right:0;border-bottom:1px solid var(--line-d)}
+  .asyv-welcome-workspace:last-child{border-bottom:0}
+  .asyv-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .asyv-welcome-header{gap:12px;padding:14px 18px}
+  .asyv-welcome-nav{display:none}
+  .asyv-welcome-signin{margin-left:auto;padding:12px 18px;font-size:10px}
+  .asyv-welcome-brand img{width:44px;height:44px}
+  .asyv-welcome-brandtext strong{font-size:18px}
+  .asyv-welcome-brandtext span{font-size:8.5px;letter-spacing:.26em}
+  .asyv-welcome-hero{min-height:92vh;padding:150px 22px 120px}
+  .asyv-welcome-hero h1{font-size:clamp(38px,12vw,66px)}
+  .asyv-welcome-lede{font-size:clamp(19px,5.4vw,26px);max-width:30ch}
+  .asyv-welcome-eyebrow{letter-spacing:.26em;font-size:10.5px;gap:12px}
+  .asyv-welcome-buttons{gap:20px;margin-top:36px}
+  .asyv-welcome-primary{padding:17px 32px}
+  .asyv-welcome-glance{grid-template-columns:1fr}
+  .asyv-welcome-glance-item{border-right:0;border-bottom:1px solid var(--line)}
+  .asyv-welcome-glance-item:last-child{border-bottom:0}
+  .asyv-welcome-glance-item:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .asyv-welcome-about{padding:64px 20px}
+  .asyv-welcome-about-caption{right:12px;bottom:-18px}
+  .asyv-welcome-about-list{grid-template-columns:1fr}
+  .asyv-welcome-moments{padding:64px 20px}
+  .asyv-welcome-moment{min-height:280px}
+  .asyv-welcome-sectionhead{margin-bottom:40px}
+  .asyv-welcome-workspaces{padding:64px 20px}
+  .asyv-welcome-values{padding:64px 20px}
+  .asyv-welcome-grid{grid-template-columns:1fr;border-left:0}
+  .asyv-welcome-value{border-left:1px solid var(--line)}
+  .asyv-welcome-cta{padding:56px 20px}
+  .asyv-welcome-cta-inner{gap:28px}
+  .asyv-welcome-footer-main{grid-template-columns:1fr;gap:34px;padding:52px 20px 34px}
+  .asyv-welcome-footer-bottom{flex-direction:column;align-items:flex-start;padding:22px 20px}
+  .asyv-welcome-modal .auth-card{padding:38px 22px 30px}
+  .asyv-dash-hero{padding:26px 22px;border-radius:18px;flex-direction:column;align-items:flex-start}
+  .asyv-dash-hero-symbol{display:none}
+  .asyv-dash-grid{grid-template-columns:1fr;gap:13px}
+}
+@media(max-width:430px){
+  .asyv-welcome-buttons{flex-direction:column;align-items:stretch;width:100%}
+  .asyv-welcome-primary{width:100%}
+  .asyv-welcome-secondary{justify-content:center}
+  .asyv-welcome-scroll{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .asyv-welcome-video{display:none}
+  .asyv-welcome-hero::after{animation:none}
+  .asyv-welcome [data-reveal]{opacity:1;transform:none}
+  .asyv-welcome *,.asyv-dashboard-home *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ============================================================
+   DARK MODE — public landing page + in-app dashboard home
+   The hero / workspaces / CTA / footer are already dark, so only
+   the paper, cream and modal surfaces need to be re-tuned.
+   ============================================================ */
+html[data-theme="dark"] .asyv-welcome{
+  --ink:#e9f1eb;
+  --cream:#101a13;
+  --paper:#0c150f;
+  --ivory:#f4f0e6;
+  --line:#26372c;
+  --muted:#9ab0a3;
+  --wline:#26372c;--wink:#dbe9e0;--wmuted:#9ab0a3;
+  background:var(--paper);
+  color:var(--ink);
+}
+
+/* At a glance */
+html[data-theme="dark"] .asyv-welcome-glance{background:#0c150f;border-bottom-color:#26372c}
+html[data-theme="dark"] .asyv-welcome-glance-item{border-right-color:#26372c}
+html[data-theme="dark"] .asyv-welcome-glance-item strong{color:#eef5f0}
+html[data-theme="dark"] .asyv-welcome-glance-item span{color:#c8a86a}
+
+/* About */
+html[data-theme="dark"] .asyv-welcome-about{background:#0c150f}
+html[data-theme="dark"] .asyv-welcome-about-copy h2,
+html[data-theme="dark"] .asyv-welcome-sectionhead h2,
+html[data-theme="dark"] .asyv-welcome-value h3,
+html[data-theme="dark"] .asyv-welcome-about-list strong{color:#eef5f0}
+html[data-theme="dark"] .asyv-welcome-lead{color:#b9cabd}
+html[data-theme="dark"] .asyv-welcome-about-list p,
+html[data-theme="dark"] .asyv-welcome-sectionhead>span,
+html[data-theme="dark"] .asyv-welcome-value p{color:#9ab0a3}
+html[data-theme="dark"] .asyv-welcome-about-icon{border-color:#2c3f34;color:#dcb86a}
+html[data-theme="dark"] .asyv-welcome-about-media::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+
+/* Moments */
+html[data-theme="dark"] .asyv-welcome-moments{background:#0c150f}
+
+/* Core values section */
+html[data-theme="dark"] .asyv-welcome-values{background:#101a13}
+html[data-theme="dark"] .asyv-welcome-grid{border-color:#26372c}
+html[data-theme="dark"] .asyv-welcome-value{border-color:#26372c}
+html[data-theme="dark"] .asyv-welcome-value:hover{background:#16241b;box-shadow:0 24px 55px rgba(0,0,0,.5)}
+
+/* Login modal */
+html[data-theme="dark"] .asyv-welcome-modal{background:#121e16;border-color:#26372c}
+html[data-theme="dark"] .asyv-welcome-modal .auth-card{background:radial-gradient(ellipse at 50% -18%,#16241b 0,transparent 48%),#121e16}
+html[data-theme="dark"] .asyv-welcome-modal .auth-card h1{color:#eef5f0}
+html[data-theme="dark"] .asyv-welcome-modal .auth-card .subheading{color:#9ab0a3}
+html[data-theme="dark"] .asyv-welcome-modal .auth-foot{color:#8fa89a}
+html[data-theme="dark"] .asyv-welcome-close{background:rgba(255,255,255,.08);color:#e9f1eb}
+html[data-theme="dark"] .asyv-welcome-close:hover{background:rgba(255,255,255,.16)}
+
+/* In-app dashboard home */
+html[data-theme="dark"] .asyv-dashboard-home{color:#dbe9e0}
+html[data-theme="dark"] .asyv-dash-hero{border-color:#26372c;background:radial-gradient(circle at 88% 12%,rgba(242,191,112,.14),transparent 28%),linear-gradient(135deg,#16241b,#111c15 68%,#0f1a13);box-shadow:0 18px 42px rgba(0,0,0,.5)}
+html[data-theme="dark"] .asyv-dash-hero h1{color:#eef5f0}
+html[data-theme="dark"] .asyv-dash-hero p:not(.asyv-welcome-eyebrow){color:#9ab0a3}
+html[data-theme="dark"] .asyv-dash-hero-symbol{border-color:#2c3f34;background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .asyv-dash-title h2{color:#eef5f0}
+html[data-theme="dark"] .asyv-dash-title p{color:#8fa89a}
+html[data-theme="dark"] .asyv-dash-card{border-color:#26372c;background:#121e16;color:#dbe9e0}
+html[data-theme="dark"] .asyv-dash-card::after{background:#16261c}
+html[data-theme="dark"] .asyv-dash-card:hover{border-color:#3f7052;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+html[data-theme="dark"] .asyv-dash-card-icon{border-color:#2c4636;background:linear-gradient(140deg,#1a2c20,#16261c);color:#7fc79b}
+html[data-theme="dark"] .asyv-dash-card>span:not(.asyv-dash-card-icon):not(.asyv-dash-go){color:#9ab0a3}
+html[data-theme="dark"] .asyv-dash-go{color:#dcb86a}
+html[data-theme="dark"] .asyv-dash-values{border-color:#3a3218;background:linear-gradient(100deg,#1e1c10,#191710);color:#d9cba6}
+
+/* Keep the header toggle aligned with the sign-in button on small screens */
+@media(max-width:760px){
+  .asyv-welcome-header .asyv-theme-toggle{margin-left:auto}
+  .asyv-welcome-header .asyv-welcome-signin{margin-left:0}
+}

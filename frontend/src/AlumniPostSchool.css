@@ -1,1 +1,262 @@
-.alumni-panel{padding:16px;max-width:1100px}.alumni-panel h2,.alumni-panel h3{margin:12px 0}.alumni-muted{color:#667085;font-size:.9rem}.alumni-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.alumni-actions button,.alumni-history-item button{border:1px solid #498060;border-radius:7px;padding:9px 14px;background:#fff;color:#276044;cursor:pointer}.alumni-editor{border:1px solid #dae4dd;border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin:16px 0}.alumni-editor h3,.alumni-editor .alumni-actions{grid-column:1/-1}.alumni-field,.alumni-ref{display:flex;flex-direction:column;gap:6px;position:relative}.alumni-field input,.alumni-ref input,.alumni-field select{border:1px solid #bcc9c0;border-radius:7px;padding:10px;min-height:40px;width:100%;box-sizing:border-box}.alumni-dropdown{position:relative;border:1px solid #b5c6bc;border-radius:7px;max-height:205px;overflow-y:auto;background:white;z-index:4}.alumni-dropdown button{display:block;text-align:left;width:100%;border:0;background:white;padding:9px;cursor:pointer}.alumni-dropdown button:hover{background:#eef7f0}.alumni-create{padding:10px;background:#f6faf7;border:1px solid #dae4dd;border-radius:8px}.alumni-create button,.alumni-mini{margin:5px}.alumni-error{color:#a11b1b}.alumni-history-item{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #eee;padding:10px}.alumni-history-item span{flex:1}
+/* ==========================================================================
+   Alumni — Further Education & Employment — visual polish (presentation only)
+   Class names preserved so AlumniPostSchool.jsx and CRCAlumniEditor.jsx keep
+   working, while the surrounding profile keeps loading.
+   ========================================================================== */
+.alumni-panel{
+  --ap-forest:#245642;
+  --ap-forest-deep:#123529;
+  --ap-leaf:#3d7a58;
+  --ap-gold:#e8963a;
+  --ap-ink:#1f342c;
+  --ap-muted:#6d8075;
+  --ap-line:#e2eae3;
+  --ap-line-strong:#c3d8cb;
+  --ap-soft:#edf6ef;
+  --ap-shadow:0 12px 32px rgba(18,58,40,.08);
+  --ap-shadow-lg:0 22px 52px rgba(18,58,40,.14);
+
+  padding:18px;
+  max-width:1100px;
+  color:var(--ap-ink);
+  font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  line-height:1.55;
+  animation:ap-fade .5s ease both;
+}
+@keyframes ap-fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ap-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.alumni-panel h2,
+.alumni-panel h3{color:var(--ap-forest-deep);letter-spacing:-.02em;margin:14px 0}
+.alumni-panel h2{font-size:clamp(20px,2.6vw,26px);font-family:var(--font-display,'Sora'),'Plus Jakarta Sans',sans-serif}
+.alumni-panel h3{position:relative;font-size:17px;padding-left:13px}
+.alumni-panel h3::before{
+  position:absolute;
+  left:0;
+  top:3px;
+  bottom:3px;
+  width:4px;
+  content:"";
+  border-radius:4px;
+  background:linear-gradient(180deg,var(--ap-leaf),var(--ap-gold));
+}
+.alumni-muted{color:var(--ap-muted);font-size:.9rem}
+
+/* ---------- Buttons ---------- */
+.alumni-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.alumni-actions button,
+.alumni-history-item button{
+  border:1px solid var(--ap-line-strong);
+  border-radius:11px;
+  padding:10px 16px;
+  background:#fff;
+  color:#295843;
+  cursor:pointer;
+  font:inherit;
+  font-size:13.5px;
+  font-weight:750;
+  box-shadow:0 2px 8px rgba(18,58,40,.05);
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease,color .16s ease;
+}
+.alumni-actions button:hover:not(:disabled),
+.alumni-history-item button:hover:not(:disabled){transform:translateY(-2px);border-color:#86ad95;background:#f5faf6;box-shadow:0 10px 22px rgba(18,58,40,.13)}
+.alumni-actions button:disabled,
+.alumni-history-item button:disabled{opacity:.55;cursor:not-allowed}
+.alumni-actions button[type="submit"]{
+  border-color:transparent;
+  background:linear-gradient(135deg,#3f815d,#245c40);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(28,82,58,.18);
+}
+.alumni-actions button[type="submit"]:hover:not(:disabled){background:linear-gradient(135deg,#245c40,#123529);color:#fff;box-shadow:0 11px 24px rgba(28,82,58,.26)}
+
+/* ---------- Editor ---------- */
+.alumni-editor{
+  border:1px solid var(--ap-line);
+  border-radius:16px;
+  padding:18px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin:16px 0;
+  background:linear-gradient(135deg,#f8fbf8,#fff);
+  box-shadow:var(--ap-shadow);
+  animation:ap-rise .4s ease both;
+}
+.alumni-editor h3,
+.alumni-editor .alumni-actions{grid-column:1/-1}
+
+/* ---------- Fields ---------- */
+.alumni-field,
+.alumni-ref{display:flex;flex-direction:column;gap:6px;position:relative;font-size:13px;font-weight:650;color:#3a5647}
+.alumni-ref>label{font-weight:750;color:#3a5647}
+.alumni-field input,
+.alumni-ref input,
+.alumni-field select{
+  border:1px solid #cadbd0;
+  border-radius:10px;
+  padding:10px 12px;
+  min-height:42px;
+  width:100%;
+  box-sizing:border-box;
+  background:#fff;
+  color:var(--ap-ink);
+  font:inherit;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.alumni-field input:hover,
+.alumni-ref input:hover,
+.alumni-field select:hover{border-color:#a9c6b4}
+.alumni-field input:focus,
+.alumni-ref input:focus,
+.alumni-field select:focus{border-color:#63a17d;box-shadow:0 0 0 4px rgba(99,161,125,.14);outline:none}
+.alumni-field input[type="checkbox"]{width:auto;min-height:0;margin-right:6px}
+
+/* ---------- Reference dropdown ---------- */
+.alumni-dropdown{
+  position:relative;
+  border:1px solid var(--ap-line-strong);
+  border-radius:12px;
+  max-height:220px;
+  overflow-y:auto;
+  background:#fff;
+  z-index:4;
+  margin-top:6px;
+  box-shadow:0 10px 26px rgba(18,58,40,.12);
+  animation:ap-rise .2s ease both;
+}
+.alumni-dropdown button{
+  display:block;
+  text-align:left;
+  width:100%;
+  border:0;
+  border-radius:8px;
+  background:#fff;
+  padding:9px 10px;
+  cursor:pointer;
+  color:var(--ap-ink);
+  font:inherit;
+  transition:background .15s ease,color .15s ease;
+}
+.alumni-dropdown button:hover{background:#eef7f0;color:var(--ap-forest-deep)}
+.alumni-create{padding:12px;background:#f6faf7;border:1px solid var(--ap-line);border-radius:12px;display:grid;gap:8px}
+.alumni-create button{margin:5px;border:1px solid transparent;border-radius:10px;padding:9px 14px;background:linear-gradient(135deg,#3f815d,#245c40);color:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:750;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.alumni-create button:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(28,82,58,.24)}
+.alumni-mini{
+  margin:5px;
+  border:1px solid var(--ap-line-strong);
+  border-radius:9px;
+  padding:7px 11px;
+  background:#f5faf6;
+  color:var(--ap-forest);
+  cursor:pointer;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.alumni-mini:hover{background:#e6f0e8;border-color:#86ad95;transform:translateY(-1px)}
+
+.alumni-error{
+  color:#a11b1b;
+  padding:11px 14px;
+  border-left:3px solid #c0504a;
+  border-radius:11px;
+  background:#fff1ef;
+  font-weight:650;
+}
+
+/* ---------- History rows ---------- */
+.alumni-history{display:grid;gap:8px;margin-top:4px}
+.alumni-history-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  border:1px solid var(--ap-line);
+  border-radius:12px;
+  padding:12px 14px;
+  background:#fff;
+  box-shadow:0 4px 12px rgba(18,58,40,.05);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  animation:ap-rise .4s ease backwards;
+}
+.alumni-history-item:hover{transform:translateY(-2px);border-color:var(--ap-line-strong);box-shadow:0 12px 26px rgba(18,58,40,.11)}
+.alumni-history-item span{flex:1;color:#2f463b}
+.alumni-history-item button{padding:8px 13px;font-size:12.5px}
+
+/* ---------- Reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+  .alumni-panel,
+  .alumni-panel *,
+  .alumni-panel *::before,
+  .alumni-panel *::after{animation:none!important;transition:none!important}
+}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .alumni-panel{
+  --ap-forest-deep:var(--dk-ink);
+  --ap-ink:var(--dk-ink);
+  --ap-muted:var(--dk-muted);
+  --ap-line:var(--dk-line);
+  --ap-line-strong:var(--dk-line-strong);
+  --ap-soft:var(--dk-leaf-soft);
+  --ap-shadow:var(--dk-shadow);
+  --ap-shadow-lg:var(--dk-shadow-lg);
+  color:var(--dk-ink);
+}
+html[data-theme="dark"] .alumni-muted{color:var(--dk-muted)}
+html[data-theme="dark"] .alumni-actions button,
+html[data-theme="dark"] .alumni-history-item button{
+  background:var(--dk-surface-2);
+  border-color:var(--dk-line-strong);
+  color:var(--dk-ink);
+}
+html[data-theme="dark"] .alumni-actions button:hover:not(:disabled),
+html[data-theme="dark"] .alumni-history-item button:hover:not(:disabled){
+  background:var(--dk-elevated);
+  border-color:#4a6b57;
+}
+html[data-theme="dark"] .alumni-editor{
+  background:linear-gradient(135deg,var(--dk-surface),var(--dk-bg-2));
+  border-color:var(--dk-line);
+}
+html[data-theme="dark"] .alumni-field,
+html[data-theme="dark"] .alumni-ref,
+html[data-theme="dark"] .alumni-ref>label{color:var(--dk-ink-soft)}
+html[data-theme="dark"] .alumni-field input,
+html[data-theme="dark"] .alumni-ref input,
+html[data-theme="dark"] .alumni-field select{
+  background:var(--dk-surface-2);
+  border-color:var(--dk-line-strong);
+  color:var(--dk-ink);
+}
+html[data-theme="dark"] .alumni-field input:hover,
+html[data-theme="dark"] .alumni-ref input:hover,
+html[data-theme="dark"] .alumni-field select:hover{border-color:#4a6b57}
+html[data-theme="dark"] .alumni-field input:focus,
+html[data-theme="dark"] .alumni-ref input:focus,
+html[data-theme="dark"] .alumni-field select:focus{border-color:#6fc296;box-shadow:0 0 0 4px rgba(111,194,150,.18)}
+html[data-theme="dark"] .alumni-dropdown{
+  background:var(--dk-surface);
+  border-color:var(--dk-line-strong);
+}
+html[data-theme="dark"] .alumni-dropdown button{background:var(--dk-surface);color:var(--dk-ink)}
+html[data-theme="dark"] .alumni-dropdown button:hover{background:#1c2f23;color:var(--dk-ink)}
+html[data-theme="dark"] .alumni-create{background:var(--dk-surface-2);border-color:var(--dk-line)}
+html[data-theme="dark"] .alumni-mini{
+  background:var(--dk-surface-2);
+  border-color:var(--dk-line-strong);
+  color:#6fc296;
+}
+html[data-theme="dark"] .alumni-mini:hover{background:var(--dk-elevated);border-color:#4a6b57}
+html[data-theme="dark"] .alumni-error{
+  background:#3a1a17;
+  color:#e28b7f;
+  border-left-color:#c0504a;
+}
+html[data-theme="dark"] .alumni-history-item{
+  background:var(--dk-surface);
+  border-color:var(--dk-line);
+}
+html[data-theme="dark"] .alumni-history-item span{color:var(--dk-ink-soft)}
