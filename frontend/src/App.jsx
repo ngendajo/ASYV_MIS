@@ -12,7 +12,8 @@ import AccountManagement from './AccountManagement';
 import AlumniCatalogPanel from './AlumniCatalogPanel';
 import LFHSReportsHub from './LFHSReportsHub';
 import WelcomeHome, {DashboardHome} from './WelcomeHome';
-import {Users,GraduationCap,BriefcaseBusiness,HeartHandshake,Search,Plus,Upload,Download,LogOut,Menu,X,RefreshCw,Edit2,ShieldCheck,Save,LockKeyhole,ChevronDown,Trash2,Eye,BookOpen,CalendarDays,Settings2,UserCog,Building2,Printer} from 'lucide-react';
+import {ThemeToggle} from './theme.jsx';
+import {Users,GraduationCap,BriefcaseBusiness,HeartHandshake,Search,Plus,Upload,Download,LogOut,Menu,X,RefreshCw,Edit2,ShieldCheck,Save,LockKeyhole,ChevronDown,ChevronLeft,Trash2,Eye,BookOpen,CalendarDays,Settings2,UserCog,Building2,Printer,Home,LayoutDashboard,FileText} from 'lucide-react';
 import './styles.css';
 import './AcademicYearHeader.css';
 
@@ -244,6 +245,10 @@ export default function App(){
   const [selectedAcademicYear,setSelectedAcademicYear]=useState('');
   const [academicYearError,setAcademicYearError]=useState('');
   const token=session?.token;const admin=!!me?.is_administrator;const directoryViewer=!!(me?.can_view_directory||admin);const sentinel=useRef(null);const tableScroll=useRef(null);const [mustChange,setMustChange]=useState(false);const [ownPassword,setOwnPassword]=useState(false);
+  // ASYV_SIDEBAR_TOGGLE: remember whether the user hid the navigation rail.
+  const [sidebarCollapsed,setSidebarCollapsed]=useState(()=>{try{return localStorage.getItem('asyv-sidebar')==='collapsed'}catch{return false}});
+  const toggleSidebar=()=>{if(typeof window!=='undefined'&&window.matchMedia('(max-width:760px)').matches){setMenu(v=>!v);return;}setSidebarCollapsed(v=>{const next=!v;try{localStorage.setItem('asyv-sidebar',next?'collapsed':'open')}catch{}return next;});};
+  const collapseSidebar=()=>{setMenu(false);setSidebarCollapsed(true);try{localStorage.setItem('asyv-sidebar','collapsed')}catch{}};
   useEffect(()=>{let live=true;setHrAccess(false);if(token&&!mustChange)api('hr/me/',{token}).then(()=>{if(live)setHrAccess(true)}).catch(()=>{});return()=>{live=false}},[token,mustChange]);
   // ASYV_HR_SINGLE_WORKSPACE_V1: use server-authorized dashboard roles.
  useEffect(()=>{
@@ -326,9 +331,35 @@ export default function App(){
  const isPeople=section==='people';
  const selectSection=(next)=>{setSection(next);setMenu(false);setError('');if(next==='accounts'){setCategory('all');setTyped('');}else if(next==='people'){setCategory('students');setTyped('');}};
  const directoryHeader=section==='accounts'?'USER ACCOUNTS':'PEOPLE DIRECTORY';
- return <div className="shell">
+ return <div className={'shell'+(sidebarCollapsed?' nav-collapsed':'')}>
  {token&&<AIChat key={token} token={token}/>} 
- <div className="main"><header className="topbar"><div className="top-ident"><Logo size={38}/><div><strong>ASYV Management Information System</strong><span>{section==='people'?'People Management':titleBySection[section]||'User Management'}</span></div></div><div className="top-account"><div className="asyv-year-person"><span className="asyv-person-name">{me?.user?.names||me?.user?.email||'User'}</span><label className="asyv-year-picker"><span>Academic year</span><select aria-label="Academic year" value={selectedAcademicYear} onChange={e=>setSelectedAcademicYear(e.target.value)} disabled={!academicYears.length}><option value="">{academicYearError?'Academic years unavailable':academicYears.length?'Select academic year':'Loading academic years…'}</option>{academicYears.map(y=><option key={y.id} value={String(y.id)}>{y.name}{y.is_current?' (Current)':''}</option>)}</select></label></div><button className="button outline small" onClick={()=>setOwnPassword(true)}>Change password</button><button className="iconbutton" onClick={logout} title="Sign out"><LogOut size={18}/></button></div></header>
+ <aside className={'sidebar'+(menu?' expanded':'')} aria-label="Primary navigation">
+  <div className="brand"><div className="brand-main"><Logo size={34}/><div className="brand-text"><strong>ASYV MIS</strong><small>Agahozo-Shalom Youth Village</small></div></div><button type="button" className="sidebar-collapse" onClick={collapseSidebar} aria-label="Hide navigation rail" title="Hide navigation"><ChevronLeft size={18}/></button></div>
+  <div className="nav-groups">
+   <p className="nav-caption">OVERVIEW</p>
+   <button type="button" className={'nav-link'+(section==='home'?' selected':'')} aria-current={section==='home'?'page':undefined} onClick={()=>selectSection('home')}><Home size={18}/><span>Home</span></button>
+   {directoryViewer&&<button type="button" className={'nav-link'+(section==='people'?' selected':'')} aria-current={section==='people'?'page':undefined} onClick={()=>selectSection('people')}><Users size={18}/><span>People Directory</span></button>}
+   {directoryViewer&&<button type="button" className={'nav-link'+(section==='program-performance'?' selected':'')} aria-current={section==='program-performance'?'page':undefined} onClick={()=>selectSection('program-performance')}><LayoutDashboard size={18}/><span>Programs Performance</span></button>}
+   {hrAccess&&<button type="button" className={'nav-link'+(section==='lfhs-reports'?' selected':'')} aria-current={section==='lfhs-reports'?'page':undefined} onClick={()=>selectSection('lfhs-reports')}><FileText size={18}/><span>LFHS Reports</span></button>}
+   {hrAccess&&<button type="button" className={'nav-link'+(section==='human-resources'?' selected':'')} aria-current={section==='human-resources'?'page':undefined} onClick={()=>selectSection('human-resources')}><BookOpen size={18}/><span>Human Resources</span></button>}
+   {admin&&<>
+    <p className="nav-caption">ADMINISTRATION</p>
+    <button type="button" className={'nav-link'+(section==='accounts'?' selected':'')} aria-current={section==='accounts'?'page':undefined} onClick={()=>selectSection('accounts')}><UserCog size={18}/><span>User Accounts</span></button>
+    <button type="button" className={'nav-link'+(section==='academic-structure'?' selected':'')} aria-current={section==='academic-structure'?'page':undefined} onClick={()=>selectSection('academic-structure')}><CalendarDays size={18}/><span>Academic Structure</span></button>
+    <button type="button" className={'nav-link'+(section==='leap-admin'?' selected':'')} aria-current={section==='leap-admin'?'page':undefined} onClick={()=>selectSection('leap-admin')}><Settings2 size={18}/><span>LEAP Programs</span></button>
+    <button type="button" className={'nav-link'+(section==='departments'?' selected':'')} aria-current={section==='departments'?'page':undefined} onClick={()=>selectSection('departments')}><Building2 size={18}/><span>Departments &amp; Positions</span></button>
+    <button type="button" className={'nav-link'+(section==='academic-management'?' selected':'')} aria-current={section==='academic-management'?'page':undefined} onClick={()=>selectSection('academic-management')}><BookOpen size={18}/><span>Academic Management</span></button>
+    <button type="button" className={'nav-link'+(section==='alumni-catalog'?' selected':'')} aria-current={section==='alumni-catalog'?'page':undefined} onClick={()=>selectSection('alumni-catalog')}><GraduationCap size={18}/><span>Alumni Catalog</span></button>
+   </>}
+  </div>
+  <div className="side-bottom">
+   <ThemeToggle/>
+   <p className="muted">{me?.user?.names||me?.user?.email||'Signed in'}</p>
+   <button type="button" className="nav-link" onClick={logout}><LogOut size={18}/><span>Sign out</span></button>
+  </div>
+ </aside>
+ {menu&&<div className="mobile-shade" onClick={()=>setMenu(false)}/>}
+ <div className="main"><header className="topbar"><div className="top-ident"><button type="button" className="mobile-menu iconbutton" onClick={toggleSidebar} aria-label="Toggle navigation"><Menu size={22}/></button><div><strong>{section==='people'?'People Directory':titleBySection[section]||'Home'}</strong><span>ASYV Management Information System</span></div></div><div className="top-account"><div className="asyv-year-person"><span className="asyv-person-name">{me?.user?.names||me?.user?.email||'User'}</span><label className="asyv-year-picker"><span>Academic year</span><select aria-label="Academic year" value={selectedAcademicYear} onChange={e=>setSelectedAcademicYear(e.target.value)} disabled={!academicYears.length}><option value="">{academicYearError?'Academic years unavailable':academicYears.length?'Select academic year':'Loading academic years…'}</option>{academicYears.map(y=><option key={y.id} value={String(y.id)}>{y.name}{y.is_current?' (Current)':''}</option>)}</select></label></div><ThemeToggle/><button className="button outline small" onClick={()=>setOwnPassword(true)}>Change password</button><button className="iconbutton" onClick={logout} title="Sign out"><LogOut size={18}/></button></div></header>
  {/* ASYV_HR_DASHBOARD_NAV_V2 */}
  {hrAccess&&!(hrSingleWorkspaceToken===token&&section==='home')&&['home','program-performance','lfhs-reports','human-resources'].includes(section)&&<nav className="asyv-hr-dashboard-nav" aria-label="Dashboard workspaces" style={{display:'flex',flexWrap:'wrap',gap:8,padding:'10px 16px',alignItems:'center'}}>
  <button type="button" className={'button '+(section==='human-resources'?'outline':'primary')} onClick={()=>selectSection(section==='human-resources'?hrReturn.current:section==='program-performance'?'program-performance':'home')}> <BookOpen size={17}/> Dashboard</button>
@@ -360,7 +391,15 @@ export default function App(){
  {section==='academic-management'&&<AcademicManagement token={token}/>}
  {section==='alumni-catalog'&&<AlumniCatalogPanel token={token}/>}
  </>:<section className="panel profile-note"><ShieldCheck/>Administrator access is required.</section>}
- </div></div>
+ </div>
+ <footer className="asyv-app-footer" role="contentinfo">
+  <div className="asyv-app-footer-inner">
+   <div className="asyv-app-footer-brand"><Logo size={30}/><div><strong>ASYV Management Information System</strong><span>Agahozo-Shalom Youth Village</span></div></div>
+   <p className="asyv-app-footer-note">One connected workspace for academics, student wellbeing, library services and career resources.</p>
+   <p className="asyv-app-footer-copy">© {new Date().getFullYear()} ASYV MIS. All rights reserved.</p>
+  </div>
+ </footer>
+ </div>
  {ownPassword&&<ChangePassword token={token} onDone={()=>setOwnPassword(false)} onCancel={()=>setOwnPassword(false)}/>}
  {preview&&<PersonPreview person={preview} category={category} canEdit={admin} onClose={()=>setPreview(null)} onEdit={p=>{setPreview(null);setAssignStaff(false);setEditor(p)}} onAssignStaff={p=>{setPreview(null);setAssignStaff(true);setEditor(p)}}/>}
  {editor!==undefined&&<PersonForm category={category} initial={editor} assignStaff={assignStaff} refs={refs} token={token} onClose={()=>{setEditor(undefined);setAssignStaff(false)}} onSaved={()=>{setEditor(undefined);setAssignStaff(false);refresh()}}/>}

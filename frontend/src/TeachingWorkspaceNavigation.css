@@ -1,25 +1,210 @@
-/* Scoped teaching navigation: independent of LFHS shell variables. */
-.lfhs-reports-panel .asyv-teaching-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;max-width:100%}
-.lfhs-reports-panel .asyv-teaching-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#f1f5f2;color:#244b37;border:1px solid #cbd9d0;border-radius:10px;padding:12px 14px;font:inherit;cursor:pointer;white-space:normal;min-width:0;box-sizing:border-box}
-.lfhs-reports-panel .asyv-teaching-nav button.active{background:#497b52;color:#fff;border-color:#497b52}
-.lfhs-reports-panel .asyv-teaching-nav button:focus-visible{outline:2px solid #244b37;outline-offset:2px}
-@media(max-width:600px){.lfhs-reports-panel .asyv-teaching-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lfhs-reports-panel .asyv-teaching-nav button{width:100%;justify-content:flex-start;font-size:13px;padding:10px}}
+/* ==========================================================================
+   Teaching Workspace navigation + report blocks (presentation only)
+   Scoped where possible so the shared LFHS shell keeps working unchanged.
+   ========================================================================== */
+.lfhs-reports-panel .asyv-teaching-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 16px 0;
+  max-width: 100%;
+  padding: 7px;
+  border: 1px solid #dbe7df;
+  border-radius: 16px;
+  background: rgba(242, 247, 243, .92);
+  box-shadow: 0 8px 22px rgba(18, 58, 40, .07);
+  animation: atw-rise .45s ease both;
+}
+.lfhs-reports-panel .asyv-teaching-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  color: #244b37;
+  border: 1px solid #cfdcd2;
+  border-radius: 11px;
+  padding: 12px 15px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: normal;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+}
+.lfhs-reports-panel .asyv-teaching-nav button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #86ad95;
+  background: #f5faf6;
+  box-shadow: 0 10px 22px rgba(18, 58, 40, .13);
+}
+.lfhs-reports-panel .asyv-teaching-nav button.active {
+  background: linear-gradient(135deg, #3f815d, #245c40);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 10px 22px rgba(40, 100, 71, .28);
+}
+.lfhs-reports-panel .asyv-teaching-nav button:focus-visible {
+  outline: 3px solid rgba(215, 148, 53, .4);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .lfhs-reports-panel .asyv-teaching-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lfhs-reports-panel .asyv-teaching-nav button { width: 100%; justify-content: flex-start; font-size: 13px; padding: 10px; }
+}
 
 /* ASYV_TEACHING_REPORT_ACTIONS_V3: position dashboard is outside the LFHS shell. */
-.asyv-teaching-workspace.lfhs-reports-panel {--green:#498060; min-width:0;}
-.asyv-teaching-workspace.lfhs-reports-panel button:not(.asyv-teaching-nav button){background-color:#498060;color:#fff;}
-.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-primary{background:#498060;color:#fff;border:1px solid #376b51;}
-.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-secondary{background:#eff5ef;color:#244b37;border:1px solid #c8d8cf;}
-.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-danger{background:#a74943;color:#fff;border:1px solid #943b35;}
-.asyv-teaching-workspace button:focus-visible{outline:2px solid #244b37;outline-offset:2px;}
-.asyv-report-section{margin:16px 0;padding:16px;border:1px solid #dce7df;border-radius:12px;background:#fff;min-width:0;}
-.asyv-report-section h3{margin:0 0 10px;}
-.asyv-report-item{margin:10px 0;min-width:0;}
-.asyv-report-description{white-space:pre-wrap;overflow-wrap:anywhere;}
-.asyv-report-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;}
-.asyv-report-actions small{color:#52685b;}
-.asyv-report-form{padding:12px;background:#f5f8f4;border:1px solid #dce7df;border-radius:10px;}
-.asyv-report-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:10px;}
-.asyv-report-fields label{display:flex;flex-direction:column;gap:5px;min-width:0;}
-.asyv-report-fields input,.asyv-report-fields select,.asyv-report-entry textarea{width:100%;box-sizing:border-box;min-width:0;}
-@media(max-width:600px){.asyv-report-section,.asyv-report-form{padding:10px;}.asyv-report-fields{grid-template-columns:1fr;}.asyv-report-actions button{min-height:40px;}}
+.asyv-teaching-workspace.lfhs-reports-panel {
+  --green: #498060;
+  min-width: 0;
+  animation: atw-in .5s ease both;
+}
+.asyv-teaching-workspace.lfhs-reports-panel button:not(.asyv-teaching-nav button) {
+  background-color: #498060;
+  color: #fff;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.asyv-teaching-workspace.lfhs-reports-panel button:not(.asyv-teaching-nav button):hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(23, 73, 54, .22);
+}
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-primary { background: linear-gradient(135deg, #3f815d, #245c40); color: #fff; border: 1px solid transparent; }
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-primary:hover:not(:disabled) { background: linear-gradient(135deg, #245c40, #123a2b); }
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-secondary { background: #eff5ef; color: #244b37; border: 1px solid #c8d8cf; }
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-secondary:hover:not(:disabled) { background: #e2efe5; }
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-danger { background: #a74943; color: #fff; border: 1px solid #943b35; }
+.asyv-teaching-workspace.lfhs-reports-panel .asyv-report-danger:hover:not(:disabled) { background: #943b35; }
+.asyv-teaching-workspace button:focus-visible {
+  outline: 3px solid rgba(215, 148, 53, .4);
+  outline-offset: 2px;
+}
+
+/* ---------- Report blocks ---------- */
+.asyv-report-section {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #dce7df;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff, #fbfdfb);
+  box-shadow: 0 8px 22px rgba(18, 58, 40, .06);
+  min-width: 0;
+  animation: atw-rise .5s ease both;
+}
+.asyv-report-section h3 {
+  margin: 0 0 10px;
+  color: #194936;
+  letter-spacing: -.02em;
+}
+.asyv-report-item { margin: 10px 0; min-width: 0; }
+.asyv-report-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.asyv-report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.asyv-report-actions small { color: #52685b; }
+.asyv-report-form {
+  padding: 14px;
+  background: #f5f8f4;
+  border: 1px solid #dce7df;
+  border-radius: 12px;
+}
+.asyv-report-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.asyv-report-fields label { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: #405d4d; font-weight: 700; font-size: 13px; }
+.asyv-report-fields input,
+.asyv-report-fields select,
+.asyv-report-entry textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid #cadbd0;
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: #fff;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.asyv-report-entry textarea { resize: vertical; }
+.asyv-report-fields input:focus-visible,
+.asyv-report-fields select:focus-visible,
+.asyv-report-entry textarea:focus-visible {
+  border-color: #63a17d;
+  box-shadow: 0 0 0 4px rgba(99, 161, 125, .14);
+  outline: none;
+}
+
+@keyframes atw-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes atw-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 600px) {
+  .asyv-report-section,
+  .asyv-report-form { padding: 12px; }
+  .asyv-report-fields { grid-template-columns: 1fr; }
+  .asyv-report-actions button { min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asyv-teaching-workspace.lfhs-reports-panel,
+  .asyv-report-section,
+  .lfhs-reports-panel .asyv-teaching-nav { animation: none !important; }
+  .asyv-teaching-workspace.lfhs-reports-panel button,
+  .lfhs-reports-panel .asyv-teaching-nav button,
+  .asyv-report-fields input,
+  .asyv-report-fields select,
+  .asyv-report-entry textarea { transition: none !important; }
+  .lfhs-reports-panel .asyv-teaching-nav button:hover:not(:disabled),
+  .asyv-teaching-workspace.lfhs-reports-panel button:not(.asyv-teaching-nav button):hover:not(:disabled) { transform: none; }
+}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .lfhs-reports-panel .asyv-teaching-nav{
+  border-color: var(--dk-line);
+  background: rgba(21, 35, 26, .9);
+  box-shadow: 0 8px 22px #00000059;
+}
+html[data-theme="dark"] .lfhs-reports-panel .asyv-teaching-nav button{
+  background: #152219;
+  color: #d6e8dc;
+  border-color: var(--dk-line-strong);
+}
+html[data-theme="dark"] .lfhs-reports-panel .asyv-teaching-nav button:hover:not(:disabled){
+  border-color: #2f4437;
+  background: #16261c;
+}
+html[data-theme="dark"] .lfhs-reports-panel .asyv-teaching-nav button.active{
+  background: linear-gradient(135deg, #3f8f63, #246342);
+  color: #fff;
+  border-color: transparent;
+}
+html[data-theme="dark"] .asyv-teaching-workspace.lfhs-reports-panel .asyv-report-secondary{
+  background: #152219;
+  color: #d6e8dc;
+  border-color: var(--dk-line-strong);
+}
+html[data-theme="dark"] .asyv-teaching-workspace.lfhs-reports-panel .asyv-report-secondary:hover:not(:disabled){ background: #16261c; }
+html[data-theme="dark"] .asyv-teaching-workspace.lfhs-reports-panel .asyv-report-primary,
+html[data-theme="dark"] .asyv-teaching-workspace.lfhs-reports-panel .asyv-report-primary:hover:not(:disabled){
+  background: linear-gradient(135deg, #3f8f63, #246342);
+  color: #fff;
+  border-color: transparent;
+}
+html[data-theme="dark"] .asyv-report-section{
+  border-color: var(--dk-line);
+  background: linear-gradient(180deg, #111c15, #0d1710);
+  box-shadow: 0 8px 22px #0000004d;
+}
+html[data-theme="dark"] .asyv-report-section h3{ color: var(--dk-ink); }
+html[data-theme="dark"] .asyv-report-actions small{ color: var(--dk-muted); }
+html[data-theme="dark"] .asyv-report-form{
+  background: var(--dk-surface-2);
+  border-color: var(--dk-line);
+}
+html[data-theme="dark"] .asyv-report-fields label{ color: var(--dk-ink-soft); }
+html[data-theme="dark"] .asyv-report-fields input,
+html[data-theme="dark"] .asyv-report-fields select,
+html[data-theme="dark"] .asyv-report-entry textarea{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: var(--dk-ink);
+}

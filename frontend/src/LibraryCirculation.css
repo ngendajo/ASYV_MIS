@@ -1,1 +1,347 @@
-.lc-main .lc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.lc-main .lc-tabs button{background:#fff;color:#245c45;border:1px solid #ccdcd1;border-radius:10px;padding:10px 18px;cursor:pointer}.lc-main .lc-tabs button.active{background:#498060;color:#fff}.lc-main .lc-inline{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px;margin:14px 0}.lc-main .lc-inline label{flex:1 1 240px;display:flex;flex-direction:column;gap:6px}.lc-main input:not([type=checkbox]),.lc-main select{width:100%;padding:12px;border:1px solid #cbdcd3;border-radius:10px;background:white}.lc-main button{border:0;border-radius:10px;background:#498060;color:white;padding:11px 18px;cursor:pointer}.lc-main button:disabled{opacity:.45;cursor:not-allowed}.lc-main .lc-card{border:1px solid #d6e4dc;background:#fafcfb;border-radius:12px;padding:18px;margin:16px 0}.lc-main .lc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.lc-main .lc-error{color:#9b1c1c;padding:12px;background:#fff0f0;border-radius:9px}.lc-main .lc-success{color:#17613a;padding:12px;background:#ecf9f1;border-radius:9px}.lc-main table{width:100%;border-collapse:collapse}.lc-main th,.lc-main td{padding:9px;border-bottom:1px solid #e0e9e4;text-align:left}
+/* ==========================================================================
+   Library Circulation — visual polish (presentation only)
+   Every selector preserved; only visual values refined.
+   ========================================================================== */
+.lc-main{
+  --lc-green:#286447;
+  --lc-green-dark:#194936;
+  --lc-dark:#173629;
+  --lc-muted:#61776a;
+  --lc-soft:#edf6ef;
+  --lc-gold:#d79435;
+  --lc-gold-soft:#f6e6cb;
+  --lc-border:#dbe7df;
+  --lc-border-strong:#c3d8cb;
+  --lc-shadow:0 12px 32px rgba(18,58,40,.08);
+  font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:var(--lc-dark);
+  animation:lc-rise .45s ease both;
+}
+.lc-main .lfhs-reports-heading h2{font-size:26px;letter-spacing:-.03em}
+.lc-main .lfhs-reports-heading p{font-size:14px;line-height:1.55}
+.lc-main h3{margin:24px 0 12px;font-size:18px;letter-spacing:-.015em;color:var(--lc-green-dark)}
+.lc-main h4{margin:20px 0 10px;font-size:15px;color:#315d46}
+
+/* ---------- Tabs ---------- */
+.lc-main .lc-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:18px 0;
+  padding:6px;
+  border:1px solid var(--lc-border);
+  border-radius:14px;
+  background:#f4f8f5;
+}
+.lc-main .lc-tabs button{
+  flex:1 1 180px;
+  min-height:44px;
+  border:1px solid transparent;
+  border-radius:10px;
+  background:transparent;
+  color:#315d46;
+  padding:11px 18px;
+  font:inherit;
+  font-size:14px;
+  font-weight:750;
+  cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease;
+}
+.lc-main .lc-tabs button:hover:not(:disabled){background:#e8f2eb;transform:translateY(-1px)}
+.lc-main .lc-tabs button.active{
+  background:linear-gradient(135deg,#3f815d,#245c40);
+  color:#fff;
+  box-shadow:0 7px 18px rgba(40,100,71,.24);
+}
+.lc-main .lc-tabs button.active:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px rgba(40,100,71,.3)}
+
+/* ---------- Inline panels ---------- */
+.lc-main .lc-inline{
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:14px;
+  margin:16px 0;
+  padding:17px;
+  border:1px solid var(--lc-border);
+  border-radius:14px;
+  background:linear-gradient(135deg,#f8fbf8,#fff);
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.lc-main .lc-inline:focus-within{border-color:#a9c6b4;box-shadow:0 10px 26px rgba(18,58,40,.08)}
+.lc-main .lc-inline label{
+  flex:1 1 250px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  color:#405d4d;
+  font-size:13px;
+  font-weight:750;
+}
+
+/* ---------- Inputs ---------- */
+.lc-main input:not([type=checkbox]),
+.lc-main select{
+  width:100%;
+  min-height:46px;
+  padding:11px 13px;
+  border:1px solid #c9dad0;
+  border-radius:10px;
+  background:#fff;
+  color:var(--lc-dark);
+  font:inherit;
+  font-size:14px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.lc-main input:not([type=checkbox]):hover,
+.lc-main select:hover{border-color:#a9c6b4}
+.lc-main input:focus,
+.lc-main select:focus{
+  border-color:#63a17d;
+  box-shadow:0 0 0 4px rgba(99,161,125,.13);
+  outline:none;
+}
+.lc-main input[type=checkbox]{width:18px;height:18px;accent-color:var(--lc-green)}
+
+/* ---------- Buttons ---------- */
+.lc-main button{
+  min-height:44px;
+  border:1px solid transparent;
+  border-radius:11px;
+  background:linear-gradient(135deg,#3f815d,#245c40);
+  color:#fff;
+  padding:11px 18px;
+  font:inherit;
+  font-size:14px;
+  font-weight:750;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(40,100,71,.14);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.lc-main button:hover:not(:disabled){
+  transform:translateY(-2px);
+  background:linear-gradient(135deg,#356f51,#1b4c35);
+  box-shadow:0 9px 18px rgba(40,100,71,.24);
+}
+.lc-main button:focus-visible{outline:3px solid rgba(215,148,53,.42);outline-offset:2px}
+.lc-main button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+
+/* ---------- Cards ---------- */
+.lc-main .lc-card{
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--lc-border);
+  background:linear-gradient(145deg,#fbfdfb,#f3f8f4);
+  border-radius:16px;
+  padding:20px;
+  margin:18px 0;
+  box-shadow:0 8px 24px rgba(18,58,40,.07);
+  animation:lc-rise .4s ease both;
+}
+.lc-main .lc-card::before{
+  position:absolute;
+  top:0;
+  left:0;
+  width:4px;
+  height:100%;
+  content:"";
+  background:linear-gradient(var(--lc-green),#87aa78);
+}
+.lc-main .lc-card h3{margin-top:0}
+.lc-main .lc-card p{color:var(--lc-muted);line-height:1.65}
+.lc-main .lc-detail{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:10px;
+  color:var(--lc-muted);
+  font-size:14px;
+}
+.lc-main .lc-detail span{
+  padding:11px 13px;
+  border:1px solid #e2ece5;
+  border-radius:10px;
+  background:#fff;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.lc-main .lc-detail span:hover{border-color:#c3d8cb;box-shadow:0 6px 16px rgba(18,58,40,.06)}
+.lc-main .lc-detail strong{color:var(--lc-dark)}
+
+/* ---------- Messages ---------- */
+.lc-main .lc-error,
+.lc-main .lc-success{
+  padding:13px 15px;
+  border-radius:11px;
+  font-size:14px;
+  font-weight:650;
+}
+.lc-main .lc-error{color:#8d241f;background:#fff0ef;border:1px solid #f3cbc7}
+.lc-main .lc-success{color:#155b39;background:#edf8f1;border:1px solid #c9e4d2}
+
+/* ---------- Tables ---------- */
+.lc-main table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:14px;
+}
+.lc-main th,.lc-main td{
+  padding:13px 14px;
+  border-bottom:1px solid #e8efea;
+  text-align:left;
+  vertical-align:middle;
+}
+.lc-main td{font-variant-numeric:tabular-nums;color:#2f463b}
+.lc-main th{
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:#eff6f1;
+  color:#315d46;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  box-shadow:inset 0 -2px 0 var(--lc-border);
+}
+.lc-main tbody tr{transition:background .18s ease}
+.lc-main tbody tr:nth-child(even){background:#fafcfb}
+.lc-main tbody tr:hover{background:#e3efe6}
+.lc-main tbody tr:last-child td{border-bottom:0}
+.lc-main .lfhs-reports-table-scroll{
+  overflow:auto;
+  border:1px solid var(--lc-border);
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 8px 24px rgba(18,58,40,.06);
+}
+
+/* ---------- Animations ---------- */
+@keyframes lc-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:650px){
+  .lc-main .lc-inline{padding:14px}
+  .lc-main .lc-tabs button{flex-basis:140px}
+  .lc-main .lc-card{padding:16px}
+  .lc-main th,.lc-main td{padding:11px}
+}
+
+/* ---------- Reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+  .lc-main,.lc-main *,.lc-main *::before,.lc-main *::after{animation:none!important;transition:none!important}
+}
+
+/* ===== DARK MODE =====
+   Scoped overrides for html[data-theme="dark"]. Appended only; no rule above
+   was changed. Reuses the global --dk-* palette from styles.css. Brand accents
+   (--lc-green, --lc-green-dark, --lc-gold) are left untouched. */
+html[data-theme="dark"] .lc-main{
+  --lc-dark:var(--dk-ink);
+  --lc-muted:var(--dk-muted);
+  --lc-soft:var(--dk-leaf-soft);
+  --lc-gold-soft:var(--dk-gold-soft);
+  --lc-border:var(--dk-line);
+  --lc-border-strong:var(--dk-line-strong);
+  --lc-shadow:var(--dk-shadow);
+}
+html[data-theme="dark"] .lc-main h3{color:var(--dk-ink)}
+html[data-theme="dark"] .lc-main h4{color:var(--dk-ink-soft)}
+html[data-theme="dark"] .lc-main .lc-tabs{background:#132018;border-color:var(--dk-line)}
+html[data-theme="dark"] .lc-main .lc-tabs button{color:#d6e8dc}
+html[data-theme="dark"] .lc-main .lc-tabs button:hover:not(:disabled){background:#1b2c21}
+html[data-theme="dark"] .lc-main .lc-tabs button.active{background:linear-gradient(135deg,#3f8f63,#246342);color:#fff}
+html[data-theme="dark"] .lc-main .lc-tabs button.active:hover:not(:disabled){background:linear-gradient(135deg,#356f51,#1b4c35)}
+html[data-theme="dark"] .lc-main .lc-inline{background:linear-gradient(135deg,#111c15,#0f1a13);border-color:var(--dk-line)}
+html[data-theme="dark"] .lc-main .lc-inline:focus-within{border-color:#4c7a5d;box-shadow:0 10px 26px #00000059}
+html[data-theme="dark"] .lc-main .lc-inline label{color:var(--dk-ink-soft)}
+html[data-theme="dark"] .lc-main input:not([type=checkbox]),
+html[data-theme="dark"] .lc-main select{background:#0f1a13;border-color:#2c3f34;color:var(--dk-ink)}
+html[data-theme="dark"] .lc-main input:not([type=checkbox]):hover,
+html[data-theme="dark"] .lc-main select:hover{border-color:#3a5344}
+html[data-theme="dark"] .lc-main button{background:linear-gradient(135deg,#3f8f63,#246342);border-color:transparent;color:#fff}
+html[data-theme="dark"] .lc-main button:hover:not(:disabled){background:linear-gradient(135deg,#356f51,#1b4c35)}
+html[data-theme="dark"] .lc-main .lc-card{background:linear-gradient(145deg,#111c15,#0f1a13);border-color:var(--dk-line)}
+html[data-theme="dark"] .lc-main .lc-card p{color:var(--dk-muted)}
+html[data-theme="dark"] .lc-main .lc-detail{color:var(--dk-muted)}
+html[data-theme="dark"] .lc-main .lc-detail span{background:#152219;border-color:var(--dk-line)}
+html[data-theme="dark"] .lc-main .lc-detail span:hover{border-color:var(--dk-line-strong)}
+html[data-theme="dark"] .lc-main .lc-detail strong{color:var(--dk-ink)}
+html[data-theme="dark"] .lc-main .lc-error{background:#3a1a17;border-color:#4a2a25;color:#e28b7f}
+html[data-theme="dark"] .lc-main .lc-success{background:#16271e;border-color:#243a2c;color:#6fc296}
+html[data-theme="dark"] .lc-main th,
+html[data-theme="dark"] .lc-main td{border-bottom-color:#1d2b22}
+html[data-theme="dark"] .lc-main td{color:#cfdfd5}
+html[data-theme="dark"] .lc-main th{background:linear-gradient(180deg,#18271e,#132018);color:#a7c2b1;box-shadow:inset 0 -2px 0 var(--dk-line)}
+html[data-theme="dark"] .lc-main tbody tr:nth-child(even){background:#0f1a13}
+html[data-theme="dark"] .lc-main tbody tr:hover{background:#16261c}
+html[data-theme="dark"] .lc-main .lfhs-reports-table-scroll{background:var(--dk-surface);border-color:var(--dk-line)}
+
+/* ==========================================================================
+   BUTTON & TAB ORGANISATION (appended; nothing above was removed)
+   Scoped with .lc-main.lfhs-reports-panel so these win over the generic
+   .lfhs-reports-panel button rules without deleting them.
+   ========================================================================== */
+
+/* Buttons never wrap their label inside this workspace */
+.lc-main.lfhs-reports-panel button { white-space: nowrap; }
+
+/* ---- Tab groups: compact, clearly separated pills (no full-width slabs) ---- */
+.lc-main.lfhs-reports-panel .lc-tabs { gap: 8px; padding: 6px; }
+.lc-main.lfhs-reports-panel .lc-tabs button {
+  flex: 0 1 auto;          /* was 1 1 180px — the cause of the oversized buttons */
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .lc-main.lfhs-reports-panel .lc-tabs button { flex: 1 1 auto; }
+}
+
+/* ---- Toolbar (search / status / Refresh): Refresh aligns with the inputs ---- */
+.lc-main.lfhs-reports-panel .lc-inline button {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  min-width: 118px;
+}
+
+/* ---- Row action buttons (Select / Return) stay small so tables read cleanly ---- */
+.lc-main.lfhs-reports-panel tbody td button {
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.lc-main.lfhs-reports-panel tbody td button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(40,100,71,.2);
+}
+
+/* ---- Standalone returns-view actions (Return selected copies / Load next 30) ---- */
+.lc-main.lfhs-reports-panel > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 22px;
+}
+.lc-main.lfhs-reports-panel > p { color: var(--lc-muted); font-size: 13px; }
+
+/* ---- Disabled controls stay clearly readable (were ghosted at 48% opacity) ---- */
+.lc-main.lfhs-reports-panel button:disabled {
+  opacity: 1;
+  background: #e7eee9;
+  color: #5b6f64;
+  border: 1px solid #d3ded7;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+html[data-theme="dark"] .lc-main.lfhs-reports-panel button:disabled {
+  background: #1a2a20;
+  color: #8fa79a;
+  border-color: #2b3d31;
+}

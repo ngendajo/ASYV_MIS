@@ -1,1 +1,231 @@
-.wp-panel{min-width:0;padding:16px;border:1px solid #cadbd1;border-radius:12px;margin:16px 0}.wp-form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin:12px 0}.wp-form label{display:grid;gap:5px}.wp-panel input,.wp-panel select,.wp-panel textarea{box-sizing:border-box;width:100%;min-width:0;padding:8px;border:1px solid #b9cfc2;border-radius:6px}.wp-scroll{overflow:auto;max-height:65vh}.wp-scroll table{width:100%;min-width:650px;border-collapse:collapse}.wp-scroll td,.wp-scroll th{padding:10px;text-align:left;border-bottom:1px solid #dce5de;vertical-align:top}.wp-history{border-left:3px solid #347b59;padding:8px 12px;margin:8px 0;overflow-wrap:anywhere}.wp-history p{white-space:pre-wrap;margin:5px 0}.wp-panel button{margin:4px}.wp-form textarea{min-height:70px}
+/* ==========================================================================
+   WeeklyProjects — project progress panel (presentation only)
+   Class names preserved so weekly / HoD project flows keep working.
+   ========================================================================== */
+.wp-panel {
+  --wp-ink: #173629;
+  --wp-muted: #6d8075;
+  --wp-green: #286447;
+  --wp-green-dark: #194936;
+  --wp-gold: #d79435;
+  --wp-line: #dbe7df;
+  --wp-line-strong: #c3d8cb;
+  --wp-shadow: 0 12px 32px rgba(18, 58, 40, .08);
+  min-width: 0;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--wp-line);
+  border-radius: 18px;
+  margin: 16px 0;
+  background: #fff;
+  color: var(--wp-ink);
+  box-shadow: var(--wp-shadow);
+  animation: wp-in .5s ease both;
+}
+.wp-panel * { box-sizing: border-box; }
+.wp-panel h3 {
+  margin: 0 0 6px;
+  font-family: 'Sora', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  color: var(--wp-green-dark);
+  letter-spacing: -.02em;
+}
+.wp-form {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--wp-line);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f8fbf8, #fff);
+  box-shadow: 0 6px 18px rgba(18, 58, 40, .05);
+}
+.wp-form label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #405d4d;
+  font-size: 13px;
+  font-weight: 700;
+}
+.wp-form h4 { margin: 0; color: var(--wp-green-dark); }
+.wp-panel input,
+.wp-panel select,
+.wp-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #cadbd0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wp-ink);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.wp-panel input:hover,
+.wp-panel select:hover,
+.wp-panel textarea:hover { border-color: #a9c6b4; }
+.wp-panel input:focus-visible,
+.wp-panel select:focus-visible,
+.wp-panel textarea:focus-visible {
+  border-color: #63a17d;
+  box-shadow: 0 0 0 4px rgba(99, 161, 125, .14);
+  outline: none;
+}
+.wp-form textarea { min-height: 70px; resize: vertical; }
+.wp-scroll {
+  overflow: auto;
+  max-height: 65vh;
+  border: 1px solid var(--wp-line);
+  border-radius: 14px;
+}
+.wp-scroll table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.wp-scroll td,
+.wp-scroll th {
+  padding: 11px 13px;
+  text-align: left;
+  border-bottom: 1px solid #edf2ee;
+  vertical-align: top;
+}
+.wp-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #eff6f1;
+  color: #315d46;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 -2px 0 var(--wp-line);
+}
+.wp-scroll tbody tr { transition: background .18s ease; }
+.wp-scroll tbody tr:nth-child(even) { background: #fafcfb; }
+.wp-scroll tbody tr:hover { background: #e3efe6; }
+.wp-history {
+  border-left: 3px solid var(--wp-green);
+  padding: 10px 14px;
+  margin: 10px 0;
+  border-radius: 0 10px 10px 0;
+  background: #f8fbf8;
+  overflow-wrap: anywhere;
+}
+.wp-history strong { color: var(--wp-green-dark); }
+.wp-history p {
+  white-space: pre-wrap;
+  margin: 5px 0;
+  color: #4c6156;
+}
+.wp-panel button {
+  margin: 4px;
+  padding: 10px 15px;
+  border: 1px solid var(--wp-line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wp-green-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+}
+.wp-panel button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #86ad95;
+  background: #f5faf6;
+  box-shadow: 0 10px 22px rgba(18, 58, 40, .12);
+}
+.wp-panel button:disabled { opacity: .55; cursor: not-allowed; }
+.wp-form button[type="submit"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #3f815d, #245c40);
+  color: #fff;
+}
+.wp-form button[type="submit"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, #245c40, #123a2b);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(23, 73, 54, .26);
+}
+
+@keyframes wp-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 600px) {
+  .wp-form { grid-template-columns: 1fr; padding: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-panel { animation: none !important; }
+  .wp-panel button,
+  .wp-panel input,
+  .wp-panel select,
+  .wp-panel textarea,
+  .wp-scroll tbody tr { transition: none !important; }
+  .wp-panel button:hover:not(:disabled) { transform: none; }
+}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .wp-panel{
+  --wp-ink: var(--dk-ink);
+  --wp-muted: var(--dk-muted);
+  --wp-green: #6fc296;
+  --wp-green-dark: var(--dk-ink);
+  --wp-gold: var(--dk-gold);
+  --wp-line: var(--dk-line);
+  --wp-line-strong: var(--dk-line-strong);
+  --wp-shadow: var(--dk-shadow-sm);
+  background: var(--dk-surface);
+  border-color: var(--wp-line);
+  color: var(--wp-ink);
+}
+html[data-theme="dark"] .wp-form{
+  background: linear-gradient(135deg, #0f1a13, #121e16);
+  border-color: var(--wp-line);
+}
+html[data-theme="dark"] .wp-form label{ color: var(--dk-ink-soft); }
+html[data-theme="dark"] .wp-panel input,
+html[data-theme="dark"] .wp-panel select,
+html[data-theme="dark"] .wp-panel textarea{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: var(--wp-ink);
+}
+html[data-theme="dark"] .wp-panel input:hover,
+html[data-theme="dark"] .wp-panel select:hover,
+html[data-theme="dark"] .wp-panel textarea:hover{ border-color: #2f4437; }
+html[data-theme="dark"] .wp-scroll td,
+html[data-theme="dark"] .wp-scroll th{ border-bottom-color: #1d2b22; }
+html[data-theme="dark"] .wp-scroll td{ color: #cfdfd5; }
+html[data-theme="dark"] .wp-scroll th{
+  background: linear-gradient(180deg, #18271e, #132018);
+  color: #a7c2b1;
+  box-shadow: inset 0 -2px 0 var(--wp-line);
+}
+html[data-theme="dark"] .wp-scroll tbody tr:nth-child(even){ background: #0f1a13; }
+html[data-theme="dark"] .wp-scroll tbody tr:hover{ background: #16261c; }
+html[data-theme="dark"] .wp-history{ background: #0f1a13; }
+html[data-theme="dark"] .wp-history p{ color: #cfdfd5; }
+html[data-theme="dark"] .wp-panel button{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: #d6e8dc;
+}
+html[data-theme="dark"] .wp-panel button:hover:not(:disabled){
+  border-color: #2f4437;
+  background: #16261c;
+}
+html[data-theme="dark"] .wp-form button[type="submit"],
+html[data-theme="dark"] .wp-form button[type="submit"]:hover:not(:disabled){
+  border-color: transparent;
+  background: linear-gradient(135deg, #3f8f63, #246342);
+  color: #fff;
+}

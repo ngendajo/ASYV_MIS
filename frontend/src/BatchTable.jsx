@@ -54,13 +54,13 @@ function processChildren(children, filter, visible) {
 /** Uniform client-side progressive rendering for native JSX tables.
  *  Existing APIs still control server-side pagination and full-database searches.
  */
-export default function BatchTable({children, className='', style, ...tableProps}) {
+export default function BatchTable({children, className='', style, batch=BATCH, ...tableProps}) {
   const [query, setQuery] = useState('');
-  const [limit, setLimit] = useState(BATCH);
+  const [limit, setLimit] = useState(batch);
   const areaRef = useRef(null);
   const filter = query.trim().toLocaleLowerCase();
   const result = useMemo(() => processChildren(children, filter, limit), [children, filter, limit]);
-  useEffect(() => { setLimit(BATCH); if (areaRef.current) areaRef.current.scrollTop = 0; }, [filter]);
+  useEffect(() => { setLimit(batch); if (areaRef.current) areaRef.current.scrollTop = 0; }, [filter, batch]);
   const canLoad = result.matched > limit;
   function onScroll(e) {
     const el = e.currentTarget;
@@ -73,7 +73,7 @@ export default function BatchTable({children, className='', style, ...tableProps
       <input type="search" aria-label="Search loaded table rows"
         placeholder="Search loaded records..." value={query}
         onChange={e => setQuery(e.target.value)} />
-      <span>Showing {Math.min(limit, result.matched)} of {result.matched} loaded rows · 30 per batch</span>
+      <span>Showing {Math.min(limit, result.matched)} of {result.matched} loaded rows{batch === Infinity ? ' · showing all' : ` · ${batch} per batch`}</span>
     </div>
     <div className="asyv-batch-scroll" ref={areaRef} onScroll={onScroll}>
       <table {...tableProps} className={className} style={style}>{result.children}</table>

@@ -1,23 +1,49 @@
-/* Shared chart hover label across ASYV MIS dashboard charts */
+/* ==========================================================================
+   Shared chart hover label across ASYV MIS dashboard charts
+   Presentation only — the tooltip element is created in JS (text-only),
+   so no child-element styling is used here.
+   ========================================================================== */
 .asyv-chart-tooltip {
   position: fixed;
   z-index: 2147483000;
   max-width: min(340px, calc(100vw - 16px));
   pointer-events: none;
-  background: #20392e;
-  color: #fff;
-  border-radius: 9px;
+  background: linear-gradient(135deg, #245642, #123529);
+  color: #f2f8f4;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 10px;
   padding: 9px 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.19);
-  font: 500 13px/1.4 system-ui, sans-serif;
+  box-shadow: 0 12px 30px rgba(9, 30, 20, .32);
+  font: 600 13px/1.4 var(--font-sans, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
   overflow-wrap: anywhere;
   opacity: 0;
+  transform: translateY(4px) scale(.97);
   visibility: hidden;
-  transition: opacity .12s ease;
+  transition: opacity .14s ease, transform .14s ease;
 }
-.asyv-chart-tooltip.is-visible { opacity: 1; visibility: visible; }
-svg.perf-trend .asyv-chart-active-point { stroke: #20392e; stroke-width: 3px; }
-.perf-achievement { cursor: help; }
+.asyv-chart-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+}
+svg.perf-trend .asyv-chart-active-point {
+  stroke: #123529;
+  stroke-width: 3px;
+}
+.perf-achievement {
+  cursor: help;
+}
 @media (prefers-reduced-motion: reduce) {
-  .asyv-chart-tooltip { transition: none; }
+  .asyv-chart-tooltip { transition: none; transform: none; }
+  .asyv-chart-tooltip.is-visible { transform: none; }
 }
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .asyv-chart-tooltip{
+  background:#121e16;
+  border-color:#26372c;
+  color:var(--dk-ink);
+}
+html[data-theme="dark"] svg.perf-trend .asyv-chart-active-point{stroke:#a7c2b1}

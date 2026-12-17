@@ -1,1 +1,193 @@
-.sbi-overlay{position:fixed;inset:0;z-index:2000;background:rgba(17,24,39,.55);display:flex;align-items:center;justify-content:center;padding:16px}.sbi-modal{background:#fff;border-radius:18px;max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 70px #1116;color:#17382a}.sbi-header,.sbi-row-title,.sbi-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.sbi-header h2{margin:0}.sbi-header p{margin:4px 0 12px}.sbi-field{display:block;margin:16px 0}.sbi-modal input{border:1px solid #cbdcd3;padding:11px;width:100%;border-radius:9px}.sbi-modal button{background:#498060;color:#fff;border:0;border-radius:9px;padding:10px 16px;cursor:pointer}.sbi-modal button:disabled{opacity:.5;cursor:not-allowed}.sbi-modal .sbi-close,.sbi-modal .sbi-secondary,.sbi-modal .sbi-remove{background:#f0f6f1;color:#245c45}.sbi-bookrow{border:1px solid #d8e6dd;padding:14px;border-radius:10px;margin:10px 0}.sbi-row-controls{display:flex;align-items:end;gap:9px}.sbi-row-controls label{flex:1}.sbi-row-controls .sbi-qty{flex:0 0 105px}.sbi-bookinfo{margin:8px 0 0;color:#245c45}.sbi-error{color:#991b1b;background:#fff0f0;padding:9px;border-radius:8px}.sbi-footer{border-top:1px solid #e1e8e3;margin-top:18px;padding-top:18px}.sbi-footer span{flex:1;font-size:13px;color:#526b5d}.sbi-scroll{overflow:auto}.sbi-modal table{width:100%;border-collapse:collapse}.sbi-modal td,.sbi-modal th{padding:9px;border-bottom:1px solid #d9e6dd;text-align:left}@media(max-width:630px){.sbi-modal{padding:14px}.sbi-row-controls{flex-wrap:wrap}.sbi-row-controls label{flex:1 1 55%}.sbi-row-controls .sbi-qty{flex:1 1 35%}}
+/* ==========================================================================
+   Staff Bulk Issue modal — visual polish (presentation only)
+   Every selector preserved; only visual values refined.
+   ========================================================================== */
+.sbi-overlay{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  background:rgba(10,31,21,.68);
+  backdrop-filter:blur(7px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  animation:sbi-fade .2s ease both;
+}
+.sbi-modal{
+  --sbi-green:#286447;
+  --sbi-green-dark:#194936;
+  --sbi-ink:#173629;
+  --sbi-muted:#61776a;
+  --sbi-line:#dbe7df;
+  --sbi-line-strong:#c3d8cb;
+  --sbi-soft:#edf6ef;
+  background:#fff;
+  border:1px solid var(--sbi-line);
+  border-radius:20px;
+  max-width:980px;
+  width:100%;
+  max-height:92vh;
+  overflow:auto;
+  padding:26px;
+  box-shadow:0 28px 90px rgba(10,31,21,.38);
+  color:var(--sbi-ink);
+  animation:sbi-in .3s ease both;
+}
+.sbi-header,.sbi-row-title,.sbi-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sbi-header h2{margin:0;font-size:26px;letter-spacing:-.03em;color:var(--sbi-ink)}
+.sbi-header p{margin:5px 0 12px;color:var(--sbi-muted);font-size:14px}
+.sbi-field{display:block;margin:16px 0;color:#405d4d;font-size:13px;font-weight:750}
+.sbi-modal input{
+  border:1px solid #cadbd0;
+  padding:12px;
+  width:100%;
+  min-height:46px;
+  border-radius:10px;
+  font:inherit;
+  background:#fff;
+  color:var(--sbi-ink);
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.sbi-modal input:hover{border-color:#a9c6b4}
+.sbi-modal input:focus{border-color:#63a17d;box-shadow:0 0 0 4px rgba(99,161,125,.13);outline:none}
+.sbi-modal button{
+  background:linear-gradient(135deg,#3f815d,#245c40);
+  color:#fff;
+  border:1px solid transparent;
+  border-radius:11px;
+  padding:11px 16px;
+  font:inherit;
+  font-size:14px;
+  font-weight:750;
+  cursor:pointer;
+  box-shadow:0 5px 14px rgba(40,100,71,.16);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.sbi-modal button:hover:not(:disabled){transform:translateY(-2px);background:linear-gradient(135deg,#356f51,#1b4c35);box-shadow:0 10px 20px rgba(23,73,54,.26)}
+.sbi-modal button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.sbi-modal .sbi-close,
+.sbi-modal .sbi-secondary,
+.sbi-modal .sbi-remove{
+  background:#edf5ef;
+  color:var(--sbi-green-dark);
+  border-color:var(--sbi-line-strong);
+  box-shadow:none;
+}
+.sbi-modal .sbi-close:hover:not(:disabled),
+.sbi-modal .sbi-secondary:hover:not(:disabled),
+.sbi-modal .sbi-remove:hover:not(:disabled){
+  background:#dceadf;
+  border-color:#9bb9a6;
+  color:#173629;
+  box-shadow:0 8px 18px rgba(18,58,40,.12);
+}
+.sbi-bookrow{
+  position:relative;
+  border:1px solid #d8e6dd;
+  background:#f8fbf8;
+  padding:16px;
+  border-radius:13px;
+  margin:12px 0;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.sbi-bookrow:hover{border-color:var(--sbi-line-strong);box-shadow:0 8px 20px rgba(18,58,40,.06)}
+.sbi-row-controls{display:flex;align-items:end;gap:10px}
+.sbi-row-controls label{flex:1}
+.sbi-row-controls .sbi-qty{flex:0 0 105px}
+.sbi-bookinfo{margin:9px 0 0;color:#315d46;font-size:14px}
+.sbi-error{color:#8d241f;background:#fff0ef;border:1px solid #f3cbc7;padding:11px;border-radius:10px}
+.sbi-footer{border-top:1px solid #e1e8e3;margin-top:20px;padding-top:18px}
+.sbi-footer span{flex:1;font-size:13px;color:#526b5d}
+.sbi-scroll{overflow:auto;border:1px solid var(--sbi-line);border-radius:13px}
+.sbi-modal table{width:100%;border-collapse:separate;border-spacing:0}
+.sbi-modal td,.sbi-modal th{padding:12px 14px;border-bottom:1px solid #e8efea;text-align:left;vertical-align:middle}
+.sbi-modal td{font-variant-numeric:tabular-nums;color:#2f463b}
+.sbi-modal th{
+  position:sticky;
+  top:0;
+  z-index:1;
+  background:#eff6f1;
+  color:#315d46;
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  box-shadow:inset 0 -2px 0 var(--sbi-line);
+}
+
+/* ---------- Animations ---------- */
+@keyframes sbi-in{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes sbi-fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:630px){
+  .sbi-modal{padding:16px}
+  .sbi-row-controls{flex-wrap:wrap}
+  .sbi-row-controls label{flex:1 1 55%}
+  .sbi-row-controls .sbi-qty{flex:1 1 35%}
+}
+
+/* ---------- Reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+  .sbi-overlay,.sbi-modal{animation:none!important}
+  .sbi-modal button,.sbi-modal input,.sbi-bookrow{transition:none!important}
+}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .sbi-overlay{ background: #030806d9; }
+html[data-theme="dark"] .sbi-modal{
+  --sbi-green-dark: var(--dk-ink);
+  --sbi-ink: var(--dk-ink);
+  --sbi-muted: var(--dk-muted);
+  --sbi-line: var(--dk-line);
+  --sbi-line-strong: var(--dk-line-strong);
+  --sbi-soft: var(--dk-leaf-soft);
+  background: #121e16;
+  border-color: var(--sbi-line);
+  color: var(--sbi-ink);
+}
+html[data-theme="dark"] .sbi-field{ color: var(--dk-ink-soft); }
+html[data-theme="dark"] .sbi-modal input{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: var(--sbi-ink);
+}
+html[data-theme="dark"] .sbi-modal input:hover{ border-color: #2f4437; }
+html[data-theme="dark"] .sbi-modal button{
+  background: linear-gradient(135deg, #3f8f63, #246342);
+}
+html[data-theme="dark"] .sbi-modal button:hover:not(:disabled){
+  background: linear-gradient(135deg, #4a9c6e, #2a6d4a);
+}
+html[data-theme="dark"] .sbi-modal .sbi-close,
+html[data-theme="dark"] .sbi-modal .sbi-secondary,
+html[data-theme="dark"] .sbi-modal .sbi-remove{
+  background: #152219;
+  color: #d6e8dc;
+  border-color: var(--dk-line-strong);
+}
+html[data-theme="dark"] .sbi-modal .sbi-close:hover:not(:disabled),
+html[data-theme="dark"] .sbi-modal .sbi-secondary:hover:not(:disabled),
+html[data-theme="dark"] .sbi-modal .sbi-remove:hover:not(:disabled){
+  background: #16261c;
+  border-color: #2f4437;
+  color: var(--dk-ink);
+}
+html[data-theme="dark"] .sbi-bookrow{
+  border-color: var(--dk-line);
+  background: var(--dk-surface-2);
+}
+html[data-theme="dark"] .sbi-bookinfo{ color: #a7c2b1; }
+html[data-theme="dark"] .sbi-error{ color: #e28b7f; background: #3a1a17; border-color: #5a2b26; }
+html[data-theme="dark"] .sbi-footer{ border-top-color: #1d2b22; }
+html[data-theme="dark"] .sbi-footer span{ color: var(--dk-muted); }
+html[data-theme="dark"] .sbi-modal td,
+html[data-theme="dark"] .sbi-modal th{ border-bottom-color: #1d2b22; }
+html[data-theme="dark"] .sbi-modal td{ color: #cfdfd5; }
+html[data-theme="dark"] .sbi-modal th{
+  background: linear-gradient(180deg, #18271e, #132018);
+  color: #a7c2b1;
+  box-shadow: inset 0 -2px 0 var(--sbi-line);
+}

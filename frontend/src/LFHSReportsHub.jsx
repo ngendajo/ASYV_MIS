@@ -234,13 +234,20 @@ export default function LFHSReportsHub({accessToken='',apiBase='/api/lfhs-report
 }
 export function LibraryArea({api}){
  const [sub,setSub]=useState('loans');
- return <><div className="lfhs-reports-subtabs">{['books','copies','loans','authors','categories'].map(x=><button key={x} className={sub===x?'active':''} onClick={()=>setSub(x)}>{x}</button>)}</div>
+ const sections={
+  books:['Book catalog','Add, edit and review the library book titles.'],
+  copies:['Physical copies','Manage library numbers and copy conditions.'],
+  loans:['Borrowing and returns','Issue books and manage active loans.'],
+  authors:['Authors','Maintain the author list used by the catalog.'],
+  categories:['Categories','Organize books into clear categories.']
+ };
+ return <section className="lib-management"><div className="lib-management-heading"><div><span>Library management</span><h2>{sections[sub][0]}</h2><p>{sections[sub][1]}</p></div></div><div className="lfhs-reports-subtabs" aria-label="Library management sections">{['books','copies','loans','authors','categories'].map(x=><button key={x} className={sub===x?'active':''} aria-current={sub===x?'page':undefined} onClick={()=>setSub(x)}>{x}</button>)}</div>
  {sub==='authors'&&<CrudPage api={api} title="Authors" endpoint="authors/" fields={[{key:'author_name',label:'Author name',required:true}]} columns={[{key:'author_name',label:'Name'}]}/>}
  {sub==='categories'&&<CrudPage api={api} title="Categories" endpoint="categories/" fields={[{key:'category_name',label:'Category name',required:true}]} columns={[{key:'category_name',label:'Name'}]}/>}
  {sub==='books'&&<CrudPage api={api} title="Books" endpoint="books/" fields={[{key:'book_name',label:'Title',required:true},{key:'isbnumber',label:'ISBN'},{key:'number_of_books',label:'Catalog quantity',type:'number',required:true},{key:'author',label:'Author',lookup:'authors',type:'number',required:true},{key:'category',label:'Category',lookup:'categories',type:'number',required:true},{key:'price',label:'Price (RWF)',type:'number'}]} columns={[{key:'book_name',label:'Title'},{key:'author_name',label:'Author'},{key:'category_name',label:'Category'},{key:'isbnumber',label:'ISBN'},{key:'available',label:'Available copies'}]}/>}
  {sub==='copies'&&<CrudPage api={api} title="Physical book copies" endpoint="copies/" fields={[{key:'book',label:'Book title',lookup:'books',type:'number',required:true},{key:'library_number',label:'Library number',required:true},{key:'condition',label:'Condition'}]} columns={[{key:'library_number',label:'Library no.'},{key:'book_name',label:'Book title'},{key:'condition',label:'Condition'}]}/>}
  {sub==='loans'&&<LibraryLoans api={api}/>}
- </>;
+ </section>;
 }
 function LibraryLoans({api}){ return <LibraryCirculation api={api}/>; }
 

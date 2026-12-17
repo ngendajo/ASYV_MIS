@@ -1,24 +1,289 @@
-/* ASYV_MAMA_RESPONSIVE_V1 */
-.mama-workspace {container-type:inline-size; min-width:0; max-width:100%; color:#173d32;}
-.mama-workspace .mama-heading {margin:0 0 8px;font-size:clamp(1.3rem,3vw,2rem);}
-.mama-family-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:18px 0;}
-.mama-family-card {text-align:left;display:grid;gap:10px;padding:18px;border:1px solid #c9ded2;border-radius:16px;background:#fff;color:#173d32;cursor:pointer;min-width:0;box-shadow:0 3px 12px #173d3209;}
-.mama-family-card[aria-pressed=true] {background:#e7f3eb;border:2px solid #347b59;box-shadow:0 0 0 2px #347b5920;}
-.mama-family-card strong {font-size:1.1rem;overflow-wrap:anywhere;}
-.mama-family-card small {color:#4c6a5b;}
-.mama-family-card .mama-tag {justify-self:start;background:#e6eee9;color:#28533e;padding:4px 9px;border-radius:20px;font-size:.75rem;font-weight:700;}
-.mama-family-card .mama-tag.current {background:#347b59;color:white;}
-.mama-workspace input:not([type=checkbox]),.mama-workspace select {max-width:100%;padding:9px 12px;border:1px solid #c7d8ce;border-radius:9px;background:white;color:#173d32;}
-.mama-workspace input[placeholder] {width:min(100%,420px);box-sizing:border-box;}
-.mama-workspace table {width:100%;border-collapse:collapse;font-size:.88rem;}
-.mama-workspace th,.mama-workspace td {padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;}
-.mama-workspace th {background:#edf5ef;white-space:normal;}
-.mama-workspace td {border-bottom:1px solid #e5ece7;}
-.mama-workspace .mama-contact {display:grid;gap:3px;min-width:130px;font-size:.84rem;}
-.mama-contact a {color:#236345;overflow-wrap:anywhere;}
-.mama-workspace details {border:1px solid #dce8df;border-radius:10px;padding:12px;margin:10px 0;}
-.mama-workspace summary {cursor:pointer;font-weight:700;padding:6px;}
-.mama-workspace .mama-outcomes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0;}
-.mama-outcomes article {border:1px solid #dce8df;border-radius:12px;padding:14px;overflow-wrap:anywhere;}
-.mama-workspace button:focus-visible,.mama-family-card:focus-visible {outline:3px solid #247d54;outline-offset:3px;}
-@container (max-width:600px) {.mama-workspace .mama-member-table {min-width:650px;} .mama-workspace .button {white-space:normal;} }
+/* ==========================================================================
+   Family Mother Dashboard — visual polish (presentation only)
+   Class names preserved so FamilyMotherDashboard.jsx keeps working.
+   Scoped tokens + refinements; shared .fa-* cards stay neutral here so the
+   AttendanceWorkspace that reuses them is not affected (mama keeps its own
+   green/red contrast via MamaAbsenceCards.css).
+   ========================================================================== */
+.mama-workspace{
+  --mw-forest:#245642;
+  --mw-forest-deep:#123529;
+  --mw-leaf:#3d7a58;
+  --mw-gold:#e8963a;
+  --mw-page:#f4f7f4;
+  --mw-ink:#1f342c;
+  --mw-muted:#6d8075;
+  --mw-line:#e2eae3;
+  --mw-line-strong:#c3d8cb;
+  --mw-soft:#edf6ef;
+  --mw-gold-soft:#f6e6cb;
+  --mw-shadow:0 12px 32px rgba(18,58,40,.08);
+  --mw-shadow-lg:0 22px 52px rgba(18,58,40,.14);
+
+  container-type:inline-size;
+  min-width:0;
+  max-width:100%;
+  color:var(--mw-ink);
+  font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  line-height:1.55;
+  animation:mama-fade .5s ease both;
+}
+@keyframes mama-fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes mama-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.mama-workspace .mama-heading{
+  margin:0 0 8px;
+  color:var(--mw-forest-deep);
+  font-family:var(--font-display,'Sora'),'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(1.3rem,3vw,2rem);
+  letter-spacing:-.02em;
+}
+.mama-workspace h3{
+  position:relative;
+  margin:20px 0 10px;
+  padding-left:14px;
+  color:var(--mw-forest-deep);
+  font-size:1.15rem;
+  letter-spacing:-.01em;
+}
+.mama-workspace h3::before{
+  position:absolute;
+  left:0;
+  top:3px;
+  bottom:3px;
+  width:4px;
+  content:"";
+  border-radius:4px;
+  background:linear-gradient(180deg,var(--mw-leaf),var(--mw-gold));
+}
+.mama-workspace h4{margin:12px 0 6px;color:var(--mw-forest-deep);font-size:.98rem}
+
+/* ---------- Family cards ---------- */
+.mama-family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:18px 0}
+.mama-family-card{
+  position:relative;
+  overflow:hidden;
+  text-align:left;
+  display:grid;
+  gap:9px;
+  padding:18px;
+  border:1px solid var(--mw-line);
+  border-radius:18px;
+  background:linear-gradient(180deg,#fff,#fbfdfb);
+  color:var(--mw-ink);
+  cursor:pointer;
+  min-width:0;
+  box-shadow:var(--mw-shadow);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+  animation:mama-rise .5s ease backwards;
+}
+.mama-family-card::before{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:4px;
+  content:"";
+  background:linear-gradient(90deg,var(--mw-leaf),var(--mw-gold));
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .3s ease;
+}
+.mama-family-card::after{
+  position:absolute;
+  right:-40px;
+  bottom:-50px;
+  width:132px;
+  height:132px;
+  content:"";
+  border-radius:50%;
+  background:var(--mw-soft);
+  transition:transform .3s ease,background .3s ease;
+}
+.mama-family-card>*{position:relative;z-index:1}
+.mama-family-card:hover{transform:translateY(-3px);border-color:var(--mw-line-strong);box-shadow:var(--mw-shadow-lg)}
+.mama-family-card:hover::before{transform:scaleX(1)}
+.mama-family-card:hover::after{transform:scale(1.15);background:var(--mw-gold-soft)}
+.mama-family-card[aria-pressed=true]{
+  border-color:var(--mw-leaf);
+  background:linear-gradient(180deg,#eef7f1,#e7f2eb);
+  box-shadow:0 0 0 3px rgba(61,122,88,.18),var(--mw-shadow);
+}
+.mama-family-card[aria-pressed=true]::before{transform:scaleX(1)}
+.mama-family-card[aria-pressed=true]::after{background:rgba(232,150,58,.28)}
+.mama-family-card strong{font-size:1.08rem;color:var(--mw-forest-deep);overflow-wrap:anywhere}
+.mama-family-card small{color:var(--mw-muted)}
+.mama-family-card .mama-tag{
+  justify-self:start;
+  padding:4px 11px;
+  border-radius:999px;
+  background:var(--mw-soft);
+  color:#28533e;
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.mama-family-card .mama-tag.current{background:linear-gradient(135deg,#3f815d,#245c40);color:#fff}
+
+/* ---------- Inputs ---------- */
+.mama-workspace input:not([type=checkbox]),
+.mama-workspace select{
+  max-width:100%;
+  padding:10px 12px;
+  border:1px solid #cadbd0;
+  border-radius:10px;
+  background:#fff;
+  color:var(--mw-ink);
+  font:inherit;
+  font-size:14px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.mama-workspace input:not([type=checkbox]):hover,
+.mama-workspace select:hover{border-color:#a9c6b4}
+.mama-workspace input:not([type=checkbox]):focus,
+.mama-workspace select:focus{border-color:#63a17d;box-shadow:0 0 0 4px rgba(99,161,125,.14);outline:none}
+.mama-workspace input[placeholder]{width:min(100%,420px);box-sizing:border-box}
+
+/* ---------- Tables ---------- */
+.mama-workspace table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem}
+.mama-workspace th,
+.mama-workspace td{padding:11px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--mw-line)}
+.mama-workspace th{
+  position:sticky;
+  top:0;
+  z-index:1;
+  background:#eff6f1;
+  color:#315d46;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  white-space:normal;
+  box-shadow:inset 0 -2px 0 var(--mw-line);
+}
+.mama-workspace tbody tr{transition:background .18s ease}
+.mama-workspace tbody tr:nth-child(even){background:#fafcfb}
+.mama-workspace tbody tr:hover{background:#e3efe6}
+.mama-workspace .mama-contact{display:grid;gap:3px;min-width:130px;font-size:.84rem}
+.mama-contact strong{color:var(--mw-forest-deep)}
+.mama-contact a{color:#236345;overflow-wrap:anywhere}
+
+/* ---------- Details / outcomes ---------- */
+.mama-workspace details{
+  border:1px solid var(--mw-line);
+  border-radius:12px;
+  padding:6px 12px 12px;
+  margin:10px 0;
+  background:#fbfdfb;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.mama-workspace details[open]{border-color:var(--mw-line-strong);background:#fff;box-shadow:var(--mw-shadow)}
+.mama-workspace summary{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 4px;
+  color:var(--mw-forest-deep);
+  font-weight:750;
+  cursor:pointer;
+  list-style:none;
+}
+.mama-workspace summary::-webkit-details-marker{display:none}
+.mama-workspace summary::before{content:"▸";color:var(--mw-leaf);display:inline-block;transition:transform .2s ease}
+.mama-workspace details[open] summary::before{transform:rotate(90deg)}
+.mama-workspace .mama-outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+.mama-outcomes article{
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--mw-line);
+  border-radius:14px;
+  padding:14px;
+  background:linear-gradient(180deg,#fff,#fbfdfb);
+  box-shadow:var(--mw-shadow);
+  overflow-wrap:anywhere;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.mama-outcomes article:hover{transform:translateY(-2px);box-shadow:var(--mw-shadow-lg)}
+.mama-outcomes article h3{margin:0 0 8px;padding-left:0;font-size:1rem}
+.mama-outcomes article h3::before{display:none}
+.mama-outcomes article p{color:var(--mw-muted);font-size:.88rem}
+
+/* ---------- Focus ---------- */
+.mama-workspace button:focus-visible,
+.mama-family-card:focus-visible{outline:3px solid rgba(61,122,88,.5);outline-offset:3px}
+
+/* ---------- Staggered family cards ---------- */
+.mama-family-card:nth-child(2){animation-delay:.06s}
+.mama-family-card:nth-child(3){animation-delay:.12s}
+.mama-family-card:nth-child(4){animation-delay:.18s}
+.mama-family-card:nth-child(5){animation-delay:.24s}
+.mama-family-card:nth-child(6){animation-delay:.3s}
+
+@container (max-width:600px){.mama-workspace .mama-member-table{min-width:640px}.mama-workspace .button{white-space:normal}}
+
+/* ---------- Reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+  .mama-workspace,
+  .mama-workspace *,
+  .mama-workspace *::before,
+  .mama-workspace *::after{animation:none!important;transition:none!important}
+}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .mama-workspace{
+  --mw-forest-deep: var(--dk-ink);
+  --mw-leaf: #6fc296;
+  --mw-gold: var(--dk-gold);
+  --mw-page: var(--dk-bg);
+  --mw-ink: var(--dk-ink);
+  --mw-muted: var(--dk-muted);
+  --mw-line: var(--dk-line);
+  --mw-line-strong: var(--dk-line-strong);
+  --mw-soft: var(--dk-leaf-soft);
+  --mw-gold-soft: var(--dk-gold-soft);
+  --mw-shadow: var(--dk-shadow-sm);
+  --mw-shadow-lg: var(--dk-shadow);
+}
+html[data-theme="dark"] .mama-family-card{
+  background: linear-gradient(180deg, #111c15, #0d1710);
+  border-color: var(--mw-line);
+  color: var(--mw-ink);
+}
+html[data-theme="dark"] .mama-family-card[aria-pressed=true]{
+  border-color: var(--mw-leaf);
+  background: linear-gradient(180deg, #16271e, #132018);
+}
+html[data-theme="dark"] .mama-family-card .mama-tag{ color: #d6e8dc; }
+html[data-theme="dark"] .mama-workspace input:not([type=checkbox]),
+html[data-theme="dark"] .mama-workspace select{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: var(--mw-ink);
+}
+html[data-theme="dark"] .mama-workspace input:not([type=checkbox]):hover,
+html[data-theme="dark"] .mama-workspace select:hover{ border-color: #2f4437; }
+html[data-theme="dark"] .mama-workspace th,
+html[data-theme="dark"] .mama-workspace td{ border-bottom-color: var(--mw-line); }
+html[data-theme="dark"] .mama-workspace th{
+  background: linear-gradient(180deg, #18271e, #132018);
+  color: #a7c2b1;
+  box-shadow: inset 0 -2px 0 var(--mw-line);
+}
+html[data-theme="dark"] .mama-workspace td{ color: #cfdfd5; }
+html[data-theme="dark"] .mama-workspace tbody tr:nth-child(even){ background: #0f1a13; }
+html[data-theme="dark"] .mama-workspace tbody tr:hover{ background: #16261c; }
+html[data-theme="dark"] .mama-contact a{ color: #6fc296; }
+html[data-theme="dark"] .mama-workspace details{
+  border-color: var(--mw-line);
+  background: var(--dk-surface-2);
+}
+html[data-theme="dark"] .mama-workspace details[open]{
+  border-color: var(--mw-line-strong);
+  background: #16271e;
+  box-shadow: var(--mw-shadow);
+}
+html[data-theme="dark"] .mama-outcomes article{
+  background: linear-gradient(180deg, #111c15, #0d1710);
+  border-color: var(--mw-line);
+}

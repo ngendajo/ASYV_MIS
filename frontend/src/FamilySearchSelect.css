@@ -6,3 +6,17 @@
 .family-option small { color:#667085; flex-shrink:0; }
 .family-no-results,.family-hint { display:block; padding:10px 12px; color:#667085; }
 .family-current { display:block; margin-top:4px; color:#64748b; }
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .family-results{
+  background:#16241c;
+  border-color:#26372c;
+  box-shadow:0 10px 22px #00000073;
+}
+html[data-theme="dark"] .family-option{color:var(--dk-ink)}
+html[data-theme="dark"] .family-option:hover,
+html[data-theme="dark"] .family-option.active{background:#1c2f23}
+html[data-theme="dark"] .family-option small{color:var(--dk-muted)}
+html[data-theme="dark"] .family-no-results,
+html[data-theme="dark"] .family-hint{color:var(--dk-muted)}
+html[data-theme="dark"] .family-current{color:var(--dk-muted)}

@@ -4,6 +4,7 @@ import CRCAlumniEditor from './CRCAlumniEditor';
 // ASYV_ADMISSIONS_AND_PHOTOS_V1: profile images appear immediately after No.
 // ASYV_EXEC_DROPPED_DECEASED_V1: deceased includes graduated alumni and other student statuses.
 import React, {useState, useEffect, useRef} from 'react';
+import {createPortal} from 'react-dom';
 import {api} from './api';
 import './KPIPopup.css';
 
@@ -39,7 +40,7 @@ export default function PeopleRosterPopup({token,scope,title,weekStart,weekEnd,t
   const onScroll=e=>{const t=e.currentTarget;if(t.scrollHeight-t.scrollTop-t.clientHeight<150)loadMore()};
   const leap=activeScope.startsWith('leap_');
   const showClass=!['alumni','dropped','deceased'].includes(activeScope);
-  return <div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+  return createPortal(<div className="kpi-popup-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
    <section className="kpi-popup" role="dialog" aria-modal="true" aria-label={title||'Student list'} style={{maxWidth:1250,width:'96vw'}}>
     <header className="kpi-popup-header"><div>{absentView&&<button type="button" className="perf-alt" onClick={backToRoster} style={{marginBottom:8}}>← Back to LEAP summary</button>}<h2>{absentView?'Absent LEAP students (unique)':(title||'Student list')}</h2>{leap&&<p className="perf-muted">Reporting period: {weekStart} to {weekEnd} · Unique students</p>}</div><button type="button" className="perf-alt" onClick={onClose}>✕ Close</button></header>
     {leap&&summary&&<div className="kpi-popup-stats" style={{display:'flex',flexWrap:'wrap',gap:12}}>
@@ -69,5 +70,5 @@ export default function PeopleRosterPopup({token,scope,title,weekStart,weekEnd,t
        {/* ASYV_ALUMNI_HISTORY_POPUP_V1 */}{(activeScope==='alumni'||allowAlumniEdit) ? <CRCAlumniEditor key={selectedAlumni.id} token={token} person={selectedAlumni} onClose={()=>setSelectedAlumni(null)} readOnly={!allowAlumniEdit} embedded/> : <HistoricalAcademicRecords key={selectedAlumni.id} token={token} studentId={selectedAlumni.id}/>}
      </section>
    </div>}
-  </div>;
+  </div>, document.body);
 }

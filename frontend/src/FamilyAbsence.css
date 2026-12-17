@@ -1,13 +1,114 @@
-.fa-search{display:flex;flex-direction:column;gap:7px;margin:14px 0;font-size:13px;color:#456451;max-width:450px}.fa-search input{padding:11px;border:1px solid #ccdcd0;border-radius:10px}
+/* ==========================================================================
+   Shared absence cards (.fa-*) — visual polish (presentation only)
+   Used by both FamilyMotherDashboard and AttendanceWorkspace, so the base
+   stays neutral (white). The mama-specific green/red contrast is layered on
+   in MamaAbsenceCards.css.
+   ========================================================================== */
+.fa-search{display:flex;flex-direction:column;gap:7px;margin:14px 0;font-size:13px;font-weight:650;color:#456451;max-width:450px}
+.fa-search input{
+  padding:11px 13px;
+  border:1px solid #ccdcd0;
+  border-radius:10px;
+  background:#fff;
+  color:#1f342c;
+  font:inherit;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.fa-search input:hover{border-color:#a9c6b4}
+.fa-search input:focus{border-color:#63a17d;box-shadow:0 0 0 4px rgba(99,161,125,.14);outline:none}
+
 .fa-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:16px 0}
-.fa-student{border:1px solid #dae6de;border-radius:13px;background:white;overflow:hidden}
+.fa-student{
+  position:relative;
+  border:1px solid #dae6de;
+  border-radius:14px;
+  background:#fff;
+  overflow:hidden;
+  box-shadow:0 6px 18px rgba(18,58,40,.06);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+  animation:fa-rise .45s ease backwards;
+}
+.fa-student:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(18,58,40,.12)}
 .fa-student-active{border-color:#bf5d44;background:#fffaf7}
-.fa-student-choice{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:transparent;color:#214a38;text-align:left;border:0;cursor:pointer}
+.fa-student-choice{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:14px 16px;
+  background:transparent;
+  color:#214a38;
+  text-align:left;
+  border:0;
+  cursor:pointer;
+  font:inherit;
+  transition:background .18s ease;
+}
+.fa-student-choice:hover{background:rgba(61,122,88,.06)}
 .fa-student-choice>span:nth-child(2){display:flex;flex:1;flex-direction:column;min-width:0;overflow-wrap:anywhere}
-.fa-student-choice strong{font-size:14px}.fa-student-choice small{color:#6f8277;font-size:12px;margin-top:4px}
-.fa-check{display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;border:1px solid #9fbfa9;font-size:16px}
-.fa-student-active .fa-check{color:#fff;background:#b5513d;border-color:#b5513d}
-.fa-state{font-size:12px;color:#52705b;white-space:nowrap}.fa-student-active .fa-state{color:#a6422b;font-weight:700}
-.fa-reason{display:flex;flex-direction:column;gap:6px;margin:0 15px 15px;font-size:13px;font-weight:600;color:#52392d}
-.fa-reason textarea{width:100%;box-sizing:border-box;resize:vertical;padding:10px;border:1px solid #d9bba8;border-radius:9px;font:inherit;background:#fff;color:#382b22}
-.fa-removal{margin:0 14px 12px;color:#b24731;font-size:12px}
+.fa-student-choice strong{font-size:14px}
+.fa-student-choice small{color:#6f8277;font-size:12px;margin-top:4px}
+.fa-check{
+  display:grid;
+  place-items:center;
+  min-width:32px;
+  height:32px;
+  border-radius:50%;
+  border:1px solid #9fbfa9;
+  color:#3d7a58;
+  font-size:16px;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.fa-student-active .fa-check{color:#fff;background:#b5513d;border-color:#b5513d;transform:scale(1.06)}
+.fa-state{font-size:12px;color:#52705b;white-space:nowrap}
+.fa-student-active .fa-state{color:#a6422b;font-weight:750}
+.fa-reason{display:flex;flex-direction:column;gap:6px;margin:0 15px 15px;font-size:13px;font-weight:650;color:#52392d;animation:fa-rise .3s ease both}
+.fa-reason textarea{
+  width:100%;
+  box-sizing:border-box;
+  resize:vertical;
+  padding:10px 12px;
+  border:1px solid #d9bba8;
+  border-radius:10px;
+  font:inherit;
+  background:#fff;
+  color:#382b22;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.fa-reason textarea:focus{border-color:#b5513d;box-shadow:0 0 0 4px rgba(181,81,61,.14);outline:none}
+.fa-removal{margin:0 14px 12px;color:#b24731;font-size:12px;font-weight:650}
+
+@keyframes fa-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .fa-student,
+  .fa-reason{animation:none!important;transition:none!important}
+}
+
+/* ===== DARK MODE ===== */
+html[data-theme="dark"] .fa-search{ color: var(--dk-ink-soft); }
+html[data-theme="dark"] .fa-search input{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: var(--dk-ink);
+}
+html[data-theme="dark"] .fa-search input:hover{ border-color: #2f4437; }
+html[data-theme="dark"] .fa-student{
+  border-color: var(--dk-line);
+  background: var(--dk-surface);
+  box-shadow: 0 6px 18px #0000004d;
+}
+html[data-theme="dark"] .fa-student-active{ border-color: #b5513d; background: #3a1a17; }
+html[data-theme="dark"] .fa-student-choice{ color: var(--dk-ink); }
+html[data-theme="dark"] .fa-student-choice:hover{ background: rgba(70, 160, 111, .12); }
+html[data-theme="dark"] .fa-student-choice small{ color: var(--dk-muted); }
+html[data-theme="dark"] .fa-check{ border-color: var(--dk-line-strong); color: #6fc296; }
+html[data-theme="dark"] .fa-state{ color: var(--dk-muted); }
+html[data-theme="dark"] .fa-student-active .fa-state{ color: #e28b7f; }
+html[data-theme="dark"] .fa-reason{ color: var(--dk-ink-soft); }
+html[data-theme="dark"] .fa-reason textarea{
+  border-color: var(--dk-line-strong);
+  background: #152219;
+  color: var(--dk-ink);
+}
+html[data-theme="dark"] .fa-removal{ color: #e28b7f; }

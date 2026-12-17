@@ -976,13 +976,33 @@ def attendance_details(request):
     total=len(students)
     expected=total
     unique=len({r['student_id'] for r in records})
+    # ASYV_ATTENDANCE_ROSTER: list the WHOLE cohort (present and absent) so the
+    # attendance popup can show every student, not only the absences. Purely
+    # additive; the existing 'records' payload is unchanged.
+    absence=defaultdict(lambda: {'dates':set(), 'periods':set()})
+    for r in records:
+        bucket=absence[r['student_id']]
+        bucket['dates'].add(r['date'])
+        bucket['periods'].update(r['periods'])
+    roster=[]
+    for s in students:
+        info=absence.get(s.id)
+        c=classes.get(s.id)
+        roster.append({'student_id':s.id, 'student':s.user.names,
+          'registration':s.user.reg_number or '', 'gender':gender(s),
+          'grade':group_key(s), 'class':c.name if c else '—',
+          'family':s.family.name if s.family_id else '—',
+          'absent_days':len(info['dates']) if info else 0,
+          'absent_periods':sorted(info['periods']) if info else [],
+          'absent_dates':sorted(info['dates']) if info else [],
+          'status':'Absent' if info else 'Present'})
     return Response({'mode':mode,'start':start.isoformat(),
       'end':final.isoformat() if final>=start else end.isoformat(),
       'days':days,'total_students':total,'expected':expected,
       'absences':len(records),'unique_absent':unique,
       'attendance':round(100*max(0,total-unique)/total,2)
                    if total else None,
-      'grades':result,'records':records})
+      'grades':result,'records':records,'roster':roster})
 
 
 
