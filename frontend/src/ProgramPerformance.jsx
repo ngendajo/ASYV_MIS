@@ -141,6 +141,11 @@ function DepartmentTrend({departments=[],indicators=[],trends=[]}){
 function AttendanceDrilldown({token, mode, term, start, end, onClose}) {
  const [data,setData]=useState(null),[error,setError]=useState('');
  const [search,setSearch]=useState(''),[filter,setFilter]=useState({grade:'',gender:''});
+ useEffect(()=>{
+  const previousOverflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  return()=>{document.body.style.overflow=previousOverflow};
+ },[]);
  useEffect(()=>{let live=true;setData(null);setError('');setFilter({grade:'',gender:''});
   const q=new URLSearchParams({mode,term:String(term||''),start,end});
   api(`program-performance/attendance-details/?${q}`,{token})
@@ -157,7 +162,7 @@ function AttendanceDrilldown({token, mode, term, start, end, onClose}) {
  const fmt=v=>`${asNumber(v).toFixed(2)}%`;
  const styles={heading:{background:'#357418',color:'white'},absent:{background:'#fff0e4'},present:{background:'#e8f1eb'},total:{background:'#f5e9c5'}};
  const cells=(r,k)=><React.Fragment key={k}><td>{link(r.absent_girls_unique,r.grade,'Girls')}</td><td>{link(r.absent_boys_unique,r.grade,'Boys')}</td><td>{link(r.absent_unique,r.grade)}</td><td>{fmt(r.total?100*r.absent_unique/r.total:0)}</td><td>{r.girls}</td><td>{r.boys}</td><td>{r.total}</td></React.Fragment>;
- return <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(0,0,0,.62)',overflow:'auto',padding:'3vh 2vw'}} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+ return <div className="asyv-attendance-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
   <section role="dialog" aria-modal="true" aria-label="Student attendance report" className="asyv-attendance-popup" style={{maxWidth:'min(1600px,100%)',margin:'auto',padding:20,background:'#fff',borderRadius:14,color:'#191919'}}>
    <div className="asyv-ap-headbar"><h2 style={{color:'#2c6419'}}>1.2. Students Attendance · {mode==='family'?'Parental Wholeness':'Academics (LFHS)'}</h2><button type="button" className="asyv-ap-close" onClick={onClose}>Close ✕</button></div>
    <p>{start} to {end} · Click a grade or girls/boys/total number to filter the list of absent students.</p>
@@ -201,12 +206,12 @@ function AttendanceDrilldown({token, mode, term, start, end, onClose}) {
 }
 
 function KPICard({indicator,onOpen}){
-  return <div className={`perf-card perf-kpi perf-${indicator.status}`} role="button" tabIndex={0} title="Open recorded cases and summaries" onClick={()=>onOpen?.(indicator)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onOpen?.(indicator)}}} style={{cursor:'pointer'}}>
+  return <button type="button" className={`perf-card perf-kpi perf-${indicator.status}`} title="Open recorded cases and summaries" aria-label={`Open ${indicator.label}: ${formatValue(indicator.value,indicator.unit)}`} onClick={()=>onOpen?.(indicator)}>
     <div className="perf-label">{indicator.label}</div>
     <div className="perf-value">{formatValue(indicator.value,indicator.unit)}</div>
     <div className={`perf-pill perf-pill-${indicator.status}`}>{statusText[indicator.status]||'Unknown'}</div>
     <div className="perf-muted">Target {indicator.direction==='min'?'≥':'≤'} {indicator.target}{indicator.unit}</div>
-  </div>;
+  </button>;
 }
 
 function EventForm({token,department,onSaved}){

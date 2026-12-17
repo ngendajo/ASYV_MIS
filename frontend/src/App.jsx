@@ -247,8 +247,40 @@ export default function App(){
   const token=session?.token;const admin=!!me?.is_administrator;const directoryViewer=!!(me?.can_view_directory||admin);const sentinel=useRef(null);const tableScroll=useRef(null);const [mustChange,setMustChange]=useState(false);const [ownPassword,setOwnPassword]=useState(false);
   // ASYV_SIDEBAR_TOGGLE: remember whether the user hid the navigation rail.
   const [sidebarCollapsed,setSidebarCollapsed]=useState(()=>{try{return localStorage.getItem('asyv-sidebar')==='collapsed'}catch{return false}});
-  const toggleSidebar=()=>{if(typeof window!=='undefined'&&window.matchMedia('(max-width:760px)').matches){setMenu(v=>!v);return;}setSidebarCollapsed(v=>{const next=!v;try{localStorage.setItem('asyv-sidebar',next?'collapsed':'open')}catch{}return next;});};
+ const [topbarCollapsed,setTopbarCollapsed]=useState(()=>{try{return localStorage.getItem('asyv-topbar')==='collapsed'}catch{return false}});
+  const toggleSidebar=()=>{if(typeof window!=='undefined'&&window.matchMedia('(max-width:960px)').matches){setMenu(v=>!v);return;}setSidebarCollapsed(v=>{const next=!v;try{localStorage.setItem('asyv-sidebar',next?'collapsed':'open')}catch{}return next;});};
+ const closeMobileDrawer=()=>{setMenu(false)};
   const collapseSidebar=()=>{setMenu(false);setSidebarCollapsed(true);try{localStorage.setItem('asyv-sidebar','collapsed')}catch{}};
+ const toggleTopbar=()=>setTopbarCollapsed(v=>{const next=!v;try{localStorage.setItem('asyv-topbar',next?'collapsed':'open')}catch{}return next});
+  useEffect(()=>{
+   if(!menu)return;
+   const previousOverflow=document.body.style.overflow;
+   const closeOnEscape=(event)=>{if(event.key==='Escape')setMenu(false)};
+   document.body.style.overflow='hidden';
+   window.addEventListener('keydown',closeOnEscape);
+   return()=>{
+    document.body.style.overflow=previousOverflow;
+    window.removeEventListener('keydown',closeOnEscape);
+   };
+  },[menu]);
+ useEffect(()=>{
+  const desktop=()=>{if(window.matchMedia('(min-width:961px)').matches)setMenu(false)};
+  window.addEventListener('resize',desktop);
+  return()=>window.removeEventListener('resize',desktop);
+ },[]);
+ useEffect(()=>{
+  const topbar=document.querySelector('.topbar');
+  if(!topbar)return;
+  const update=()=>document.documentElement.style.setProperty('--asyv-sticky-top',topbarCollapsed?'0px':`${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+  update();
+  const observer=new ResizeObserver(update);
+  observer.observe(topbar);
+  window.addEventListener('resize',update);
+  return()=>{
+  observer.disconnect();
+  window.removeEventListener('resize',update);
+  };
+ },[session,section,mustChange,topbarCollapsed]);
   useEffect(()=>{let live=true;setHrAccess(false);if(token&&!mustChange)api('hr/me/',{token}).then(()=>{if(live)setHrAccess(true)}).catch(()=>{});return()=>{live=false}},[token,mustChange]);
   // ASYV_HR_SINGLE_WORKSPACE_V1: use server-authorized dashboard roles.
  useEffect(()=>{
@@ -331,10 +363,10 @@ export default function App(){
  const isPeople=section==='people';
  const selectSection=(next)=>{setSection(next);setMenu(false);setError('');if(next==='accounts'){setCategory('all');setTyped('');}else if(next==='people'){setCategory('students');setTyped('');}};
  const directoryHeader=section==='accounts'?'USER ACCOUNTS':'PEOPLE DIRECTORY';
- return <div className={'shell'+(sidebarCollapsed?' nav-collapsed':'')}>
+ return <div className={'shell'+(sidebarCollapsed?' nav-collapsed':'')+(menu?' drawer-open':'')+(topbarCollapsed?' topbar-collapsed':'')}>
  {token&&<AIChat key={token} token={token}/>} 
- <aside className={'sidebar'+(menu?' expanded':'')} aria-label="Primary navigation">
-  <div className="brand"><div className="brand-main"><Logo size={34}/><div className="brand-text"><strong>ASYV MIS</strong><small>Agahozo-Shalom Youth Village</small></div></div><button type="button" className="sidebar-collapse" onClick={collapseSidebar} aria-label="Hide navigation rail" title="Hide navigation"><ChevronLeft size={18}/></button></div>
+ <aside id="primary-navigation" className={'sidebar'+(menu?' expanded':'')} aria-label="Primary navigation">
+  <div className="brand"><div className="brand-main"><Logo size={34}/><div className="brand-text"><strong>ASYV MIS</strong><small>Agahozo-Shalom Youth Village</small></div></div><button type="button" className="sidebar-collapse" onPointerDown={e=>e.stopPropagation()} onClick={()=>{if(window.matchMedia('(max-width:960px)').matches)closeMobileDrawer();else collapseSidebar()}} aria-label={menu?'Close navigation':'Hide navigation rail'} aria-expanded={menu} title={menu?'Close navigation':'Hide navigation'}><ChevronLeft className="sidebar-collapse-desktop" size={18}/><X className="sidebar-collapse-mobile" size={20}/></button></div>
   <div className="nav-groups">
    <p className="nav-caption">OVERVIEW</p>
    <button type="button" className={'nav-link'+(section==='home'?' selected':'')} aria-current={section==='home'?'page':undefined} onClick={()=>selectSection('home')}><Home size={18}/><span>Home</span></button>
@@ -358,8 +390,9 @@ export default function App(){
    <button type="button" className="nav-link" onClick={logout}><LogOut size={18}/><span>Sign out</span></button>
   </div>
  </aside>
- {menu&&<div className="mobile-shade" onClick={()=>setMenu(false)}/>}
- <div className="main"><header className="topbar"><div className="top-ident"><button type="button" className="mobile-menu iconbutton" onClick={toggleSidebar} aria-label="Toggle navigation"><Menu size={22}/></button><div><strong>{section==='people'?'People Directory':titleBySection[section]||'Home'}</strong><span>ASYV Management Information System</span></div></div><div className="top-account"><div className="asyv-year-person"><span className="asyv-person-name">{me?.user?.names||me?.user?.email||'User'}</span><label className="asyv-year-picker"><span>Academic year</span><select aria-label="Academic year" value={selectedAcademicYear} onChange={e=>setSelectedAcademicYear(e.target.value)} disabled={!academicYears.length}><option value="">{academicYearError?'Academic years unavailable':academicYears.length?'Select academic year':'Loading academic years…'}</option>{academicYears.map(y=><option key={y.id} value={String(y.id)}>{y.name}{y.is_current?' (Current)':''}</option>)}</select></label></div><ThemeToggle/><button className="button outline small" onClick={()=>setOwnPassword(true)}>Change password</button><button className="iconbutton" onClick={logout} title="Sign out"><LogOut size={18}/></button></div></header>
+ {menu&&<button type="button" className="mobile-shade" onClick={()=>setMenu(false)} aria-label="Close navigation"/>}
+ <div className="main"><header className="topbar"><div className="top-ident"><button type="button" className="mobile-menu iconbutton" onClick={toggleSidebar} aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menu}><Menu size={22}/></button><div><strong>{section==='people'?'People Directory':titleBySection[section]||'Home'}</strong><span>ASYV Management Information System</span></div></div><div className="top-account"><div className="asyv-year-person"><span className="asyv-person-name">{me?.user?.names||me?.user?.email||'User'}</span><label className="asyv-year-picker"><span>Academic year</span><select aria-label="Academic year" value={selectedAcademicYear} onChange={e=>setSelectedAcademicYear(e.target.value)} disabled={!academicYears.length}><option value="">{academicYearError?'Academic years unavailable':academicYears.length?'Select academic year':'Loading academic years…'}</option>{academicYears.map(y=><option key={y.id} value={String(y.id)}>{y.name}{y.is_current?' (Current)':''}</option>)}</select></label></div><ThemeToggle/><button className="button outline small" onClick={()=>setOwnPassword(true)}>Change password</button><button className="iconbutton" onClick={logout} title="Sign out"><LogOut size={18}/></button><button type="button" className="topbar-hide iconbutton" onClick={toggleTopbar} aria-label="Hide top navigation" title="Hide top navigation"><ChevronDown size={19}/></button></div></header>
+ {topbarCollapsed&&<button type="button" className="topbar-reveal iconbutton" onClick={toggleTopbar} aria-label="Show top navigation" title="Show top navigation"><ChevronDown size={19} style={{transform:'rotate(180deg)'}}/></button>}
  {/* ASYV_HR_DASHBOARD_NAV_V2 */}
  {hrAccess&&!(hrSingleWorkspaceToken===token&&section==='home')&&['home','program-performance','lfhs-reports','human-resources'].includes(section)&&<nav className="asyv-hr-dashboard-nav" aria-label="Dashboard workspaces" style={{display:'flex',flexWrap:'wrap',gap:8,padding:'10px 16px',alignItems:'center'}}>
  <button type="button" className={'button '+(section==='human-resources'?'outline':'primary')} onClick={()=>selectSection(section==='human-resources'?hrReturn.current:section==='program-performance'?'program-performance':'home')}> <BookOpen size={17}/> Dashboard</button>

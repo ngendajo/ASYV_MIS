@@ -1580,3 +1580,607 @@ html[data-theme="dark"] .auth-card { border-color: #2b3d31; }
 .password-change-overlay { z-index: 410; }
 @media (max-height: 620px) { .dialog { max-height: 92vh; } }
 
+/* ============================================================
+   ASYV MIS — FINAL VISIBILITY & RESPONSIVE PASS
+   Keeps actions, headings and data visible at every supported size.
+   ============================================================ */
+.shell,
+.main,
+.content {
+  min-width: 0;
+  max-width: 100%;
+}
+.main { overflow-x: clip; }
+.content { overflow-x: clip; }
+.topbar,
+.page-head,
+.toolbar,
+.asyv-people-boxes,
+.asyv-admin-quick-nav,
+.asyv-hr-dashboard-nav {
+  min-width: 0;
+}
+.nav-link {
+  min-height: 44px;
+}
+.button,
+.asyv-admin-quick-link,
+.asyv-people-boxes .asyv-people-tab,
+.asyv-back-home {
+  min-width: 0;
+  text-overflow: clip;
+}
+.button.primary,
+.rc-submit,
+.pd-attendance button {
+  color: #fff;
+}
+.button.outline,
+.asyv-back-home {
+  text-align: center;
+}
+.page-actions,
+.dialog-actions {
+  flex-wrap: wrap;
+}
+.asyv-year-person {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.asyv-year-picker {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: #91aa9a #edf3ef;
+}
+.table-wrap::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.table-wrap::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #91aa9a;
+  border: 2px solid #edf3ef;
+}
+.table-wrap::-webkit-scrollbar-track {
+  background: #edf3ef;
+}
+.field input,
+.field select,
+.field textarea,
+.searchbox input,
+.top-account select {
+  min-width: 0;
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .topbar {
+    align-items: center;
+  }
+  .top-account {
+    max-width: 64%;
+  }
+  .asyv-year-person {
+    max-width: 260px;
+  }
+  .asyv-year-picker {
+    width: 100%;
+  }
+  .asyv-year-picker select {
+    max-width: 190px;
+  }
+  .position-dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .main { min-height: 100dvh; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .top-account {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    align-items: center;
+    width: 100%;
+  }
+  .top-account .asyv-year-person {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .top-account .asyv-year-picker {
+    width: 100%;
+  }
+  .top-account .asyv-year-picker select {
+    width: 100%;
+    max-width: none;
+  }
+  .top-account .asyv-theme-toggle,
+  .top-account > .iconbutton {
+    grid-row: 2;
+  }
+  .top-account .asyv-theme-toggle {
+    grid-column: 2;
+  }
+  .top-account > .iconbutton {
+    grid-column: 3;
+  }
+  .top-account > .button.outline {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+  }
+  .page-head {
+    width: 100%;
+  }
+  .page-actions {
+    width: 100%;
+  }
+  .page-actions .button {
+    flex: 1 1 150px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .toolbar .searchbox {
+    flex: 1 1 calc(100% - 52px);
+  }
+  .table-wrap {
+    max-height: 62dvh;
+  }
+  .asyv-people-boxes,
+  .asyv-admin-quick-nav,
+  .asyv-hr-dashboard-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .asyv-people-boxes .asyv-people-tab,
+  .asyv-admin-quick-link,
+  .asyv-hr-dashboard-nav .button {
+    width: 100%;
+  }
+  .overlay {
+    align-items: flex-start;
+    padding: 8px;
+  }
+  .dialog {
+    width: 100%;
+    max-height: calc(100dvh - 16px);
+  }
+  .dialog-head,
+  .dialog-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .repeat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 40px;
+  }
+  .repeat-row.history-row {
+    display: grid;
+  }
+}
+
+@media (max-width: 430px) {
+  .top-ident strong {
+    font-size: 14px;
+  }
+  .top-ident span {
+    font-size: 11.5px;
+  }
+  .top-account .asyv-person-name {
+    width: 100%;
+    text-align: left;
+  }
+  .asyv-year-picker {
+    flex-wrap: wrap;
+  }
+  .asyv-year-picker > span {
+    width: 100%;
+  }
+  .asyv-people-boxes,
+  .asyv-admin-quick-nav,
+  .asyv-hr-dashboard-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-actions .button {
+    flex-basis: 100%;
+  }
+  .repeat-row,
+  .repeat-row.history-row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+  .repeat-row .field,
+  .repeat-row.history-row .field {
+    grid-column: 1;
+  }
+  .repeat-row > .iconbutton,
+  .repeat-row.history-row > .iconbutton {
+    grid-column: 2;
+  }
+  .auth-card {
+    padding: 22px 16px;
+  }
+}
+
+html[data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb {
+  background: #456151;
+  border-color: #111c15;
+}
+html[data-theme="dark"] .table-wrap::-webkit-scrollbar-track {
+  background: #111c15;
+}
+html[data-theme="dark"] .button.primary {
+  color: #fff;
+  border-color: #4c9168;
+}
+html[data-theme="dark"] .button.outline {
+  color: #edf5f0;
+  background: #152219;
+  border-color: #3a5142;
+}
+html[data-theme="dark"] .nav-link:not(.selected) {
+  color: #d4e4da;
+}
+
+.sidebar-collapse-mobile {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mobile-shade {
+    border: 0;
+    padding: 0;
+    cursor: default;
+  }
+  .sidebar {
+    width: min(272px, calc(100vw - 48px));
+  }
+  .sidebar .brand {
+    align-items: center;
+  }
+  .sidebar .sidebar-collapse {
+    display: inline-flex;
+  }
+  .sidebar .sidebar-collapse-desktop {
+    display: none;
+  }
+  .sidebar .sidebar-collapse-mobile {
+    display: block;
+  }
+  .mobile-menu {
+    position: relative;
+    z-index: 65;
+  }
+  .topbar {
+    overflow: visible;
+  }
+  .top-ident {
+    width: 100%;
+  }
+  .top-ident .mobile-menu {
+    flex: 0 0 44px;
+  }
+  .top-account {
+    align-items: stretch;
+  }
+  .top-account .asyv-theme-toggle {
+    width: 44px;
+  }
+  .top-account > .button.outline,
+  .top-account > .iconbutton,
+  .top-account .asyv-theme-toggle {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 620px) {
+  .sidebar .brand {
+    padding: 6px 8px 10px;
+  }
+  .sidebar .brand-logo {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .sidebar .nav-caption {
+    margin-top: 14px;
+    margin-bottom: 8px;
+  }
+  .sidebar .nav-link {
+    min-height: 40px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .sidebar .side-bottom {
+    gap: 6px;
+    padding-top: 8px;
+  }
+  .topbar {
+    gap: 7px;
+  }
+  .top-account {
+    row-gap: 6px;
+  }
+}
+
+/* ============================================================
+   Responsive navigation — tablet and short desktop are off-canvas
+   ============================================================ */
+@media (max-width:960px) {
+  .shell {
+    display:block;
+  }
+  .shell > .sidebar,
+  .shell.nav-collapsed .sidebar {
+    position:fixed;
+    left:0;
+    top:0;
+    margin-left:0;
+    opacity:1;
+    width:min(280px,calc(100vw - 48px));
+    min-width:0;
+    height:100dvh;
+    max-height:100dvh;
+    transform:translateX(-102%);
+    visibility:hidden;
+    pointer-events:none;
+    transition:transform .24s cubic-bezier(.4,0,.2,1),box-shadow .24s ease;
+    z-index:700;
+    overflow:hidden;
+  }
+  .shell > .sidebar.expanded {
+    transform:translateX(0);
+    visibility:visible;
+    pointer-events:auto;
+    box-shadow:18px 0 50px rgba(7,24,16,.38);
+    overflow-y:auto;
+  }
+  .shell.nav-collapsed .mobile-menu,
+  .mobile-menu {
+    display:inline-flex;
+  }
+  .mobile-shade {
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:699;
+    border:0;
+    background:rgba(7,24,16,.62);
+    backdrop-filter:blur(4px);
+  }
+  .sidebar .sidebar-collapse {
+    display:inline-flex;
+  }
+  .sidebar .sidebar-collapse-desktop {
+    display:none;
+  }
+  .sidebar .sidebar-collapse-mobile {
+    display:block;
+  }
+  .topbar {
+    position:sticky;
+    top:0;
+    z-index:60;
+  }
+  .main {
+    width:100%;
+  }
+  .content {
+    width:100%;
+  }
+  .asyv-attendance-overlay {
+    left:0;
+  }
+}
+
+@media (min-width:761px) and (max-width:960px) {
+  .shell.drawer-open {
+    overflow-x:hidden;
+  }
+  .shell.drawer-open .main {
+    width:calc(100% - min(280px,calc(100vw - 48px)));
+    min-width:0;
+    margin-left:min(280px,calc(100vw - 48px));
+    transition:margin-left .24s cubic-bezier(.4,0,.2,1),width .24s cubic-bezier(.4,0,.2,1);
+  }
+  .shell.drawer-open .topbar {
+    width:100%;
+  }
+  .shell.drawer-open .mobile-shade {
+    display:none;
+  }
+  .shell.drawer-open .sidebar.expanded {
+    box-shadow:8px 0 24px rgba(7,24,16,.22);
+  }
+}
+
+@media (max-width:960px) and (max-height:620px) {
+  .shell > .sidebar {
+    width:min(260px,calc(100vw - 36px));
+  }
+  .sidebar .brand {
+    padding:6px 8px 10px;
+  }
+  .sidebar .brand-logo {
+    width:38px !important;
+    height:38px !important;
+  }
+  .sidebar .nav-caption {
+    margin:12px 14px 7px;
+  }
+  .sidebar .nav-link {
+    min-height:40px;
+    padding-top:8px;
+    padding-bottom:8px;
+  }
+  .sidebar .side-bottom {
+    gap:6px;
+    padding-top:8px;
+  }
+}
+
+@media (max-width:960px) {
+  .sidebar .sidebar-collapse {
+    position:relative;
+    z-index:710;
+    width:44px;
+    height:44px;
+    min-width:44px;
+    min-height:44px;
+    flex:0 0 44px;
+  }
+  .sidebar .sidebar-collapse-mobile {
+    width:20px;
+    height:20px;
+  }
+  .mobile-shade {
+    display:block;
+  }
+}
+
+/* ============================================================
+   Unified sticky navigation
+   ============================================================ */
+.asyv-hr-dashboard-nav,
+.asyv-people-boxes,
+.asyv-admin-quick-nav {
+  position:relative;
+  top:auto;
+  z-index:55;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  padding:8px 12px;
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:8px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  backdrop-filter:blur(12px);
+  background:rgba(248,251,248,.96);
+  box-shadow:0 8px 22px rgba(18,58,40,.06);
+}
+.asyv-hr-dashboard-nav::-webkit-scrollbar,
+.asyv-people-boxes::-webkit-scrollbar,
+.asyv-admin-quick-nav::-webkit-scrollbar {
+  display:none;
+}
+.asyv-hr-dashboard-nav .button,
+.asyv-people-boxes .asyv-people-tab,
+.asyv-admin-quick-link {
+  flex:0 0 auto;
+  min-height:38px;
+  padding:8px 13px;
+  white-space:nowrap;
+  font-size:13px;
+}
+.asyv-back-home-area {
+  position:relative;
+  z-index:54;
+  background:rgba(251,249,244,.96);
+  backdrop-filter:blur(10px);
+}
+.topbar {
+  isolation:isolate;
+}
+:root {
+  --asyv-sticky-top:78px;
+}
+.top-ident .mobile-menu {
+  display:inline-flex;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  border:1px solid #d2dfd5;
+  background:#fff;
+  color:#22583f;
+  box-shadow:0 4px 12px rgba(18,58,40,.08);
+}
+html[data-theme="dark"] .top-ident .mobile-menu {
+  border-color:#35493c;
+  background:#152219;
+  color:#dcefe3;
+  box-shadow:none;
+}
+html[data-theme="dark"] .asyv-hr-dashboard-nav,
+html[data-theme="dark"] .asyv-people-boxes,
+html[data-theme="dark"] .asyv-admin-quick-nav {
+  background:rgba(15,26,19,.96);
+  border-color:var(--asyv-line);
+  box-shadow:0 8px 22px rgba(0,0,0,.32);
+}
+html[data-theme="dark"] .asyv-back-home-area {
+  background:rgba(13,23,18,.96);
+}
+@media (max-width:760px) {
+  .asyv-hr-dashboard-nav,
+  .asyv-people-boxes,
+  .asyv-admin-quick-nav {
+    top:auto;
+  }
+  .shell:not(:has(.sidebar.expanded)) .mobile-shade {
+    display:none;
+  }
+}
+
+/* User-controlled top navigation visibility */
+.topbar-hide {
+  flex:0 0 40px;
+  border:1px solid #d2dfd5;
+  background:#fff;
+  color:#22583f;
+}
+.topbar-reveal {
+  position:fixed;
+  top:10px;
+  right:12px;
+  z-index:680;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  border:1px solid #bfd0c5;
+  background:#fff;
+  color:#22583f;
+  box-shadow:0 8px 22px rgba(18,58,40,.16);
+}
+.shell.topbar-collapsed .topbar {
+  display:none;
+}
+.shell.topbar-collapsed .asyv-hr-dashboard-nav,
+.shell.topbar-collapsed .asyv-people-boxes,
+.shell.topbar-collapsed .asyv-admin-quick-nav {
+  top:auto;
+}
+html[data-theme="dark"] .topbar-hide,
+html[data-theme="dark"] .topbar-reveal {
+  border-color:#35493c;
+  background:#152219;
+  color:#dcefe3;
+  box-shadow:none;
+}
+@media (max-width:760px) {
+  .topbar-hide {
+    grid-column:3;
+  }
+  .topbar-reveal {
+    top:8px;
+    right:8px;
+  }
+}
+

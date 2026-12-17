@@ -242,16 +242,20 @@
 
 /* ---------- Tabs nav ---------- */
 .perf-page-tabs{
-  position:sticky;
-  top:8px;
+  position:relative;
+  top:auto;
   z-index:6;
   display:flex;
-  flex-wrap:wrap;
-  gap:9px;
+  flex-wrap:nowrap;
+  gap:7px;
   min-width:0;
-  max-width:100%;
+  max-width:980px;
+  width:100%;
   margin-bottom:18px;
   padding:7px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
   border:1px solid var(--perf-line);
   border-radius:16px;
   background:rgba(242,247,243,.92);
@@ -261,13 +265,13 @@
 }
 .perf-page-tabs button{
   position:relative;
-  flex:1 1 150px;
+  flex:0 0 auto;
   display:inline-flex;
   align-items:center;
   justify-content:center;
   gap:7px;
   min-height:44px;
-  min-width:0;
+  min-width:112px;
   max-width:100%;
   padding:11px 14px;
   border:1px solid transparent;
@@ -404,6 +408,18 @@
 .perf-kpi:hover::before{transform:scaleX(1)}
 .perf-kpi:hover::after{transform:scale(1.16);background:var(--perf-gold-soft)}
 .perf-kpi[role="button"]{cursor:pointer}
+button.perf-kpi{
+  width:100%;
+  text-align:left;
+  font-family:inherit;
+  cursor:pointer;
+  appearance:none;
+  color:var(--perf-ink);
+}
+button.perf-kpi:focus-visible{
+  outline:3px solid rgba(232,150,58,.55);
+  outline-offset:3px;
+}
 .perf-kpi.perf-on_target{--perf-status:#2f8f5b;--perf-status-soft:#e6f4ec}
 .perf-kpi.perf-near_target{--perf-status:var(--perf-amber);--perf-status-soft:var(--perf-amber-soft)}
 .perf-kpi.perf-below_target{--perf-status:var(--perf-red);--perf-status-soft:var(--perf-red-soft)}
@@ -1183,3 +1199,59 @@ html[data-theme="dark"] .asyv-attendance-popup .asyv-ap-note{background:#f2faf5;
 html[data-theme="dark"] .asyv-attendance-popup > h3{color:var(--ap-ink-strong)}
 html[data-theme="dark"] .asyv-attendance-popup > p > button{background:#eef7f1;color:#1f5b3f;border-color:var(--ap-line)}
 html[data-theme="dark"] .asyv-attendance-popup > p > button:hover{background:#e2f0e7;border-color:#a9c6b4}
+
+/* Attendance drilldown: a workspace overlay, positioned below app chrome */
+.asyv-attendance-overlay{
+  position:fixed;
+  inset:78px 0 0 248px;
+  z-index:390;
+  overflow:auto;
+  padding:18px;
+  background:rgba(9,24,16,.72);
+  backdrop-filter:blur(8px);
+}
+.asyv-attendance-overlay .asyv-attendance-popup{
+  width:min(1600px,100%);
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+}
+.asyv-attendance-overlay .asyv-ap-headbar{
+  position:sticky;
+  top:0;
+}
+.shell.nav-collapsed .asyv-attendance-overlay{
+  left:0;
+}
+
+@media (min-width:761px) and (max-width:1000px){
+  .asyv-attendance-overlay{left:232px}
+  .shell.nav-collapsed .asyv-attendance-overlay{left:0}
+}
+
+@media (max-width:960px){
+  .asyv-attendance-overlay,
+  .shell.nav-collapsed .asyv-attendance-overlay{
+    left:0;
+  }
+}
+
+@media (max-width:760px){
+  .perf-page-tabs{top:8px}
+  .asyv-attendance-overlay{
+    inset:0;
+    z-index:390;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:8px;
+  }
+  .asyv-attendance-overlay .asyv-attendance-popup{
+    width:100%;
+    max-height:calc(100dvh - 16px);
+    overflow:auto;
+  }
+  .asyv-attendance-overlay .asyv-ap-headbar{
+    top:-8px;
+  }
+}

@@ -295,6 +295,12 @@
 .asyv-welcome [data-reveal].is-visible{opacity:1;transform:none}
 
 /* ---------- Responsive ---------- */
+@media(max-width:960px){
+  .asyv-welcome-header{gap:14px;padding-left:22px;padding-right:22px}
+  .asyv-welcome-nav{display:none}
+  .asyv-welcome-signin{margin-left:auto;padding:13px 20px;font-size:10px}
+  .asyv-welcome-brandtext span{display:none}
+}
 @media(max-width:1200px){
   .asyv-welcome-brandtext strong{font-size:20px}
 }
@@ -351,6 +357,12 @@
   .asyv-dash-grid{grid-template-columns:1fr;gap:13px}
 }
 @media(max-width:430px){
+  .asyv-welcome-header{gap:8px;padding:12px 10px}
+  .asyv-welcome-brand{gap:8px}
+  .asyv-welcome-brand img{width:40px;height:40px}
+  .asyv-welcome-brandtext strong{font-size:16px}
+  .asyv-welcome-brandtext span{display:none}
+  .asyv-welcome-signin{padding:10px 12px;font-size:9px;letter-spacing:.16em}
   .asyv-welcome-buttons{flex-direction:column;align-items:stretch;width:100%}
   .asyv-welcome-primary{width:100%}
   .asyv-welcome-secondary{justify-content:center}
@@ -437,4 +449,47 @@ html[data-theme="dark"] .asyv-dash-values{border-color:#3a3218;background:linear
 @media(max-width:760px){
   .asyv-welcome-header .asyv-theme-toggle{margin-left:auto}
   .asyv-welcome-header .asyv-welcome-signin{margin-left:0}
+}
+
+/* Dashboard visibility and responsive layout */
+.asyv-dash-grid {
+  align-items: stretch;
+}
+.asyv-dash-card {
+  min-width: 0;
+  min-height: 224px;
+  border-width: 1px;
+  color: #1d4b35;
+}
+.asyv-dash-card strong,
+.asyv-dash-card > span:not(.asyv-dash-card-icon) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.asyv-dash-card strong {
+  line-height: 1.28;
+}
+.asyv-dash-card:focus-visible {
+  outline: 3px solid #e8a34e;
+  outline-offset: 3px;
+}
+.asyv-dash-values {
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .asyv-dashboard-home {
+    width: 100%;
+  }
+  .asyv-dash-title {
+    margin-top: 22px;
+  }
+  .asyv-dash-card {
+    min-height: 190px;
+  }
+  .asyv-dash-values {
+    align-items: flex-start;
+  }
+  .asyv-dash-values p {
+    overflow-wrap: anywhere;
+  }
 }
