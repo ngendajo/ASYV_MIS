@@ -41,6 +41,7 @@ class User(AbstractBaseUser,PermissionsMixin):
     profile_photo=models.ImageField(upload_to='profiles/%Y/%m/',null=True,blank=True)
     reg_number=models.CharField(max_length=50,unique=True,db_index=True)
     names=models.CharField(max_length=200)
+    school_code=models.CharField(max_length=64, default='ASYV', db_index=True)
     national_id = models.CharField(max_length=40, unique=True, null=True, blank=True)
     phone_number = models.CharField(max_length=40, blank=True, default="")
     gender=models.CharField(max_length=20,choices=Gender.choices,blank=True)
@@ -61,3 +62,23 @@ class User(AbstractBaseUser,PermissionsMixin):
     def get_full_name(self): return self.names
     def get_short_name(self): return self.names.split(' ')[0]
     class Meta: ordering=['names','id']
+
+
+class OnlinePresence(models.Model):
+    token = models.OneToOneField('authtoken.Token', on_delete=models.CASCADE, primary_key=True)
+    last_seen = models.DateTimeField(db_index=True)
+
+
+class DailyVisitor(models.Model):
+    day = models.DateField(db_index=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    school_code = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['day', 'user', 'school_code'],
+                                               name='unique_daily_school_visitor')]
+
+
+class SiteLoads(models.Model):
+    day = models.DateField(primary_key=True)
+    total = models.PositiveBigIntegerField(default=0)

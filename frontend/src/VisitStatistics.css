@@ -1,0 +1,17 @@
+.visit-stats { display:grid; gap:18px; grid-template-columns:minmax(0,1fr); }
+.visit-stats header,.visit-controls,.visit-axis { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.visit-stats h1,.visit-stats h2 { margin:0; }
+.visit-stats h2 { font-size:18px; }
+.visit-controls select { width:auto; }
+.visit-totals { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:14px; }
+.visit-stats article { background:var(--surface,#fff); border:1px solid #889d902f; border-radius:16px; padding:20px; }
+html[data-theme="dark"] .visit-stats article { background:#172d29; }
+.visit-totals strong { display:block; font-size:30px; margin-top:10px; font-variant-numeric:tabular-nums; }
+.visit-stats article p,.visit-axis,.visit-totals span { font-size:14px; opacity:.82; line-height:1.6; }
+.visit-bars { height:175px; display:flex; align-items:end; gap:clamp(1px,.4vw,6px); background:repeating-linear-gradient(to top,#87998e30 0 1px,transparent 1px 25%); }
+.visit-bars div { flex:1; background:#269076; border-radius:5px 5px 0 0; }
+.visit-bars div:hover { background:#d39b35; }
+.visit-axis { margin-top:6px; }
+.visit-scroll { overflow:auto; max-height:360px; }
+.visit-scroll table { width:100%; min-width:0; }
+.visit-scroll :is(th,td):not(:first-child) { text-align:right; }
